@@ -104,6 +104,12 @@
                 {% endfor %}
             </ul>
 
+        <span class="nav__sub-title">Tarkenil</span>
+            <ul>
+                <li><a href="{{ '/categories/micro-saas/' | relative_url }}">Micro SaaS ({{ site.categories["Micro SaaS"] | size }})</a></li>
+                <li><a href="{{ '/categories/tarkenil-office/' | relative_url }}">Tarkenil Office ({{ site.categories["Tarkenil Office"] | size }})</a></li>
+            </ul>
+
         <span class="nav__sub-title">ETC</span>
                 <ul>
                     {% for category in site.categories %}
@@ -122,7 +128,7 @@
       </li>
       <li>
             <br>
-            <img src="https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fchoiyoungchan.github.io&count_bg=%2379C83D&title_bg=%23555555&icon=elasticstack.svg&icon_color=%23E7E7E7&title=visitors&edge_flat=false">
+            <a href="https://hits.sh/choiyoungchan.github.io/" rel="noopener noreferrer"><img src="https://hits.sh/choiyoungchan.github.io.svg?view=today-total&amp;label=Page%20views&amp;color=79c83d&amp;labelColor=555555" alt="Page views today and total (since counter reset)" width="180" height="20" style="max-width:100%;height:auto" referrerpolicy="no-referrer"></a><br><small>Today / Total · since 2026-12-31</small>
       </li>
   </ul>
 </nav>
