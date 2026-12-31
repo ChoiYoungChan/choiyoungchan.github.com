@@ -11,8 +11,8 @@ tags:
   - C++23
 toc: true
 toc_sticky: true
-date: 2027-01-01
-last_modified_at: 2027-01-01
+date: 2027-01-01 00:00:00 +0900
+last_modified_at: 2027-01-01 00:00:00 +0900
 permalink: /cpp/cpp-optional-expected-error-handling/
 ---
 
