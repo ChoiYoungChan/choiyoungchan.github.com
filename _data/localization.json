@@ -1806,5 +1806,213 @@
     "ja": "/ja/algorithm/prim/",
     "title_en": "Prim's algorithm: minimum spanning tree with a heap or matrix (C++)",
     "title_ja": "プリム法：ヒープ版と隣接行列版で最小全域木を求める（C++）"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/naive-bayes-classifier/",
+    "en": "/en/ai/naive-bayes-classifier/",
+    "ja": "/ja/ai/naive-bayes-classifier/",
+    "title_en": "Naive Bayes classifiers: Bayes theorem, Gaussian, multinomial and Bernoulli models",
+    "title_ja": "ナイーブベイズ分類器：ベイズ定理・Gaussian・Multinomial・Bernoulli"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/hidden-markov-model/",
+    "en": "/en/ai/hidden-markov-model/",
+    "ja": "/ja/ai/hidden-markov-model/",
+    "title_en": "Hidden Markov models (HMM): forward evaluation, Viterbi decoding and learning in Python",
+    "title_ja": "隠れマルコフモデル（HMM）：Forward評価・Viterbi復号・Python学習"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/gradient-descent/",
+    "en": "/en/ai/gradient-descent/",
+    "ja": "/ja/ai/gradient-descent/",
+    "title_en": "Gradient descent: learning rate and batch, stochastic, mini-batch optimization",
+    "title_ja": "勾配降下法：学習率とBatch・SGD・Mini-batch最適化"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/k-means-clustering/",
+    "en": "/en/ai/k-means-clustering/",
+    "ja": "/ja/ai/k-means-clustering/",
+    "title_en": "K-means clustering: centroid assignment, elbow and silhouette analysis",
+    "title_ja": "K-meansクラスタリング：重心割当・Elbow法・Silhouette分析"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/artificial-neural-network/",
+    "en": "/en/ai/artificial-neural-network/",
+    "ja": "/ja/ai/artificial-neural-network/",
+    "title_en": "Artificial neural networks: neurons, activations, forward propagation and backpropagation",
+    "title_ja": "人工ニューラルネットワーク（ANN）：ニューロン・活性化・順伝播・逆伝播"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/synchronous-asynchronous/",
+    "en": "/en/cpp/synchronous-asynchronous/",
+    "ja": "/ja/cpp/synchronous-asynchronous/",
+    "title_en": "Synchronous versus asynchronous work in C++ with std::future",
+    "title_ja": "C++ の同期処理と非同期処理：std::future の例"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/static-assert/",
+    "en": "/en/cpp/static-assert/",
+    "ja": "/ja/cpp/static-assert/",
+    "title_en": "C++ static_assert: compile-time checks and template constraints",
+    "title_ja": "C++ static_assert：コンパイル時検証とテンプレート制約"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/thread/",
+    "en": "/en/cpp/thread/",
+    "ja": "/ja/cpp/thread/",
+    "title_en": "C++ threads: concurrency, mutex locking and lifecycle",
+    "title_ja": "C++ のスレッド：並行処理、mutex、ライフサイクル"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/wrapper-class/",
+    "en": "/en/cpp/wrapper-class/",
+    "ja": "/ja/cpp/wrapper-class/",
+    "title_en": "C++ wrapper classes: encapsulation, invariants and operator overloads",
+    "title_ja": "C++ ラッパークラス：カプセル化、不変条件、演算子オーバーロード"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/vectorization/",
+    "en": "/en/cpp/vectorization/",
+    "ja": "/ja/cpp/vectorization/",
+    "title_en": "C++ vectorization and auto-vectorization: SIMD, alignment and measurement",
+    "title_ja": "C++ のベクトル化と自動ベクトル化：SIMD、アラインメント、計測"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/stringbuilder/",
+    "en": "/en/c-sharp/stringbuilder/",
+    "ja": "/ja/c-sharp/stringbuilder/",
+    "title_en": "C# StringBuilder: efficient repeated string modification",
+    "title_ja": "C# StringBuilder：繰り返し文字列編集を効率化"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/substring/",
+    "en": "/en/c-sharp/substring/",
+    "ja": "/ja/c-sharp/substring/",
+    "title_en": "C# Substring: boundaries, ranges and the Java difference",
+    "title_ja": "C# Substring：境界、範囲、Javaとの違い"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/class-type-change/",
+    "en": "/en/c-sharp/class-type-change/",
+    "ja": "/ja/c-sharp/class-type-change/",
+    "title_en": "C# is and as: safe reference conversions and interface pattern matching",
+    "title_ja": "C# isとas：安全な参照型変換とインターフェイスのパターンマッチ"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/implicit-explicit/",
+    "en": "/en/c-sharp/implicit-explicit/",
+    "ja": "/ja/c-sharp/implicit-explicit/",
+    "title_en": "C# implicit and explicit conversions: design predictable conversion operators",
+    "title_ja": "C# implicitとexplicit：予測可能な変換演算子を設計する"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/bitwise-operator/",
+    "en": "/en/c-sharp/bitwise-operator/",
+    "ja": "/ja/c-sharp/bitwise-operator/",
+    "title_en": "C# bitwise operators: masks, flags, shifts and compact binary state",
+    "title_ja": "C#ビット演算：マスク、Flags、シフト、コンパクトな状態表現"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/debug-mode/",
+    "en": "/en/unity/debug-mode/",
+    "ja": "/ja/unity/debug-mode/",
+    "title_en": "Unity Inspector Debug Mode: inspect serialized component data",
+    "title_ja": "Unity InspectorのDebug Modeでシリアライズ状態を調査する"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/mobile-optimaization/",
+    "en": "/en/unity/mobile-optimaization/",
+    "ja": "/ja/unity/mobile-optimaization/",
+    "title_en": "Unity mobile optimization: profile and improve real device performance",
+    "title_ja": "Unityモバイル最適化：実機計測から描画・CPU・メモリを改善する"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/frame-debugger/",
+    "en": "/en/unity/frame-debugger/",
+    "ja": "/ja/unity/frame-debugger/",
+    "title_en": "Unity Frame Debugger: trace draw events and rendering problems",
+    "title_ja": "Unity Frame Debugger入門：Draw Callとレンダリング異常の調査"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/vrarxr/",
+    "en": "/en/unity/vrarxr/",
+    "ja": "/ja/unity/vrarxr/",
+    "title_en": "Unity XR development: configure and build VR, AR and mixed reality",
+    "title_ja": "UnityでVR・AR・XRを構築する：プラグイン設定と実機ビルド"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/urp/",
+    "en": "/en/unity/urp/",
+    "ja": "/ja/unity/urp/",
+    "title_en": "Unity URP explained: render pipeline, quality settings and an unlit shader",
+    "title_ja": "Unity URP解説：レンダーパイプライン・画質設定・Unlitシェーダー"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/shader/",
+    "en": "/en/unity/shader/",
+    "ja": "/ja/unity/shader/",
+    "title_en": "Unity shaders: Surface Shaders, HLSL and Shader Graph",
+    "title_ja": "Unityシェーダー入門：Surface Shader・HLSL・Shader Graph"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/unity-fingerprint/",
+    "en": "/en/unity/unity-fingerprint/",
+    "ja": "/ja/unity/unity-fingerprint/",
+    "title_en": "Find SHA-1 and SHA-256 signing certificate fingerprints in an APK or keystore",
+    "title_ja": "UnityのAPK・KeystoreからSHA-1とSHA-256証明書フィンガープリントを取得する"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/greedy/",
+    "en": "/en/algorithm/greedy/",
+    "ja": "/ja/algorithm/greedy/",
+    "title_en": "Greedy algorithms: coin change, activity selection and counterexamples (C++)",
+    "title_ja": "貪欲法：硬貨の釣銭、区間スケジューリングと反例（C++）"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/kmp/",
+    "en": "/en/algorithm/kmp/",
+    "ja": "/ja/algorithm/kmp/",
+    "title_en": "Knuth–Morris–Pratt (KMP) string search: LPS and C++ examples",
+    "title_ja": "KMP（Knuth–Morris–Pratt）法：LPSとC++実装"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/aho-corasick/",
+    "en": "/en/algorithm/aho-corasick/",
+    "ja": "/ja/algorithm/aho-corasick/",
+    "title_en": "Aho–Corasick: scan multiple string patterns with a trie and failure links (C++)",
+    "title_ja": "Aho–Corasick法：Trieと失敗リンクで複数パターンを検索する（C++）"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/spanning-tree/",
+    "en": "/en/algorithm/spanning-tree/",
+    "ja": "/ja/algorithm/spanning-tree/",
+    "title_en": "Spanning trees and minimum spanning trees: Kruskal vs Prim (C++)",
+    "title_ja": "全域木と最小全域木：クラスカル法とプリム法（C++）"
   }
 ]
