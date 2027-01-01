@@ -174,5 +174,37 @@
     "ja": "/ja/micro-saas/tarkenil-catalog-wholesale-moq-line-sheet/",
     "title_en": "Create wholesale line sheets with MOQ, case sizes and unit prices: Tarkenil Catalog",
     "title_ja": "卸売用ラインシートの作り方：MOQ・梱包単位・卸価格とTarkenil Catalog"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/binary-lifting-lowest-common-ancestor/",
+    "en": "/en/algorithm/binary-lifting-lowest-common-ancestor/",
+    "ja": "/ja/algorithm/binary-lifting-lowest-common-ancestor/",
+    "title_en": "Binary lifting for lowest common ancestor queries: preprocessing, proof and tests",
+    "title_ja": "Binary Liftingで最小共通祖先（LCA）クエリを高速化する"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qc-machining-dimensional-inspection/",
+    "en": "/en/micro-saas/tarkenil-qc-machining-dimensional-inspection/",
+    "ja": "/ja/micro-saas/tarkenil-qc-machining-dimensional-inspection/",
+    "title_en": "Create dimensional inspection reports for machine shops with Tarkenil QC",
+    "title_ja": "精密加工の寸法検査成績書を作る：Tarkenil QCの現場活用"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-atomic-file-save-os-replace/",
+    "en": "/en/python/python-atomic-file-save-os-replace/",
+    "ja": "/ja/python/python-atomic-file-save-os-replace/",
+    "title_en": "Python: protect file saves with a temporary file and os.replace",
+    "title_ja": "Pythonの一時ファイルとos.replaceで保存中断に備える"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-expiry-contractor-renewal-management/",
+    "en": "/en/micro-saas/tarkenil-expiry-contractor-renewal-management/",
+    "ja": "/ja/micro-saas/tarkenil-expiry-contractor-renewal-management/",
+    "title_en": "Track contractor insurance certificates and license renewals with Tarkenil Expiry",
+    "title_ja": "建設業者の保険証明書と許可更新日の管理：Tarkenil Expiry"
   }
 ]
