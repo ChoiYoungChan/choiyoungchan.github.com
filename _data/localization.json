@@ -510,5 +510,85 @@
     "ja": "/ja/c-sharp/csharp-task-whenall-exceptions/",
     "title_en": "C# Task.WhenAll exceptions: inspect every parallel failure",
     "title_ja": "C# Task.WhenAllの例外処理：並列処理の失敗をすべて把握する"
+  },
+  {
+    "section": "technical",
+    "ko": "/design-pattern/circuit-breaker-resilience/",
+    "en": "/en/design-pattern/circuit-breaker-resilience/",
+    "ja": "/ja/design-pattern/circuit-breaker-resilience/",
+    "title_en": "Circuit Breaker: preventing cascading failures in distributed services",
+    "title_ja": "Circuit Breaker：分散サービスで障害の連鎖を防ぐ"
+  },
+  {
+    "section": "technical",
+    "ko": "/design-pattern/null-object-optional-dependency/",
+    "en": "/en/design-pattern/null-object-optional-dependency/",
+    "ja": "/ja/design-pattern/null-object-optional-dependency/",
+    "title_en": "Null Object Pattern: remove repeated null checks for optional dependencies",
+    "title_ja": "Null Objectパターン：省略可能な依存関係のnullチェックを減らす"
+  },
+  {
+    "section": "technical",
+    "ko": "/design-pattern/specification-pattern-business-rules/",
+    "en": "/en/design-pattern/specification-pattern-business-rules/",
+    "ja": "/ja/design-pattern/specification-pattern-business-rules/",
+    "title_en": "Specification Pattern: compose and test complex business rules in C#",
+    "title_ja": "Specificationパターン：複雑な業務条件を合成しテストする"
+  },
+  {
+    "section": "technical",
+    "ko": "/design-pattern/transactional-outbox-reliable-events/",
+    "en": "/en/design-pattern/transactional-outbox-reliable-events/",
+    "ja": "/ja/design-pattern/transactional-outbox-reliable-events/",
+    "title_en": "Transactional Outbox: keep database commits and event publication consistent",
+    "title_ja": "Transactional Outbox：DBコミットとイベント発行の不整合を防ぐ"
+  },
+  {
+    "section": "technical",
+    "ko": "/design-pattern/cqrs-read-write-models/",
+    "en": "/en/design-pattern/cqrs-read-write-models/",
+    "ja": "/ja/design-pattern/cqrs-read-write-models/",
+    "title_en": "CQRS: when and why to separate read and write models",
+    "title_ja": "CQRS：読み取りモデルと書き込みモデルを分ける理由とコスト"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/cpp-atomic-memory-order-acquire-release/",
+    "en": "/en/cpp/cpp-atomic-memory-order-acquire-release/",
+    "ja": "/ja/cpp/cpp-atomic-memory-order-acquire-release/",
+    "title_en": "C++ std::atomic memory ordering: relaxed versus acquire-release",
+    "title_ja": "C++ std::atomic のメモリ順序：relaxed と acquire-release の使い分け"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/cpp-move-noexcept-vector/",
+    "en": "/en/cpp/cpp-move-noexcept-vector/",
+    "ja": "/ja/cpp/cpp-move-noexcept-vector/",
+    "title_en": "C++ move semantics and noexcept: why std::move does not guarantee a move",
+    "title_ja": "C++ のムーブセマンティクスと noexcept：std::move がムーブを保証しない理由"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/cpp-raii-resource-cleanup/",
+    "en": "/en/cpp/cpp-raii-resource-cleanup/",
+    "ja": "/ja/cpp/cpp-raii-resource-cleanup/",
+    "title_en": "C++ RAII: safely release files, memory and locks after exceptions",
+    "title_ja": "C++ RAII：例外発生時もファイル・メモリ・ロックを安全に解放する"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/cpp-vector-reserve-invalidation/",
+    "en": "/en/cpp/cpp-vector-reserve-invalidation/",
+    "ja": "/ja/cpp/cpp-vector-reserve-invalidation/",
+    "title_en": "C++ std::vector reserve versus resize: iterator invalidation and safe removal",
+    "title_ja": "C++ std::vector の reserve と resize：イテレータ無効化を理解する"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/cpp-scoped-lock-deadlock-prevention/",
+    "en": "/en/cpp/cpp-scoped-lock-deadlock-prevention/",
+    "ja": "/ja/cpp/cpp-scoped-lock-deadlock-prevention/",
+    "title_en": "C++ std::scoped_lock: prevent deadlocks when acquiring two mutexes",
+    "title_ja": "C++ std::scoped_lock：二つの mutex を取得するときのデッドロックを防ぐ"
   }
 ]
