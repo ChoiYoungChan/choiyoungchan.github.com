@@ -1534,5 +1534,53 @@
     "ja": "/ja/ue4/openlevel/",
     "title_en": "UE4 OpenLevel: map transitions, streaming and seamless travel",
     "title_ja": "UE4 OpenLevel：マップ遷移、Level Streaming、Seamless Travel"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/binary-search/",
+    "en": "/en/algorithm/binary-search/",
+    "ja": "/ja/algorithm/binary-search/",
+    "title_en": "Binary search in C++: search, lower_bound and upper_bound",
+    "title_ja": "C++の二分探索：binary_search・lower_bound・upper_bound"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/backtracking/",
+    "en": "/en/algorithm/backtracking/",
+    "ja": "/ja/algorithm/backtracking/",
+    "title_en": "Backtracking in C++: pruning the N-Queens search space",
+    "title_ja": "C++のバックトラッキング：N-Queensの探索範囲を枝刈りする"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/dijkstra/",
+    "en": "/en/algorithm/dijkstra/",
+    "ja": "/ja/algorithm/dijkstra/",
+    "title_en": "Dijkstra shortest paths in C++: priority queue versus adjacency matrix",
+    "title_ja": "C++のダイクストラ法：優先度付きキューと隣接行列による最短経路"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/a_star/",
+    "en": "/en/algorithm/a_star/",
+    "ja": "/ja/algorithm/a_star/",
+    "title_en": "A* pathfinding in C++: admissible heuristics and path reconstruction",
+    "title_ja": "C++のA*探索：許容的ヒューリスティックと経路復元"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/bfs/",
+    "en": "/en/algorithm/bfs/",
+    "ja": "/ja/algorithm/bfs/",
+    "title_en": "Breadth-first search (BFS) in C++: queues and unweighted shortest paths",
+    "title_ja": "C++の幅優先探索（BFS）：キューと無重み最短経路"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/dfs/",
+    "en": "/en/algorithm/dfs/",
+    "ja": "/ja/algorithm/dfs/",
+    "title_en": "Depth-first search (DFS) in C++: recursion, reachability and graph structure",
+    "title_ja": "C++の深さ優先探索（DFS）：再帰・到達性・グラフ構造"
   }
 ]
