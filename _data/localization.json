@@ -270,5 +270,37 @@
     "ja": "/ja/tarkenil-office/tarkenil-office-calibration-report-workflow/",
     "title_en": "Tarkenil Office workflow: connect calibration measurements to spreadsheet and document reports",
     "title_ja": "Tarkenil Officeの業務例：精密測定機器の校正結果をExcel・文書報告書につなぐ"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/ml-group-aware-validation-data-leakage/",
+    "en": "/en/ai/ml-group-aware-validation-data-leakage/",
+    "ja": "/ja/ai/ml-group-aware-validation-data-leakage/",
+    "title_en": "When 100% accuracy is misleading: group-aware validation against data leakage",
+    "title_ja": "精度100%の落とし穴：グループ単位の検証でデータリークを防ぐ"
+  },
+  {
+    "section": "office",
+    "ko": "/tarkenil-office/tarkenil-office-spreadsheet-report-reconciliation/",
+    "en": "/en/tarkenil-office/tarkenil-office-spreadsheet-report-reconciliation/",
+    "ja": "/ja/tarkenil-office/tarkenil-office-spreadsheet-report-reconciliation/",
+    "title_en": "Tarkenil Office workflow: reconcile spreadsheet totals with monthly PDF reports",
+    "title_ja": "Tarkenil Officeの業務例：Excelと月次PDF報告書の数値照合"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/cpp20-concepts-requires-contract/",
+    "en": "/en/cpp/cpp20-concepts-requires-contract/",
+    "ja": "/ja/cpp/cpp20-concepts-requires-contract/",
+    "title_en": "C++20 Concepts and requires: express template type contracts clearly",
+    "title_ja": "C++20 Concepts と requires：テンプレートの型契約を明確に表現する"
+  },
+  {
+    "section": "office",
+    "ko": "/tarkenil-office/tarkenil-office-long-document-headings-toc/",
+    "en": "/en/tarkenil-office/tarkenil-office-long-document-headings-toc/",
+    "ja": "/ja/tarkenil-office/tarkenil-office-long-document-headings-toc/",
+    "title_en": "Tarkenil Office workflow: manage headings, contents and references in long technical specifications",
+    "title_ja": "Tarkenil Officeの業務例：長文技術仕様書の見出し・目次・参照管理"
   }
 ]
