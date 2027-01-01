@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-09-07
-last_modified_at: 2024-09-07
+last_modified_at: 2027-01-02
 ---
 
 # 파이썬 함수 매개변수 완벽 가이드: 2개, 3개부터 가변 인자까지, 초보자도 쉽게 이해하는 방법
@@ -102,5 +102,52 @@ greet("Bob", "반갑습니다!")  # 출력: Bob님, 반갑습니다!
 
 파이썬 함수 매개변수는 함수의 기능을 확장하고 다양한 데이터를 처리할 수 있도록 도와줍니다. 2개, 3개의 매개변수부터 가변 인자, 기본값 매개변수까지 다양한 매개변수 활용법을 익히고, 필요에 따라 적절한 매개변수를 선택하여 사용하면 더욱 강력하고 유연한 파이썬 함수를 만들 수 있습니다.
 <br><br>
+
+## 5. 위치 전용과 키워드 전용 매개변수
+
+![함수 인자가 매개변수에 바인딩되는 순서](/assets/images/editorial/python-parameter-binding.svg)
+
+파이썬 함수의 매개변수는 위치 전용(/ 앞), 위치/키워드 겸용, 가변 위치(*args), 키워드 전용(* 뒤), 가변 키워드(**kwargs)로 나뉩니다. 입출력 계약이 명확하면 잘못된 순서로 값을 넘기는 실수를 줄일 수 있습니다.
+
+~~~python
+from decimal import Decimal
+def totals(unit_price, /, quantity=1, *, tax="0"):
+    net=Decimal(unit_price)*quantity
+    return net*(1+Decimal(tax))
+
+assert totals("12.5",2,tax="0.1")==Decimal("27.50")
+assert totals("10",quantity=2)==Decimal("20")
+try:
+    totals(unit_price="10")
+except TypeError:
+    pass
+else:
+    raise AssertionError("positional-only argument accepted")
+~~~
+
+unit_price는 위치 인자로만 전달합니다. tax의 의미는 명시적 키워드로 드러납니다. 금액 계산 예시는 Decimal을 사용하며 가상의 세율입니다.
+
+## 6. 가변 기본 인자의 함정
+
+~~~python
+def bad_append(value, data=[]):
+    data.append(value)
+    return data
+
+assert bad_append(1)==[1]
+assert bad_append(2)==[1,2] # 의도와 다른 공유
+
+def append(value, data=None):
+    if data is None:
+        data=[]
+    data.append(value)
+    return data
+assert append(1)==[1]
+assert append(2)==[2]
+~~~
+
+기본값은 함수가 정의될 때 평가되므로 리스트나 딕셔너리를 기본 인자로 사용하면 여러 호출에서 같은 객체를 공유할 수 있습니다. *args와 **kwargs는 정의에서 수집하는 문법이지만 호출 위치에서는 시퀀스 또는 매핑을 풀어주는 문법입니다. 필요한 인자가 명확하면 과도한 가변 인자 대신 이름과 타입 힌트를 사용하는 편이 이해하기 쉽습니다.
+
+[Python 공식 튜토리얼: 함수 정의](https://docs.python.org/3/tutorial/controlflow.html#defining-functions)
 
 [Top](#){: .btn .btn--primary }{: .align-right}

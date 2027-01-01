@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 01:16:02 +0900
-last_modified_at: 2027-01-01 01:16:02 +0900
+last_modified_at: 2027-01-02
 permalink: /algorithm/knapsack-one-dimensional-dp/
 ---
 
@@ -38,6 +38,7 @@ dp[i][c] = max(dp[i-1][c],
 
 ```python
 def knapsack(items, capacity):
+    items = list(items)
     if capacity < 0 or any(w <= 0 for w, _ in items):
         raise ValueError("invalid capacity or item weight")
     dp = [0] * (capacity + 1)
@@ -69,7 +70,47 @@ assert knapsack([], 5) == 0
 
 물품 수가 작은 경우 모든 부분집합을 열거하여 용량을 초과하지 않는 최대 가치를 구하고 DP 결과와 비교한다. 중량이 용량보다 큰 물품, 용량 0, 음수 가치가 있는 물품과 동률 최적해를 고려한다.
 
+## 6. 이전 행과 현재 행의 관계를 그림으로 확인
+
+![0/1 Knapsack DP의 용량 역순 갱신](/assets/images/editorial/knapsack-reverse-update.svg)
+
+용량 5와 물품 (2,3), (3,4)를 차례로 처리하면 다음과 같은 DP 행이 됩니다.
+
+| 물품 처리 | c=0 | 1 | 2 | 3 | 4 | 5 |
+|---|---:|---:|---:|---:|---:|---:|
+| 없음 | 0 | 0 | 0 | 0 | 0 | 0 |
+| (2,3) | 0 | 0 | 3 | 3 | 3 | 3 |
+| (3,4) | 0 | 0 | 3 | 4 | 4 | 7 |
+
+두 번째 물품의 c=5는 이전 행에서 dp[2]+4=7을 읽고, 이후 c=3으로 이동합니다. 현재 행의 값을 참조하지 않으므로 같은 물품을 다시 선택하지 않습니다.
+
+아래 코드는 위 knapsack 함수와 함께 실행하는 작은 입력의 교차 검증입니다.
+
+~~~python
+from itertools import combinations
+from random import Random
+
+def brute(items, capacity):
+    best=0
+    for k in range(len(items)+1):
+        for selected in combinations(items,k):
+            if sum(w for w,v in selected)<=capacity:
+                best=max(best,sum(v for w,v in selected))
+    return best
+
+rng=Random(42)
+for _ in range(300):
+    items=[(rng.randrange(1,8),rng.randrange(-5,15))
+           for _ in range(rng.randrange(0,9))]
+    W=rng.randrange(0,16)
+    assert knapsack(items,W)==brute(items,W)
+~~~
+
+각각의 DP 결과를 완전 탐색의 최대 가치와 비교합니다. 함수 시작 시 items를 list로 고정하여 generator 입력에서 사전 검증이 가변 입력을 소비하지 않도록 할 수 있습니다. 실수 단위의 무게 값은 그대로 배열 인덱스로 사용할 수 없으므로 정확한 정수 단위 변환 또는 다른 최적화 문제 모델을 고려해야 합니다.
+
 ## 참고 자료
 
 - [MIT OpenCourseWare 6.006: Dynamic Programming](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/)
 - [MIT OpenCourseWare 6.046J: Design and Analysis of Algorithms](https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

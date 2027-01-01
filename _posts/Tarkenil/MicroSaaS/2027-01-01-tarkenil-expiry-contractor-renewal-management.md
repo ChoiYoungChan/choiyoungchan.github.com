@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:22:10 +0900
-last_modified_at: 2027-01-01 00:22:10 +0900
+last_modified_at: 2027-01-02
 permalink: /micro-saas/tarkenil-expiry-contractor-renewal-management/
 ---
 
@@ -62,6 +62,31 @@ Example Insurance,Issuer B,2027-03-15,Operations,Pending
 
 민감한 보험 또는 자격증 정보는 필요한 범위 내에서만 공유하며, 회사 정책상 보관 위치와 접근 권한을 확인한다.
 
+## 5. 만료일과 선행 검토일 계산하기
+
+![증빙 만료일과 사전 점검일의 관계](/assets/images/editorial/expiry-contractor-timeline.svg)
+
+아래 예시는 앞의 가상 보험증서 만료일 2027-03-15를 기준으로 내부 확인 목표일을 계산합니다. 영업일·기관의 실제 처리 기간과는 별개인 달력 날짜 예시이며 법정 기한을 산정하는 코드가 아닙니다.
+
+~~~python
+from datetime import date, timedelta
+expiry = date(2027,3,15)
+checkpoints = {
+    "서류 확인": expiry-timedelta(days=30),
+    "진행 상태": expiry-timedelta(days=14),
+    "최종 확인": expiry-timedelta(days=7),
+}
+assert checkpoints["서류 확인"].isoformat() == "2027-02-13"
+assert checkpoints["진행 상태"].isoformat() == "2027-03-01"
+assert checkpoints["최종 확인"].isoformat() == "2027-03-08"
+~~~
+
+문서마다 내부 검토일, 제출 예정일, 실제 만료일을 구분하면 업무 지연 여부를 일찍 확인할 수 있습니다. 예컨대 COI의 날짜가 갱신됐더라도 실제 보험 계약의 보장 범위, 면책 조건과 현장 요구사항을 확인해야 합니다. 관리 도구의 상태 표시만으로 보험 효력을 확정하지 않습니다.
+
+Tarkenil Expiry 공식 목록은 만료일 추적과 마감 전 이메일 알림을 소개합니다. 각 문서의 정확한 날짜를 등록하고 알림 수신 여부를 확인한 후, 실제 신규 증빙의 발급일과 만료일을 갱신하세요.
+
+[임대차 통보 기한 관리](/micro-saas/tarkenil-expiry-commercial-lease-notice/) · [여러 지점 허가 일정 관리](/micro-saas/tarkenil-expiry-multi-site-permit-calendar/)
+
 ## 갱신 일정을 정리해 보세요
 
 사업 면허와 증빙 문서의 만료 내용을 흩어진 달력과 파일에서 찾고 있다면 문서별 갱신 일정을 일관된 관리 구조로 만들어 보세요.
@@ -69,3 +94,5 @@ Example Insurance,Issuer B,2027-03-15,Operations,Pending
 **[Tarkenil Expiry 공식 사이트](https://expiry.tarkenil.com/)**
 
 [공식 소프트웨어 제품 목록](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

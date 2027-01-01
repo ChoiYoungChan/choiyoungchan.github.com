@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 01:28:20 +0900
-last_modified_at: 2027-01-01 01:28:20 +0900
+last_modified_at: 2027-01-02
 permalink: /micro-saas/tarkenil-qr-vcard-business-card/
 ---
 
@@ -42,9 +42,9 @@ END:VCARD
 
 ## 2. Tarkenil QR에서 명함용 코드 제작
 
-Tarkenil QR에는 vCard와 같은 목적별 QR 코드 생성 페이지가 제공된다.
+Tarkenil QR은 공식 제품 목록에서 QR 코드 생성 서비스로 소개된다. vCard 유형의 현재 지원 여부는 생성 화면에서 확인한다.
 
-1. 공식 사이트에서 vCard용 생성 기능을 찾는다.
+1. 공식 사이트에서 vCard용 생성 기능 또는 연락처 데이터를 저장할 수 있는 지원 유형을 확인한다.
 2. 공유할 이름, 회사명, 업무용 연락처와 웹사이트를 준비해 지원 항목에 입력한다.
 3. 표시된 코드를 테스트하며 어떤 정보가 실제로 인코딩되는지 확인한다.
 4. 명함 디자인에 배치하기 전 지원되는 내보내기 옵션을 확인한다.
@@ -69,6 +69,37 @@ QR을 스캔했을 때 연락처 추가 화면이 열리는 방식은 카메라 
 
 업무용 프로필 URL을 활용할 경우 해당 페이지의 주소를 유지하고 최신 정보가 공개되는지 확인한다. 명함에 사람이 읽을 수 있는 업무용 이메일도 표시해 QR 사용이 어려운 상대방을 배려한다.
 
+## 5. 다국어 연락처와 인쇄용 배치를 검증하기
+
+![정적 vCard 데이터와 관리되는 링크 방식의 차이](/assets/images/editorial/qr-vcard-payload.svg)
+
+vCard의 구조는 줄마다 필드가 있는 텍스트입니다. 여러 연락처를 한 코드에 넣는 것보다 상대가 실제로 필요한 이름·회사·업무 전화·이메일만 제공하는 것이 좋습니다. 예를 들어 미국 사무소 연락처의 전화번호에는 국가번호를 명시하고, 한글 및 일본어 이름은 실제 기기에서 깨지지 않는지 확인하세요.
+
+| 시나리오 | 확인할 점 |
+|---|---|
+| Android 카메라 | 연락처 추가 제안 또는 텍스트 표시 |
+| iOS 카메라 | 이름·전화번호·메일 필드 인식 |
+| 연락처 변경 | 정적 데이터라면 기존 출력물을 교체 |
+| 프로필 페이지 링크 | 연결 주소와 공개 범위 유지 |
+
+다음은 생성한 가상 vCard 텍스트에 의도하지 않은 필드가 들어갔는지 확인하는 간단한 별도 검사입니다. 완전한 vCard 파서가 아니므로 줄 접기, 매개변수, 이스케이프가 있는 일반 문서 검증에는 규격을 따르는 라이브러리를 사용합니다.
+
+~~~python
+card = """BEGIN:VCARD
+VERSION:3.0
+FN:Alex Kim
+TEL;TYPE=WORK:+1-202-555-0100
+EMAIL:alex@example.com
+END:VCARD"""
+fields = [line.split(":", 1)[0].split(";")[0] for line in card.splitlines()]
+assert "FN" in fields and "EMAIL" in fields
+assert "ADR" not in fields
+~~~
+
+제품 화면에서 vCard 유형 지원이 확인되는 경우 이 연락처 정보로 생성합니다. 명함에 QR을 인쇄하기 전에 PDF의 실제 크기로 출력하여 스마트폰의 연락처 추가 화면에서 값이 맞는지 확인합니다. 실제 전화번호나 개인 주소를 예제 데이터에 사용하지 않습니다. 문의 목적이 바뀌어도 명함을 그대로 유지하고 싶다면 공식 안내 URL 방식과 정적 vCard 방식의 운영비 및 이용 조건을 비교하세요.
+
+[장비 QR 안내 활용법](/micro-saas/tarkenil-qr-equipment-manual-access/)
+
 ## QR 명함 제작하기
 
 **[Tarkenil QR 공식 사이트](https://qr.tarkenil.com/)**
@@ -76,3 +107,5 @@ QR을 스캔했을 때 연락처 추가 화면이 열리는 방식은 카메라 
 [공식 제품 목록](https://tarkenil.com/pages/software-products)
 
 [참고: RFC 2426 vCard 3.0](https://www.rfc-editor.org/rfc/rfc2426) · [RFC 6350 vCard 4.0](https://www.rfc-editor.org/rfc/rfc6350) — 버전별 차이를 확인한다.
+
+[Top](#){: .btn .btn--primary }{: .align-right}

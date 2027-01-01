@@ -1702,6 +1702,96 @@
       "path": "_posts/Code/python/2027-01-01-python-sqlite-wal-snapshot-checkpoint.md",
       "reviewed": "2027-01-02",
       "validation": "SQLite WAL original and new snapshot/checkpoint examples ran successfully; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-csv-monthly-kpi-report.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python CSV monthly aggregate assertions PASS; actual outputs recorded; Office development status preserved; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-qr-vcard-business-card.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python vCard field check PASS; QR product availability qualified; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-expiry-contractor-renewal-management.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python calendar date calculation PASS; official Expiry listing verified; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-11-12-repeater.md",
+      "reviewed": "2027-01-02",
+      "validation": "3 C++17 loop examples compiled/executed PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2027-01-01-knapsack-one-dimensional-dp.md",
+      "reviewed": "2027-01-02",
+      "validation": "300 brute-force random knapsack cross-checks PASS; generator support verified; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-qr-restaurant-menu-printing.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python QR dimension example PASS; official QR listing and test boundaries; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/python/2027-01-01-python-hypothesis-property-based-testing.md",
+      "reviewed": "2027-01-02",
+      "validation": "Hypothesis 6.179.0 installed in temporary test directory; property tests PASS and deliberate bad sort counterexample confirmed; 300 random core tests PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2026-12-31-tarkenil-office-report-chart-data-consistency.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python decimal rate comparison PASS; Office development status preserved; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-17-twothreeparam.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python parameter binding and mutable default examples PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-28-map.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python map evaluation, zip, decimal example PASS, earlier list comprehension claim corrected; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-long-document-headings-toc.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python heading hierarchy check PASS; Office development status preserved; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Unity/coding/2022-01-15-singleton-pattern.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity singleton source reviewed; engine unavailable; MonoBehaviour construction corrected; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-18-repeat.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python for-else, repeat sharing and bounded retry examples PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/UE4/coding/2023-10-13-fvector.md",
+      "reviewed": "2027-01-02",
+      "validation": "UE4 FVector API source reviewed, UE5 double precision official migration doc verified; engine runtime unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2024-06-05-project-repeat-loading-error.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity official log file path/diagnostic references; no project mutations; runtime unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2026-12-31-tarkenil-office-lab-document-workflow.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python mean & sample standard deviation example PASS; Office development status preserved; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-llm-perplexity-cross-entropy-token-masking.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python batch PPL and independent masked NLL reference PASS; PyTorch unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/CSharp/2025-02-20-bitwise-operator.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# masks and shifts source reviewed with Microsoft documentation; runtime unavailable; original explanatory SVG"
     }
   ]
 }

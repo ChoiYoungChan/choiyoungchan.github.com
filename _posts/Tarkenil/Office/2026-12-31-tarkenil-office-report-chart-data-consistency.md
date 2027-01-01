@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /tarkenil-office/tarkenil-office-report-chart-data-consistency/
 ---
 
@@ -58,6 +58,31 @@ permalink: /tarkenil-office/tarkenil-office-report-chart-data-consistency/
 
 표시 자릿수만 수정해야 하는 상황에서 원본 계산값 자체를 반올림해 덮어쓰면 후속 계산 결과가 달라질 수 있다. 표시 형식과 계산 규칙을 구분한다.
 
+## 4. 정정된 원본을 반영할 때 발생하는 차이
+
+![원본 개정에서 계산표와 그래프, PDF까지 대조](/assets/images/editorial/office-report-chart-consistency.svg)
+
+가상의 생산 기록에서 12/02 생산량이 100개에서 120개로 정정되고 불량 수는 그대로 5개라고 합니다. 전체 생산량은 620개, 불량품은 12개로 변경되며 전체 불량률은 약 1.94%입니다. 기존 본문이 2.0%로 남아 있다면 원본과 보고서의 분석 기준이 달라진 것입니다.
+
+~~~python
+from decimal import Decimal
+before = [(200,4),(100,5),(300,3)]
+after  = [(200,4),(120,5),(300,3)]
+def rate(data):
+    total=sum(n for n,d in data)
+    return (Decimal(sum(d for n,d in data))*100/Decimal(total)
+            if total else None)
+assert rate(before)==Decimal("2")
+assert rate(after).quantize(Decimal("0.01"))==Decimal("1.94")
+print(rate(before),rate(after))
+~~~
+
+하나의 데이터 버전이 바뀌면 Table 2와 Chart 1, 본문의 수치, 요약 슬라이드에도 변경이 반영되었는지 검토합니다. 예를 들어 그래프가 동적으로 연결된 객체인지 붙여 넣은 이미지인지 파악한 후 현재 문서 도구가 제공하는 갱신 방식을 사용하세요.
+
+보고서의 소스 버전과 승인일을 기록하고, 변경되지 않아야 할 범위의 값이 그대로인지도 검사합니다. 수치 1.94%와 표시 형식상 1.9%는 같을 수 있으나 표시 기준이 일관되는지 확인해야 합니다.
+
+Tarkenil Office는 개발 중이며 위 계산·대조는 일반 스프레드시트와 문서 도구에서도 실행 가능한 업무 사례입니다.
+
 ## Tarkenil Office의 업무 활용 방향
 
 Tarkenil Office는 문서 편집, 데이터 정리와 PDF 활용 사이의 전환을 줄이는 것을 지향하는 개발 중인 데스크톱 오피스 소프트웨어다. 실제 제조와 연구 환경에서는 다른 프로그램에서 만든 표·그래프 및 파일 호환도 중요하다.
@@ -67,3 +92,5 @@ Tarkenil Office는 문서 편집, 데이터 정리와 PDF 활용 사이의 전�
 **[Tarkenil Office 문의하기](https://tarkenil.com/pages/contact)**
 
 [공개 소프트웨어 목록](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 01:30:53 +0900
-last_modified_at: 2027-01-01 01:30:53 +0900
+last_modified_at: 2027-01-02
 permalink: /tarkenil-office/tarkenil-office-long-document-headings-toc/
 ---
 
@@ -60,6 +60,30 @@ permalink: /tarkenil-office/tarkenil-office-long-document-headings-toc/
 - 변경된 요구사항의 개정 이력이 기록되어 있는가?
 - 배포본에 검토용 메모나 임시 내용이 남아 있지 않은가?
 
+## 5. 장문 문서의 구조 점검을 실제 데이터로 해보기
+
+![제목 스타일과 목차, 표·그림 참조의 관계](/assets/images/editorial/office-document-heading-toc.svg)
+
+가상의 80쪽 기술 문서에서 2장과 3장 사이에 새로운 요구사항이 들어온 경우 섹션 번호뿐 아니라 그림과 표의 교차 참조도 확인해야 합니다. 문서 원본의 제목 계층에서 H1 직후 H3가 나오는 등 건너뛴 계층을 검사하는 간단한 예시는 다음과 같습니다.
+
+~~~python
+headings=[(1,"범위"),(2,"시스템 개요"),(3,"운영 조건"),
+          (1,"시험 절차"),(3,"예외 처리")]
+skipped=[]
+prev=0
+for level,title in headings:
+    if level > prev+1:
+        skipped.append(title)
+    prev=level
+assert skipped==["예외 처리"]
+~~~
+
+이 예시는 추출된 제목 데이터를 검사하는 독립적인 코드입니다. DOCX 파일의 실제 제목 스타일 추출이나 Tarkenil Office의 기능을 설명하는 것이 아닙니다. 제목을 시각적으로 굵게 만든 것과 Heading 스타일은 구분합니다.
+
+검토본을 만들면 목차의 주요 항목을 클릭해 해당 제목으로 이동하는지 확인하고, 표·그림 삽입 후 본문의 참조가 올바른 번호를 보여주는지 대조하세요. 접근성 검토에는 제목 구조와 표 헤더 등 실제 문서 의미도 포함합니다. 제출본이 PDF라면 화면의 링크·페이지 순서·글꼴 등을 실제 수신자 환경에서 확인합니다.
+
+Tarkenil Office는 개발 중인 도구이므로 자동 목차와 교차 참조의 지원 범위는 공식 문의 경로에서 확인합니다.
+
 ## Tarkenil Office의 개발 방향
 
 Tarkenil Office는 장문 문서, 스프레드시트 및 PDF 작업을 연결하는 개발 중인 데스크톱 오피스 소프트웨어다. 연구와 제조 분야에서는 장문의 편집 성능뿐 아니라 문서 구조, 표·수식 및 참조의 일관성이 중요하다.
@@ -69,3 +93,5 @@ Tarkenil Office는 장문 문서, 스프레드시트 및 PDF 작업을 연결하
 **[Tarkenil Office 업무 사례 및 제품 문의](https://tarkenil.com/pages/contact)**
 
 [공개 소프트웨어 제품](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

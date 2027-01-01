@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 01:11:59 +0900
-last_modified_at: 2027-01-01 01:11:59 +0900
+last_modified_at: 2027-01-02
 permalink: /python/python-hypothesis-property-based-testing/
 ---
 
@@ -80,7 +80,47 @@ pytest -q
 
 단위 테스트의 명확한 예제, 경계값, 속성 기반 테스트를 함께 사용하면 코드가 지켜야 할 불변식을 더 폭넓게 검증할 수 있다.
 
+## 5. 경계 조건을 직접 생성하는 전략
+
+![입력 생성, 불변식 검사, 반례 축소의 흐름](/assets/images/editorial/hypothesis-properties.svg)
+
+함수의 계약에 입력 제약이 있다면 전략에서 먼저 반영합니다. 다음 예시는 각 슬라이딩 윈도우의 합을 계산하는 함수와 단순한 참조 구현을 비교합니다.
+
+~~~python
+from hypothesis import given, strategies as st, settings
+
+def windows_sum(values, k):
+    total=sum(values[:k])
+    out=[total]
+    for i in range(k,len(values)):
+        total += values[i]-values[i-k]
+        out.append(total)
+    return out
+
+@st.composite
+def cases(draw):
+    values=draw(st.lists(st.integers(-100,100),min_size=1,max_size=50))
+    k=draw(st.integers(min_value=1,max_value=len(values)))
+    return values,k
+
+@settings(max_examples=200)
+@given(cases())
+def test_window_sums(case):
+    values,k=case
+    expected=[sum(values[i:i+k]) for i in range(len(values)-k+1)]
+    assert windows_sum(values,k)==expected
+
+if __name__=="__main__":
+    test_window_sums()
+~~~
+
+Python 3.12 및 Hypothesis 6.179.0 환경에서 이 속성 테스트와 앞의 정상 예제, 의도된 bad_sort 실패를 실제 실행해 확인했습니다. 함수의 입력 계약은 1≤k≤len(values)입니다. k=1, k=len(values)뿐 아니라 음수와 0, 같은 값이 반복되는 리스트의 조합을 생성합니다. 유효하지 않은 입력의 예외 처리까지 시험하려면 별도 전략과 계약을 추가하세요.
+
+실패를 의도한 bad_sort 시험은 정상 CI의 통과 기준과 섞지 않고 별도 예제로 실행합니다. 재현 사례를 찾은 뒤 실제 제품의 회귀 테스트에 저장하면 이후 라이브러리 버전이나 생성 케이스가 달라져도 해당 사례를 계속 검증할 수 있습니다.
+
 ## 참고 자료
 
 - [Hypothesis 공식 문서: Quickstart](https://hypothesis.readthedocs.io/en/latest/quickstart.html)
 - [Hypothesis strategies](https://hypothesis.readthedocs.io/en/latest/reference/strategies.html)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

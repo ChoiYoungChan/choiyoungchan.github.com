@@ -13,7 +13,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /tarkenil-office/tarkenil-office-lab-document-workflow/
 ---
 
@@ -62,6 +62,38 @@ Manuscript_v03_Review.pdf
 
 지도교수와 공동연구자가 남긴 의견은 담당자와 반영 여부를 기록합니다. 최종 제출본을 만들기 전 수정 반영이 끝난 버전과 PDF가 일치하는지 확인하고, 인용문헌이나 수식·그래프 등 원본 문서 요소도 점검합니다.
 
+## 4. 실험 데이터를 논문 수치와 연결하는 재현 예시
+
+![실험 원본·분석·초안·검토·제출 자료의 연결](/assets/images/editorial/office-lab-document-lineage.svg)
+
+가상 실험에서 Run01.csv에 값 10, 12, 14가 저장되었고 분석 코드가 평균을 계산했다고 합시다. 논문 Table 1에는 평균 12를 표기하고 아래처럼 분석 입력과 실제 결과를 확인합니다.
+
+~~~python
+import csv
+from io import StringIO
+from statistics import mean, stdev
+raw = """sample,value
+A,10
+B,12
+C,14
+"""
+values=[float(row["value"]) for row in csv.DictReader(StringIO(raw))]
+assert mean(values)==12
+assert stdev(values)==2
+print(f"n={len(values)}, mean={mean(values)}, SD={stdev(values)}")
+~~~
+
+이 값들은 설명용이며 실제 연구의 결과가 아닙니다. 논문의 표에 Mean±SD 또는 SEM 등 무엇을 표기하는지 명시해야 합니다. 샘플 수, 단위, 제외 조건과 코드 버전도 함께 기록합니다. 분석 대상을 변경하면 평균과 그래프·본문 결과를 모두 다시 대조합니다.
+
+### 최종 제출 파일 체크리스트
+
+- 원본과 분석의 버전이 연구 기록과 일치하는가?
+- 교수 및 공동 연구자 의견의 반영 여부가 적힌 검토표가 있는가?
+- 논문 표·그림·본문 숫자가 동일한 입력 기준에서 만들어졌는가?
+- 익명 심사 문서에 불필요한 작성자 식별 정보가 남아 있지 않은가?
+
+데이터 공개 및 보관은 연구기관과 저널의 조건에 맞춰 처리합니다. Tarkenil Office의 제품은 개발 중이며 위 절차는 현재 사용 가능한 일반 문서 도구로도 수행할 수 있습니다.
+
 ## Tarkenil Office의 개발 방향
 
 Tarkenil Office는 문서 및 데이터 작업의 효율을 높이기 위해 개발하고 있는 데스크톱 오피스 소프트웨어입니다. 연구실에서는 문서 작성뿐 아니라 데이터 정리, PDF 처리, 문서 검토, 단축키를 이용한 반복 작업이 중요합니다. 여러 문서 기능 사이에서 불필요한 작업 전환을 줄이는 것이 개발 방향입니다.
@@ -75,3 +107,5 @@ Tarkenil Office는 문서 및 데이터 작업의 효율을 높이기 위해 개
 **[Tarkenil Office 관련 문의하기](https://tarkenil.com/pages/contact)**
 
 [현재 공개된 Tarkenil 소프트웨어 제품 확인](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

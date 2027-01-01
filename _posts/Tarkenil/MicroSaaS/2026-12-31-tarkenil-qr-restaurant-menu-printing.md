@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /micro-saas/tarkenil-qr-restaurant-menu-printing/
 ---
 
@@ -33,7 +33,7 @@ QR 코드의 대상은 예를 들어 `https://example.com/menu`처럼 유지 가
 
 ## 2. Tarkenil QR에서 코드 제작
 
-Tarkenil QR은 QR 코드 및 메뉴, vCard 등 목적별 생성 페이지를 제공하는 공개 웹서비스다. 공식 사이트에서 URL 또는 적합한 메뉴용 생성 기능을 선택한다.
+Tarkenil QR은 QR 코드와 디지털 메뉴를 생성하는 공개 웹서비스로 공식 제품 목록에서 소개된다. 공식 사이트에서 URL 또는 적합한 메뉴용 생성 기능을 선택한다.
 
 1. 손님에게 제공할 메뉴 주소를 입력한다.
 2. 표시된 QR 코드가 입력한 주소로 연결되는지 확인한다.
@@ -60,8 +60,37 @@ QR 코드 가장자리에는 정해진 quiet zone이 필요하며, 일반적인 
 
 QR 코드만 제공하면 카메라 사용이 어렵거나 기기가 없는 손님이 불편할 수 있으므로 짧은 주소 또는 일반 메뉴도 함께 제공한다.
 
+## 5. 인쇄 전 QR 크기를 수치로 확인하기
+
+![QR 모듈·여백과 인쇄 후 스캔 확인 흐름](/assets/images/editorial/qr-menu-print-test.svg)
+
+예를 들어 QR 코드가 33×33 모듈이고 양 옆에 각각 4모듈 여백을 추가한다면 전체 한 변은 41모듈입니다. 모듈당 0.6mm로 인쇄하는 가상의 경우 24.6mm입니다.
+
+~~~python
+modules=33
+quiet_zone=4
+module_mm=0.6
+width_mm=(modules+2*quiet_zone)*module_mm
+assert abs(width_mm-24.6)<1e-9
+~~~
+
+이 계산은 기하학적 인쇄 크기 예시이지 읽기 성공을 보증하는 최소 규격이 아닙니다. 실제 출력 해상도와 대비, 거울처럼 반사되는 테이블, 카메라 거리 때문에 더 큰 코드가 필요할 수 있습니다. QR 그림을 확대하거나 축소할 때 모듈 경계가 흐려지지 않도록 고해상도 또는 적합한 벡터 출력을 사용합니다.
+
+## 6. 메뉴 변경 후 확인 루틴
+
+1. 새로운 가격, 음식 정보와 품절 안내를 공식 메뉴에서 업데이트합니다.
+2. 동일 URL 또는 지원되는 동적 QR 목적지 변경 후 대표 테이블의 출력물로 스캔합니다.
+3. 실제 영업 중 Wi-Fi/모바일 데이터에서 메뉴가 로드되는지 확인합니다.
+4. 이전 인쇄물이 남아 있으면 동일한 메뉴에 연결되는지 별도로 확인합니다.
+
+오류가 생겼다면 QR 생성기뿐 아니라 목적지의 HTTP 오류, 공개 여부, 모바일 브라우저의 문서 표시도 확인합니다. QR 인쇄와 메뉴 페이지 운영의 담당자를 명확히 나누면 대량 재인쇄 비용을 줄이는 데 도움이 될 수 있습니다.
+
+[행사 안내 QR 활용](/micro-saas/tarkenil-qr-event-handout-venue-directions/) · [서비스 접수 링크 연결](/micro-saas/tarkenil-qr-service-intake-link-workflow/)
+
 ## QR 메뉴 제작하기
 
 **[Tarkenil QR 공식 사이트에서 QR 코드 만들기](https://qr.tarkenil.com/)**
 
 [공개 소프트웨어 목록](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}
