@@ -1246,5 +1246,293 @@
     "ja": "/ja/unity/set_native_size/",
     "title_en": "Unity Image.SetNativeSize: match UI dimensions to a Sprite",
     "title_ja": "Unity Image.SetNativeSizeで画像サイズを自動調整する"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-taskgroup-semaphore/",
+    "en": "/en/python/python-taskgroup-semaphore/",
+    "ja": "/ja/python/python-taskgroup-semaphore/",
+    "title_en": "Python asyncio TaskGroup and Semaphore: manage task lifetimes and concurrency",
+    "title_ja": "Python asyncio TaskGroupとSemaphore：タスクの寿命と同時実行数を管理する"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-cprofile-tottime-cumtime/",
+    "en": "/en/python/python-cprofile-tottime-cumtime/",
+    "ja": "/ja/python/python-cprofile-tottime-cumtime/",
+    "title_en": "Find Python performance bottlenecks with cProfile: tottime vs cumtime",
+    "title_ja": "Python cProfileによる性能ボトルネックの発見：tottimeとcumtimeの違い"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-hypothesis-property-based-testing/",
+    "en": "/en/python/python-hypothesis-property-based-testing/",
+    "ja": "/ja/python/python-hypothesis-property-based-testing/",
+    "title_en": "Property-based testing with Python Hypothesis: discover unexpected inputs",
+    "title_ja": "Python HypothesisによるProperty-Based Testing：予想外の入力を自動検証する"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-structured-logging-correlation-id/",
+    "en": "/en/python/python-structured-logging-correlation-id/",
+    "ja": "/ja/python/python-structured-logging-correlation-id/",
+    "title_en": "Python structured logging and correlation IDs: trace concurrent requests",
+    "title_ja": "Python構造化ログとCorrelation ID：並行要求のエラーを追跡する"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/int-string/",
+    "en": "/en/python/int-string/",
+    "ja": "/ja/python/int-string/",
+    "title_en": "Python int and str: a beginner's guide to numbers and text",
+    "title_ja": "Python intとstr：整数と文字列の基本から実践まで"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/operator/",
+    "en": "/en/python/operator/",
+    "ja": "/ja/python/operator/",
+    "title_en": "Python operators: arithmetic, comparisons, logic, bits and precedence",
+    "title_ja": "Python演算子一覧：算術・比較・論理・ビット演算と優先順位"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/list-tuple/",
+    "en": "/en/python/list-tuple/",
+    "ja": "/ja/python/list-tuple/",
+    "title_en": "Python lists and tuples: manage ordered data and understand mutability",
+    "title_ja": "Python ListとTuple：順序付きデータと可変性を理解する"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/dictionary-bool/",
+    "en": "/en/python/dictionary-bool/",
+    "ja": "/ja/python/dictionary-bool/",
+    "title_en": "Python dictionaries and booleans: keys, values and truthiness",
+    "title_ja": "Python DictionaryとBool：キーと値、真偽値の基礎"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/datatype/",
+    "en": "/en/python/datatype/",
+    "ja": "/ja/python/datatype/",
+    "title_en": "Python data types: numbers, text, collections and conversion",
+    "title_ja": "Pythonデータ型の基本：数値・文字列・コレクション・型変換"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/input-output/",
+    "en": "/en/python/input-output/",
+    "ja": "/ja/python/input-output/",
+    "title_en": "Python input and output: interactive programs, formatting and file output",
+    "title_ja": "Pythonの入力と出力：対話型プログラム・文字列整形・ファイル出力"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/repeater/",
+    "en": "/en/cpp/repeater/",
+    "ja": "/ja/cpp/repeater/",
+    "title_en": "C++ loops: for, range-based for, while and do-while",
+    "title_ja": "C++ のループまとめ：for、範囲 for、while、do-while"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/variable-parameters/",
+    "en": "/en/cpp/variable-parameters/",
+    "ja": "/ja/cpp/variable-parameters/",
+    "title_en": "Variable arguments in C++: va_list and variadic templates",
+    "title_ja": "C++ の可変長引数：va_list と可変長テンプレート"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/preprocesser/",
+    "en": "/en/cpp/preprocesser/",
+    "ja": "/ja/cpp/preprocesser/",
+    "title_en": "The C++ preprocessor: includes, macros and conditional compilation",
+    "title_ja": "C++ プリプロセッサ：インクルード、マクロ、条件付きコンパイル"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/auto-decltype/",
+    "en": "/en/cpp/auto-decltype/",
+    "ja": "/ja/cpp/auto-decltype/",
+    "title_en": "C++ type deduction with auto and decltype: references, const and value categories",
+    "title_ja": "C++ の型推論 auto と decltype：参照、const、値カテゴリ"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/constructor_destructor/",
+    "en": "/en/cpp/constructor_destructor/",
+    "ja": "/ja/cpp/constructor_destructor/",
+    "title_en": "C++ constructors and destructors: initialization and cleanup",
+    "title_ja": "C++ のコンストラクタとデストラクタ：初期化と解放"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/define/",
+    "en": "/en/cpp/define/",
+    "ja": "/ja/cpp/define/",
+    "title_en": "C++ macros with #define: substitution, pitfalls and constexpr alternatives",
+    "title_ja": "C++ の #define マクロ：置換、落とし穴、constexpr 代替"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/k-nearest-neighbors/",
+    "en": "/en/ai/k-nearest-neighbors/",
+    "ja": "/ja/ai/k-nearest-neighbors/",
+    "title_en": "K-nearest neighbors (KNN): distance metrics, K selection and Python examples",
+    "title_ja": "K近傍法（KNN）：距離指標、Kの選択とPython実装"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/support-vector-machine/",
+    "en": "/en/ai/support-vector-machine/",
+    "ja": "/ja/ai/support-vector-machine/",
+    "title_en": "Support vector machines (SVM): maximum margin, kernels and Python classification",
+    "title_ja": "サポートベクトルマシン（SVM）：最大マージン、カーネルとPython分類"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/parallel-distributed-processing/",
+    "en": "/en/ai/parallel-distributed-processing/",
+    "ja": "/ja/ai/parallel-distributed-processing/",
+    "title_en": "Parallel and distributed processing: shared memory, MPI and Python multiprocessing",
+    "title_ja": "並列・分散処理：共有メモリ、MPI、Python multiprocessing"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/reinforcement-neural-network/",
+    "en": "/en/ai/reinforcement-neural-network/",
+    "ja": "/ja/ai/reinforcement-neural-network/",
+    "title_en": "Deep reinforcement learning: Q-networks, policy gradients and CartPole training",
+    "title_ja": "深層強化学習：Qネットワーク、Policy Gradient、CartPole学習"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/deep-neural-network/",
+    "en": "/en/ai/deep-neural-network/",
+    "ja": "/ja/ai/deep-neural-network/",
+    "title_en": "Deep neural networks (DNN): layers, backpropagation and TensorFlow classification",
+    "title_ja": "深層ニューラルネットワーク（DNN）：層構造・逆伝播・TensorFlow分類"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/switch/",
+    "en": "/en/c-sharp/switch/",
+    "ja": "/ja/c-sharp/switch/",
+    "title_en": "C# switch statements and expressions: pattern matching and fall-through",
+    "title_ja": "C# switch文とswitch式：パターンマッチとフォールスルー"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/nested-class/",
+    "en": "/en/c-sharp/nested-class/",
+    "ja": "/ja/c-sharp/nested-class/",
+    "title_en": "C# nested classes: group implementation details and control access",
+    "title_ja": "C#入れ子クラス：実装詳細のグループ化とアクセス制御"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/synchronous-asynchronous/",
+    "en": "/en/c-sharp/synchronous-asynchronous/",
+    "ja": "/ja/c-sharp/synchronous-asynchronous/",
+    "title_en": "C# synchronous vs asynchronous execution with async and await",
+    "title_ja": "C#の同期処理と非同期処理：async/awaitの実践"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/sealed-class/",
+    "en": "/en/c-sharp/sealed-class/",
+    "ja": "/ja/c-sharp/sealed-class/",
+    "title_en": "C# sealed classes and sealed overrides: control inheritance",
+    "title_ja": "C# sealedクラスとsealed override：継承制約の設計"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/extension-method/",
+    "en": "/en/c-sharp/extension-method/",
+    "ja": "/ja/c-sharp/extension-method/",
+    "title_en": "C# extension methods: add reusable behavior without changing a class",
+    "title_ja": "C#拡張メソッド：既存クラスを変更せず機能を追加"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/strlen-function/",
+    "en": "/en/c-sharp/strlen-function/",
+    "ja": "/ja/c-sharp/strlen-function/",
+    "title_en": "String length in C#: Length, iteration and Unicode text elements",
+    "title_ja": "C#文字列の長さ：Length、反復、Unicode文字要素"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/readonly/",
+    "en": "/en/c-sharp/readonly/",
+    "ja": "/ja/c-sharp/readonly/",
+    "title_en": "C# readonly and const: initialization, runtime values and immutable references",
+    "title_ja": "C# readonlyとconst：初期化、実行時値、参照の不変性"
+  },
+  {
+    "section": "technical",
+    "ko": "/ue4/remove-cpp-file/",
+    "en": "/en/ue4/remove-cpp-file/",
+    "ja": "/ja/ue4/remove-cpp-file/",
+    "title_en": "Remove an Unreal Engine C++ class without leaving stale references",
+    "title_ja": "Unreal EngineのC++クラスを不要な参照を残さず削除する"
+  },
+  {
+    "section": "technical",
+    "ko": "/ue4/log/",
+    "en": "/en/ue4/log/",
+    "ja": "/ja/ue4/log/",
+    "title_en": "UE4 logging: UE_LOG, custom categories and Blueprint Print String",
+    "title_ja": "UE4のログ出力：UE_LOG、独自カテゴリ、Blueprint Print String"
+  },
+  {
+    "section": "technical",
+    "ko": "/ue4/delegate/",
+    "en": "/en/ue4/delegate/",
+    "ja": "/ja/ue4/delegate/",
+    "title_en": "UE4 delegates: singlecast, multicast and Blueprint events",
+    "title_ja": "UE4 Delegate：Singlecast、Multicast、Blueprintイベント"
+  },
+  {
+    "section": "technical",
+    "ko": "/ue4/fvector/",
+    "en": "/en/ue4/fvector/",
+    "ja": "/ja/ue4/fvector/",
+    "title_en": "Unreal Engine FVector: vector arithmetic, directions and safe normalization",
+    "title_ja": "Unreal Engine FVector：ベクトル演算、方向と安全な正規化"
+  },
+  {
+    "section": "technical",
+    "ko": "/ue4/uproperty_and_ufunction_setting/",
+    "en": "/en/ue4/uproperty_and_ufunction_setting/",
+    "ja": "/ja/ue4/uproperty_and_ufunction_setting/",
+    "title_en": "UE4 UPROPERTY and UFUNCTION specifiers: Blueprint and replication",
+    "title_ja": "UE4 UPROPERTYとUFUNCTION：Blueprint公開とレプリケーション"
+  },
+  {
+    "section": "technical",
+    "ko": "/ue4/bindaction/",
+    "en": "/en/ue4/bindaction/",
+    "ja": "/ja/ue4/bindaction/",
+    "title_en": "UE4 BindAction: discrete input events and variable-height jumping",
+    "title_ja": "UE4 BindAction：離散入力イベントと可変ジャンプ"
+  },
+  {
+    "section": "technical",
+    "ko": "/ue4/bindaxis/",
+    "en": "/en/ue4/bindaxis/",
+    "ja": "/ja/ue4/bindaxis/",
+    "title_en": "UE4 BindAxis: analog and keyboard movement with correct scaling",
+    "title_ja": "UE4 BindAxis：アナログ入力とキーボード移動の正しいスケーリング"
+  },
+  {
+    "section": "technical",
+    "ko": "/ue4/openlevel/",
+    "en": "/en/ue4/openlevel/",
+    "ja": "/ja/ue4/openlevel/",
+    "title_en": "UE4 OpenLevel: map transitions, streaming and seamless travel",
+    "title_ja": "UE4 OpenLevel：マップ遷移、Level Streaming、Seamless Travel"
   }
 ]
