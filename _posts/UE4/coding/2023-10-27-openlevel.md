@@ -11,47 +11,55 @@ toc: true
 toc_sticky: true
  
 date: 2023-10-23
-last_modified_at: 2023-10-23
+last_modified_at: 2027-01-01
 ---
 
-## OpenLevel 개요
----
-OpenLevel은 UE4에서 현재 레벨(맵)을 닫고 새로운 레벨을 로드하는 함수입니다. 게임의 스테이지 이동, 메뉴 화면 전환, 컷신 재생 후 게임으로 복귀 등 다양한 상황에서 사용됩니다. <br>마치 연극 무대에서 막이 바뀌는 것과 같습니다. 이전 막이 끝나고 막이 내려온 뒤 새로운 배경과 배우들이 등장하는 것처럼, OpenLevel은 현재 레벨을 내리고 새로운 레벨을 불러오는 역할을 합니다.
-<br><br>
+## OpenLevel의 개념
 
-### 블루프린트에서의 사용
----
-블루프린트에서는 "Open Level" 노드를 사용하여 ```OpenLevel``` 함수를 호출할 수 있습니다. 노드의 입력 핀은 C++ 함수의 인자와 동일한 역할을 합니다.
+Unreal Engine의 OpenLevel은 다른 맵으로 이동하는 GameplayStatics 함수입니다. 타이틀 화면에서 실제 플레이 맵으로 전환하거나 게임에서 다음 스테이지로 이동할 때 사용할 수 있습니다. 일반적인 맵 전환에서는 기존 World의 액터가 정리되고 새 World와 그 안의 액터가 생성되므로 기존 액터 포인터가 계속 유효하다고 가정하면 안 됩니다.
 
-[블루프린트 이미지]
-<br>
+![현재 레벨에서 새 맵으로 전환하는 흐름](/assets/images/editorial/ue4-open-level.svg)
 
-### 심리스 트래블 (Seamless Travel)
----
-심리스 트래블은 레벨 전환 시 로딩 화면을 부드럽게 처리하여 사용자 경험을 향상시키는 기능입니다. ```OpenLevel``` 함수의 세 번째 인자를 ```true```로 설정하면 심리스 트래블이 활성화됩니다. 심리스 트래블을 사용하면 다음과 같은 효과를 얻을 수 있습니다.
+## Blueprint에서 사용
 
-* 로딩 화면이 부드럽게 페이드 인/아웃됩니다.
-* 플레이어의 위치, 회전, 속도 등의 정보를 새로운 레벨로 전달할 수 있습니다.
-* 네트워크 게임에서 클라이언트와 서버의 연결을 유지하면서 레벨을 전환할 수 있습니다.
+1. 위젯 버튼 OnClicked 또는 트리거 이벤트에 Open Level 노드를 연결합니다.
+2. Level Name에 프로젝트 내 맵 이름을 넣습니다.
+3. Absolute와 Options는 이동 URL의 옵션을 다루는 입력입니다.
 
-<br>
+`Absolute=true`는 기존 이동 옵션을 리셋함을 뜻하며 seamless travel 설정이 아닙니다. 
 
-### 레벨 스트리밍 (Level Streaming)과의 차이점
----
-OpenLevel은 완전히 새로운 레벨을 로드하는 반면, 레벨 스트리밍은 현재 레벨에 추가적인 서브 레벨을 로드하거나 언로드하는 방식입니다. 마치 책의 새로운 장을 펼치는 것과 책갈피를 꽂아두었다가 다시 펼치는 것의 차이와 같습니다. OpenLevel은 완전히 새로운 게임 환경으로 전환할 때 사용하고, 레벨 스트리밍은 넓은 맵을 효율적으로 관리하거나 특정 영역만 로드/언로드하여 성능을 최적화할 때 사용합니다.
+## C++ 코드 예제
 
-<br>
-
-## 예시
----
-```C++
+```cpp
 #include "Kismet/GameplayStatics.h"
+#include "Engine/World.h"
 
-// ...
+// AActor 등의 멤버 함수 내부에서 호출합니다.
+void AMyActor::GoToStage()
+{
+    if (GetWorld() == nullptr)
+        return;
 
-UGameplayStatics::OpenLevel(this, FName("NewLevelName"), true, FString("?Option1=Value1?Option2=Value2"));
+    UGameplayStatics::OpenLevel(
+        this, FName(TEXT("/Game/Maps/Stage01")),
+        true, FString(TEXT("Difficulty=Normal")));
+}
 ```
 
-<br><br>
+AMyActor 클래스에 GoToStage를 선언하고 실제 프로젝트에 /Game/Maps/Stage01 맵이 있어야 합니다. 게임 패키징에 맵이 포함되는지도 확인해야 에디터뿐 아니라 빌드된 실행 파일에서 전환됩니다. 새 GameMode에서 이동 옵션을 읽을 수 있지만 신뢰가 필요한 multiplayer 설정은 서버에서 검증해야 합니다.
+
+## OpenLevel, Streaming, Seamless Travel 비교
+
+| 방법 | 특징 | 대표 사용 |
+| --- | --- | --- |
+| OpenLevel | 다른 맵을 엶 | 메뉴 → 게임 |
+| Level Streaming | 현재 World에서 서브레벨을 로드·언로드 | 넓은 지역 나누기 |
+| Seamless Travel | 네트워크 연결 유지 등을 위한 전환 흐름 | 서버 맵 교체 |
+
+Seamless Travel은 GameMode의 bUseSeamlessTravel 및 transition map 설정, 서버의 travel 경로 등이 관련됩니다. OpenLevel의 세 번째 인자를 true로 설정한다고 페이드가 자동으로 생기거나 캐릭터 위치가 자동 보존되지 않습니다. 싱글플레이에서 맵을 넘나드는 데이터를 유지하려면 GameInstance 또는 SaveGame과 같은 저장 설계를 검토합니다.
+
+검증할 때는 존재하지 않는 맵, 패키징 누락, 맵 전환 후 객체 상태, 반복 호출, 네트워크 연결 조건을 비교합니다.
+
+참고: [UE4.27 GameplayStatics](https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/GameplayStatics?application_version=4.27), [Epic OpenLevel API](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/Kismet/UGameplayStatics/OpenLevel?application_version=5.5).
 
 [Top](#){: .btn .btn--primary }{: .align-right}

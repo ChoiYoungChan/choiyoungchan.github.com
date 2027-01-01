@@ -1342,6 +1342,96 @@
       "path": "_posts/Code/Cpp/2022-12-01-preprocesser.md",
       "reviewed": "2027-01-01",
       "validation": "C++17 compiled and executed; original concept diagram added"
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-12-11-script_changeline.md",
+      "reviewed": "2027-01-01",
+      "validation": "Examples reviewed; 2 original image links HTTP 200; Unity/.NET runtime unavailable; examples not executed"
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-12-11-text_size.md",
+      "reviewed": "2027-01-01",
+      "validation": "Examples reviewed; 2 original image links HTTP 200; Unity/.NET runtime unavailable; examples not executed"
+    },
+    {
+      "path": "_posts/Unity/Unity/2024-06-20-debug-mode.md",
+      "reviewed": "2027-01-01",
+      "validation": "Examples reviewed; 2 original image links HTTP 200; Unity/.NET runtime unavailable; examples not executed"
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-08-13-obb_file_build.md",
+      "reviewed": "2027-01-01",
+      "validation": "Android official AAB/PAD documentation checked; legacy screenshots HTTP 200; Unity build not run"
+    },
+    {
+      "path": "_posts/Unity/Unity/2023-11-20-textbestfit.md",
+      "reviewed": "2027-01-01",
+      "validation": "Examples reviewed; 1 original image links HTTP 200; Unity/.NET runtime unavailable; examples not executed"
+    },
+    {
+      "path": "_posts/Unity/Unity/2025-01-13-unity-fingerprint.md",
+      "reviewed": "2027-01-01",
+      "validation": "Android official signing documentation checked; no real APK or keystore available; commands not run"
+    },
+    {
+      "path": "_posts/Code/CSharp/2023-02-14-strlen-function.md",
+      "reviewed": "2027-01-01",
+      "validation": "Examples reviewed; 1 original image links HTTP 200; Unity/.NET runtime unavailable; examples not executed"
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-12-11-set_native_size.md",
+      "reviewed": "2027-01-01",
+      "validation": "Examples reviewed; 3 original image links HTTP 200; Unity/.NET runtime unavailable; examples not executed"
+    },
+    {
+      "path": "_posts/Unity/coding/2022-12-23-playerpref.md",
+      "reviewed": "2027-01-01",
+      "validation": "Examples reviewed; 1 original image links HTTP 200; Unity/.NET runtime unavailable; examples not executed"
+    },
+    {
+      "path": "_posts/Unity/coding/2022-12-13-log.md",
+      "reviewed": "2027-01-01",
+      "validation": "Examples reviewed; 2 original image links HTTP 200; Unity/.NET runtime unavailable; examples not executed"
+    },
+    {
+      "path": "_posts/Code/CSharp/2023-07-07-string-format.md",
+      "reviewed": "2027-01-01",
+      "validation": "Examples reviewed; 2 original image links HTTP 200; Unity/.NET runtime unavailable; examples not executed"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-watch-supplier-stock-changes.md",
+      "reviewed": "2027-01-01",
+      "validation": "Official product directory HTTP 200 verified; Watch direct site returned 403, feature claims limited to directory; illustrative case"
+    },
+    {
+      "path": "_posts/Code/Cpp/2023-04-08-static-assert.md",
+      "reviewed": "2027-01-01",
+      "validation": "C++17 2 examples compiled/executed, negative compile test passed; original diagram"
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-meeting-action-register.md",
+      "reviewed": "2027-01-01",
+      "validation": "Illustrative workflow; product development status explicit; formula reviewed, not executed"
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-11-27-partial_class.md",
+      "reviewed": "2027-01-01",
+      "validation": "Examples reviewed; original diagram; Unity/.NET runtime unavailable; examples not executed"
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-12-14-profiler.md",
+      "reviewed": "2027-01-01",
+      "validation": "Examples reviewed; 4 original image links HTTP 200; Unity/.NET runtime unavailable; examples not executed"
+    },
+    {
+      "path": "_posts/Git/2022-12-10-git-rebase.md",
+      "reviewed": "2027-01-01",
+      "validation": "Git isolated test rebase successful; original diagram"
+    },
+    {
+      "path": "_posts/UE4/coding/2023-10-27-openlevel.md",
+      "reviewed": "2027-01-01",
+      "validation": "Epic official OpenLevel/UE4.27 docs checked; engine example not compiled"
     }
   ]
 }

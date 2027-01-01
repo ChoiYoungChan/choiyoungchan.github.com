@@ -11,68 +11,65 @@ toc: true
 toc_sticky: true
  
 date: 2023-07-07
-last_modified_at: 2023-07-07
+last_modified_at: 2027-01-01
 ---
 
-## 개념
---- 
-### 문자열 포맷(string format) <br>
-string.Format() 메서드는 말 그대로 문자열을 지정된 형식으로 포맷 하는데 사용됩니다. 
-예를 들어, 다음과 같은 코드는 “Hello, {0}!” 에서 {0}이라는 식별자를 “John Doe”라는 문자열로 포맷 합니다.<br> <br>
+## String.Format의 기본 개념
 
-```c#
-string formattedString = string.Format(“Hello, {0}!“, “John Doe”);
+C# string.Format은 형식 문자열의 자리 표시자에 값과 서식을 적용해 새로운 문자열을 만듭니다. 각 항목은 `{index[,alignment][:formatString]}` 구조입니다. 인덱스는 0부터 시작하고, 정렬 너비와 형식 지정자는 선택적으로 사용합니다.
+
+```csharp
+using System;
+using System.Globalization;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine(string.Format("Hello, {0}!", "John Doe"));
+        Console.WriteLine(string.Format("{0}: {1}/{2}", "Stage", 7, 12));
+        Console.WriteLine(string.Format(
+            CultureInfo.InvariantCulture, "Price: {0,8:F2}", 1234.5m));
+        Console.WriteLine(string.Format("Progress: {0:P1}", 0.58));
+    }
+}
 ```
- <br>
-프로그래밍을 배우기 시작할때 기본적으로 Print에서 인자를 넣어 출력하는것을 배우는데 이것과 비슷하게 문자열을 포맷할 때 {0}, {1}, {2}와 같은 식별자를 사용하여 문자열의 위치를 나타냅니다(첫번째 인자는 {0}, 두번째는 {1}, 세번째는 {2}입니다. 당연히 네번째부터는 {3}... 이겠죠?)<br>
 
-<br>
+첫 두 줄은 Hello, John Doe!와 Stage: 7/12입니다. 세 번째는 숫자를 소수 둘째 자리까지 고정하고 8자리 폭으로 오른쪽 정렬합니다. 마지막은 현재 문화권에 따라 58.0%와 같은 형태로 표시됩니다.
 
-## 예제
---- 
+## 게임 UI에서 포맷 템플릿 사용
 
-```c#
-string formattedString = string.Format("Hello, {0}!", "John Doe");
+스테이지 진행률을 `{0}/{1}`처럼 Inspector에서 편집 가능한 템플릿으로 설정합니다.
+
+![Unity Inspector의 스테이지 텍스트 포맷 설정](https://github.com/ChoiYoungChan/choiyoungchan.github.com/assets/40765022/140f99e1-4dce-452f-a83b-4381559457ed)
+
+```csharp
+using UnityEngine;
+using UnityEngine.UI;
+
+public class StageHeader : MonoBehaviour
+{
+    [SerializeField] private Text label;
+    [SerializeField] private string template = "{0}/{1}";
+
+    public void Refresh(int cleared, int total)
+    {
+        if (label != null)
+            label.text = string.Format(template, cleared, total);
+    }
+
+    void Start() => Refresh(7, 12);
+}
 ```
-<br>
 
-출력
-```
-Hello, John Doe!
-```
-<br>
+![두 숫자를 텍스트 서식에 적용한 진행률 표시 결과](https://github.com/ChoiYoungChan/choiyoungchan.github.com/assets/40765022/edbb8592-7214-498e-a9d2-6495cc96037a)
 
-인자가 여러개
-```c#
-string formattedString = string.Format("{0} is {1} years old, born in{2} ", "John Doe", "25", "1993");
+템플릿을 매번 label.text로부터 읽으면 최초 갱신 이후 자리 표시자가 사라집니다. 템플릿을 별도 필드에 보존하는 이유입니다.
 
-```
-<br>
+## 문자열 보간과 문화권
 
-출력
-```
-John Doe is 25 years old, born in 1993
-```
-<br>
+`$"HP: {hp:F1}"`은 고정된 코드 템플릿을 작성할 때 간결합니다. 외부 번역 파일에서 언어마다 단어 순서가 달라지는 경우 String.Format의 재사용 가능한 템플릿이 유용합니다. 금액·소수점·날짜는 UI에서 사용자 문화권, 기계용 데이터에서는 InvariantCulture를 명시하는 등 의도에 맞게 선택합니다.
 
-이는 실제로 게임 내에서도 사용할 수 있습니다.<br>
-텍스트에 아래와 같이 {0}/{1} 포맷으로 정하고 코드 상에서 이를 string.Format으로 읽은 후, 각각의 변수를 가져와 읽어들인 포맷 형식내에 각각의 식별자에 넣어주는 식으로 적용이 가능합니다.<br><br>
-
-![string_format_00](https://github.com/ChoiYoungChan/choiyoungchan.github.com/assets/40765022/140f99e1-4dce-452f-a83b-4381559457ed)<br><br>
-
-```c#
-_clearText = transform.Find("stage_header_text").GetComponent<Text>();
-_formatText = _clearText.text;
-.
-.
-.
-_clearText.text = string.Format(_formatText, clearStageCount, allStageCount);
-```
-<br>
-
-결과<br>
-
-![string_format_01](https://github.com/ChoiYoungChan/choiyoungchan.github.com/assets/40765022/edbb8592-7214-498e-a9d2-6495cc96037a)
-<br><br>
+존재하지 않는 인덱스나 잘못된 괄호는 FormatException을 발생시킵니다. 문자 그대로 중괄호를 출력하려면 형식 문자열에서 두 개로 이스케이프해야 합니다. 번역 문구를 검수할 때 자리 표시자의 보존 여부를 자동으로 비교하는 것이 좋습니다.
 
 [Top](#){: .btn .btn--primary }{: .align-right}

@@ -11,103 +11,73 @@ toc: true
 toc_sticky: true
  
 date: 2022-11-27
-last_modified_at: 2022-11-27
+last_modified_at: 2027-01-01
 ---
 
 ## 부분 클래스(Partial Class)란?
----
-부분 클래스(Partial Class)는 C# 2.0에 도입된 기능으로 클래스를 여러 파일에 분할하여 정의할 수 있는 클래스 입니다. <br>
-클래스의 내용을 다른 파일로 분할할 수 있지만, 응용 프로그램이 컴파일될 때 분할된 파일이 결합되기 때문에 논리적으로는 하나입니다. <br>
 
-규모가 큰 개발 환경에서는 간혹 볼 수도 있지만 실제로는 많이 사용되지 않으니
-간략히 이런 개념이다 정도로 이해하시는 정도로 충분하다고 생각합니다. <br><br>
+C#의 partial 클래스는 하나의 타입 선언을 여러 파일에 분산하는 기능으로, 컴파일러는 각각의 선언을 같은 타입으로 합칩니다. 코드 자동 생성기나 WinForms 디자이너에서 생성 파일과 개발자가 직접 수정하는 파일을 분리할 때 흔히 사용합니다.
 
-### 장단점
----
-#### 장점<br>
-- 큰 클래스를 분할하여 여러 개발자가 사용할 수 있다
-- 규모가 큰 개발에서 접근 권한, Complict등의 문제 발생을 줄일 수 있다.
- 
-#### 단점<br>
-- 가독성을 해친다
-- 디버깅시 Break Point로 쫒아가기 힘들다
-- 이름이 다른 같은 기능의 메소드가 중복 가능성이 있다.<br>
-  (A클래스의 이미지 로딩 함수 1, B클래스 이미지 로딩 함수 2)
+![두 파일의 partial 선언이 하나의 Car 타입으로 합쳐지는 구조](/assets/images/editorial/csharp-partial-class.svg)
 
-<br>
+모든 선언은 동일한 namespace 및 타입 이름을 사용하며 같은 컴파일 단위에 있어야 합니다. 부분 클래스의 일반 메서드는 void만 반환해야 하는 것이 아닙니다. int, string 등 일반 클래스의 반환 타입을 그대로 사용할 수 있습니다. partial method의 제한은 별개의 문법 규칙입니다.
 
-### 주의해야될 부분
----
-- 다중상속을 지원하지 않습니다.
-- 분할된 파일은 모두 partial키워드를 사용해야 합니다.
-- 메소드는 반드시 void를 return 해야한다.
+## 실행 예제: 세 파일 구성
 
-<br>
+Car.Data.cs
 
-## 예시 코드
---- 
-
-아래의 예시에서는 car01, car02라는 cs파일에 클래스를 분할한 예시 입니다.  <br> 
- <br> 
-
-[Car01.cs]
-```c#
-partial class Car
+```csharp
+namespace Demo
 {
-  private string _name;
-  private int _year;
-
-  public void DisplayCarInfo()
-  {
-    Consol.WriteLine("Name : " + _name + " " + "Year : " + _year);
-  }
+    public partial class Car
+    {
+        public string Name { get; set; } = "";
+        public int Year { get; set; }
+    }
 }
 ```
 
- <br> 
+Car.Display.cs
 
-[Car02.cs]
-```c#
-partial class Car
+```csharp
+namespace Demo
 {
-  public string Name
-  {
-    get { return _name; }
-    set{ _name = value; }
-  }
-
-  public string Year
-  {
-    get { return _year; }
-    set{ _year = value; }
-  }
+    public partial class Car
+    {
+        public string Describe()
+        {
+            return $"Name: {Name}, Year: {Year}";
+        }
+    }
 }
 ```
 
-<br> 
+Program.cs
 
-[Main.cs]
-```c#
-class Example
+```csharp
+using System;
+using Demo;
+
+class Program
 {
-  void Main()
-  {
-    Car _car = new Car();
-    _car.name = "Volvo_XC90";
-    _car.year = 2022;
-
-    _car.DisplayCarInfo();
-  }
+    static void Main()
+    {
+        Car car = new Car { Name = "Volvo XC90", Year = 2022 };
+        Console.WriteLine(car.Describe());
+    }
 }
 ```
 
+세 파일을 동일한 C# 콘솔 프로젝트에 넣습니다. 예상 출력은 Name: Volvo XC90, Year: 2022입니다. Describe가 string을 반환하는 점과 Year가 int라는 점에 주의합니다.
 
-#### build result
+## 언제 사용할 것인가?
 
-```
- Name : Volvo_XC90 Year : 2021
-```
+| 사례 | 적합성 |
+| --- | --- |
+| 생성된 UI 코드와 직접 작성한 로직 분리 | 적합 |
+| 소스 생성기의 추가 구현 | 적합 |
+| 하나의 클래스가 지나치게 많은 책임을 가짐 | 기능별 객체로 분리하는 편이 적합할 수 있음 |
 
-<br><br>
+부분 클래스의 필드는 다른 부분에서도 같은 클래스의 멤버로 접근할 수 있지만, 지나치게 많은 파일을 넘나들게 하면 변경의 영향 범위를 파악하기 어려워집니다. 같은 서명을 가진 메서드를 여러 부분에 중복 정의하면 컴파일 오류가 발생합니다. 클래스 상속 체계나 모듈 설계를 개선하는 기능과는 구분해서 사용하십시오.
 
 [Top](#){: .btn .btn--primary }{: .align-right}

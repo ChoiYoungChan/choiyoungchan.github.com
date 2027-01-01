@@ -11,48 +11,55 @@ toc: true
 toc_sticky: true
  
 date: 2024-06-20
-last_modified_at: 2024-06-20
+last_modified_at: 2027-01-01
 ---
 
-## Debug Mode 개념
----
-매우 기본적이면서도 중요하며 필수적인 부분입니다.
-코드가 잘 동작하고 문제 없는지 반드시 체크해서 잘 만들어야 실무에서 큰일이 발생 하는것을 막기 때문이죠(성과와도 직접적으로 연관됩니다.)
+## Inspector Debug Mode의 용도
 
-유니티에서 Debug란 크게 2가지가 있습니다.
-1. 코드상에서 Debug
-2. 유니티 에디터의 Debug
+유니티에서 Inspector의 Debug 모드는 일반적인 커스텀 Inspector 대신 객체의 직렬화된 속성을 확인하기 위한 기능입니다. 예를 들어 Prefab에 연결된 참조가 사라졌거나 커스텀 Inspector가 일부 값을 숨겨 놓은 경우, Debug 모드에서 실제 저장된 필드를 확인할 수 있습니다. Visual Studio에서 중단점을 설정하는 코드 디버깅과는 목적이 다릅니다.
 
-Visual Studio또는 VSCode에서 Break Point를 사용해 디버그 하는 부분은 매우 기본적이라 다들 알고 계실거라 생각하고 생략하겠습니다.
-2번인 유니티에서 Debug 라는 부분인데, 유니티에서도 Debug를 할 수 있습니다.
-바로 Inspector의 디버그 모드 입니다.
+## 에디터에서 사용하는 방법
 
-오늘은 이 Inspector에서의 디버그 모드에 대해 알아보겠습니다.
+1. Hierarchy에서 조사할 GameObject를 선택합니다.
+2. Inspector 오른쪽 상단의 점 세 개 메뉴를 엽니다.
 
----
-## Inspector에서 디버그 방법
----
-1. Instector 창의오른쪽 상단에 있는(아래의 빨간색 표시 부분)버튼을 클릭하여 Instector메뉴를 열어주세요. <br><br>
+![Unity Inspector 상단 메뉴 버튼 위치](https://github.com/user-attachments/assets/d3543601-2c4c-429d-9125-5ce6649e0f99)
 
-![Dm_000](https://github.com/user-attachments/assets/d3543601-2c4c-429d-9125-5ce6649e0f99)<br><br><br>
+3. Debug를 선택하면 일반적인 Inspector 표시 대신 속성 중심 보기가 나타납니다.
 
+![Inspector 메뉴에서 Debug 모드를 선택하는 화면](https://github.com/user-attachments/assets/5ff3a062-ea27-4d06-9d12-c6b0e6a669d0)
 
-2. Instector메뉴에서 아래와 같이 Debug를 선택해 주시면 됩니다.<br>
+4. 확인이 끝나면 메뉴에서 Normal을 선택합니다.
 
-![Dm_001](https://github.com/user-attachments/assets/5ff3a062-ea27-4d06-9d12-c6b0e6a669d0)
+기존 에디터 시연 영상:
 
-<br><br>
+<video width="70%" controls="controls"><source src="/assets/images/post/Unity/Unity/DebugMode.mp4" type="video/mp4"></video>
 
+## 실습: 필드와 직렬화 구분하기
 
-### 시연 영상
----
+```csharp
+using UnityEngine;
 
-<video width="70%" height="70%" controls="controls">
-  <source src="/assets/images/post/Unity/Unity/DebugMode.mp4" type="video/mp4">
-</video>
+public class HealthProbe : MonoBehaviour
+{
+    [SerializeField] private int maxHP = 100;
+    [SerializeField, HideInInspector] private int storedHP = 80;
+    private int transientHP;
 
+    private void Start()
+    {
+        transientHP = storedHP;
+        Debug.Log($"HP={transientHP}/{maxHP}", this);
+    }
+}
+```
 
-<br>
+컴포넌트를 붙이고 Normal과 Debug 보기를 비교합니다. `storedHP`는 직렬화되는 숨김 필드이므로 Debug 모드에서 확인할 수 있지만, 일반적인 비직렬화 런타임 변수인 transientHP까지 모두 표시되는 것은 아닙니다. Console에서 context 객체를 클릭하면 로그를 낸 GameObject를 찾는 데도 도움이 됩니다.
 
+## 실무 사례: Prefab 설정 불일치 추적
+
+실제 게임에서는 인스턴스마다 다른 참조·수치가 저장되어 특정 오브젝트만 동작하지 않을 수 있습니다. Normal 모드에서 속성 및 Prefab Override를 확인하고 Debug에서 필요한 직렬화 데이터를 비교한 후, 실행 중 계산값은 중단점이나 로그로 별도 확인합니다. Debug 모드에서 내부 필드를 함부로 변경하면 에디터나 컴포넌트의 전제조건을 깨뜨릴 수 있으므로, 이 기능은 우선 관찰용으로 사용합니다. Play Mode 테스트에서 변경한 값이 중지 후 남는지 여부도 객체 유형에 따라 확인해야 합니다.
+
+참고: [Unity Inspector options](https://docs.unity3d.com/2021.3/Documentation/Manual/InspectorOptions.html).
 
 [Top](#){: .btn .btn--primary }{: .align-right}

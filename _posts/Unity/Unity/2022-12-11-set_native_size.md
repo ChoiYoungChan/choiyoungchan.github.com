@@ -11,61 +11,56 @@ toc: true
 toc_sticky: true
  
 date: 2022-12-11
-last_modified_at: 2022-12-11
+last_modified_at: 2027-01-01
 ---
 
-## 개요
----
-Set Native Size란? <br>
-=> 유니티의 이미지 컴포넌트에 기본 탑재된 기능으로 sprite 이미지의 크기로 오브젝트의 크기를 자동으로 조절해주는 기능. <br>
+## Set Native Size가 하는 일
 
-유니티를 처음 시작하시는 분들은 이미지의 크기를 조절하실 때 직접 Rect Transform에서 크기를 조절하시는데 몇개 정도라면 상관없겠지만 복수의 이미지 크기를 조절시 시간도 걸리고
-일일히 입력하는것도 일입니다. <br>(+ 간혹 실수해서 이상하게 보이거나 크기조절을 깜빡 잊는 경우도 있습니다.) <br>
+Unity UI Image의 SetNativeSize를 호출하면 Sprite의 크기 및 Pixels Per Unit 설정에 기반하여 RectTransform 크기를 맞춥니다. 텍스처 자체를 리사이즈하거나 이미지 파일을 수정하는 작업은 아닙니다. Canvas Scaler와 부모 레이아웃에 따라 최종 화면의 픽셀 크기는 달라질 수 있습니다.
 
-이보다 간단히 빨리 크기를 자동으로 조절할 수 있는 방법이 있습니다. <br> <br>
+## Inspector에서 설정하는 방법
 
----
-## 사용 방법
----
-사용방법은 아래와 같이 2가지 정도 있습니다.
-1. Editor의 Inspector에서 사용
-2. 스크립트에서 사용
+1. Canvas 아래 Image를 만들고 Source Image에 Sprite를 지정합니다.
 
+![Image 컴포넌트의 Sprite 지정 화면](https://user-images.githubusercontent.com/40765022/206886182-273403ab-7ede-40e4-a6a9-b68aca3574db.png)
 
-### Editor의 Inspector에서 사용
----
-아래와 같이 이미지의 sprite image에 해당 이미지를 넣습니다. <br>
-![native_size_000](https://user-images.githubusercontent.com/40765022/206886182-273403ab-7ede-40e4-a6a9-b68aca3574db.png)
-<br><br>
+2. Preserve Aspect 부근의 Set Native Size 버튼을 누릅니다.
 
-Preserve Aspect아래부분에 다음과 같이 Set Native Size 버튼이 나오는데 클릭하시면 됩니다.<br>
-![native_size_001](https://user-images.githubusercontent.com/40765022/206886184-acfebbed-c42e-4281-b53b-87f886239b0a.png)
-<br><br>
+![Inspector의 Set Native Size 버튼](https://user-images.githubusercontent.com/40765022/206886184-acfebbed-c42e-4281-b53b-87f886239b0a.png)
 
-아래와 같이 리소스 sprite이미지와 동일한 사이즈로 변경된것을 알 수 있습니다. <br>
-![native_size_002](https://user-images.githubusercontent.com/40765022/206886186-ba7f8c16-1edc-4b48-a22b-e6dd377d60ad.png)
-<br><br>
+3. RectTransform 크기가 변경되는지 확인합니다.
 
-### 스크립트에서 사용
----
+![Native Size 적용 후 이미지 크기 변경 결과](https://user-images.githubusercontent.com/40765022/206886186-ba7f8c16-1edc-4b48-a22b-e6dd377d60ad.png)
 
-``` C#
+## 스크립트에서 이미지 변경과 함께 적용
+
+```csharp
 using UnityEngine;
 using UnityEngine.UI;
 
-public class nativesizesample : MonoBehaviour
+public class IconView : MonoBehaviour
 {
-    [SerializeField] Image _image;
+    [SerializeField] private Image icon;
+    [SerializeField] private Sprite initialSprite;
 
-    void Start()
+    void Start() => Show(initialSprite);
+
+    public void Show(Sprite sprite)
     {
-       // Use Set Native Size in C# Script 
-       _image.SetNativeSize();
+        if (icon == null) return;
+        icon.sprite = sprite;
+        icon.enabled = sprite != null;
+        if (sprite != null) icon.SetNativeSize();
     }
 }
 ```
 
+서로 크기가 다른 아이콘을 지정하고 Show를 호출하면 지정된 Sprite의 기본 비율을 바탕으로 이미지 크기가 갱신됩니다. Sprite가 null일 때는 이미지를 숨기며 잘못된 참조를 방지합니다.
 
-<br> 
+## 실무에서는 언제 사용하나?
+
+장비 설명, 원본 해상도의 UI 아이콘 검수, 픽셀 아트 미리보기 등에 적합합니다. 반면 모든 아이템이 동일한 64×64 슬롯에 들어가야 한다면 SetNativeSize가 오히려 그리드를 깨뜨릴 수 있습니다. 그런 경우 크기를 고정하고 Preserve Aspect 또는 AspectRatioFitter로 비율을 관리합니다. ContentSizeFitter나 LayoutGroup이 직접 크기를 결정하는 경우 SetNativeSize 결과를 다음 레이아웃 계산이 덮어쓸 수도 있으므로 부모 설정을 확인합니다.
+
+참고: [Unity Image.SetNativeSize](https://docs.unity3d.com/2018.4/Documentation/ScriptReference/UI.Image.SetNativeSize.html).
 
 [Top](#){: .btn .btn--primary }{: .align-right}

@@ -11,58 +11,69 @@ toc: true
 toc_sticky: true
  
 date: 2022-12-23
-last_modified_at: 2022-12-23
+last_modified_at: 2027-01-01
 ---
 
-## 개요
----
-유니티 내에서 간단한 수치나 게임데이터 등을 저장해야할 필요성이 있을 때가 있습니다.
-특히 게임 내 진행 스테이지, 게임머니, 게임 데이터 등등이 있습니다.
-이러한 데이터를 저장하지 않을 경우 유니티를 재가동 했을 경우 도중부터가 아닌 처음부터 시작하는것 을 볼 수 있습니다.
+## PlayerPrefs는 어떤 데이터에 적합한가?
 
-게임데이터 등을 저장할 때 사용하는것이 PlayerPrefs라는 기능입니다.
+Unity PlayerPrefs는 앱이 닫혀도 남겨 둘 간단한 로컬 설정을 저장하는 API입니다. int, float, string 세 가지 타입을 키로 관리합니다. 예를 들어 음악 볼륨, 마지막 선택한 언어, 튜토리얼 완료 여부에는 적합합니다. 그러나 암호화되지 않은 로컬 저장소이므로 비밀번호, 결제 토큰이나 서버가 신뢰해야 하는 게임 재화에 사용해서는 안 됩니다.
 
-## 사용법
----
-<br>
+## 저장·로드를 하나의 컴포넌트로 구현
 
-PlayerPref에 값을 설정 및 저장하는 방법은 아래와 같습니다. <br>
-```c#
-PlayerPrefs.SetInt("Key_Name", int_Value); // int 값을 저장
-PlayerPrefs.SetFloat("Key_Name", float_Value); // float 값을 저장
-PlayerPrefs.SetString("Key_Name", string_Value); // string 값을 저장
-PlayerPrefs.Save() // 값을 저장
+```csharp
+using UnityEngine;
+
+public class AudioPreferences : MonoBehaviour
+{
+    private const string VolumeKey = "settings.music.volume.v1";
+
+    void Start()
+    {
+        float volume = Mathf.Clamp01(
+            PlayerPrefs.GetFloat(VolumeKey, 0.8f));
+        AudioListener.volume = volume;
+    }
+
+    public void SetVolume(float value)
+    {
+        value = Mathf.Clamp01(value);
+        AudioListener.volume = value;
+        PlayerPrefs.SetFloat(VolumeKey, value);
+    }
+
+    public void CommitSettings()
+    {
+        PlayerPrefs.Save();
+    }
+
+    public void ResetVolume()
+    {
+        PlayerPrefs.DeleteKey(VolumeKey);
+        AudioListener.volume = 0.8f;
+        PlayerPrefs.Save();
+    }
+}
 ```
-<br>
 
-저장된 PlayerPrefs데이터를 불러올 떄는 아래와 같이 저장시 지정한 key를 이용해 불러올 수 있습니다. <br>
-```c#
-int int_Value = PlayerPrefs.GetInt("Key_Name");
-float float_Value = PlayerPrefs.GetFloat("Key_Name");
-string string_Value = PlayerPrefs.GetString("Key_Name");
+슬라이더 변경 이벤트에 SetVolume을 연결하고 설정 창을 닫을 때 CommitSettings를 호출합니다. 처음 실행하면 기본값 0.8, 0.3으로 변경 후 저장하고 재실행하면 0.3이 적용되는지 확인합니다. 저장 빈도가 너무 높으면 I/O 지연이 발생할 수 있으므로 슬라이더 움직임마다 Save를 호출하지 않습니다.
+
+## 다른 타입과 데이터 초기화
+
+```csharp
+PlayerPrefs.SetInt("tutorial.done", 1);
+PlayerPrefs.SetString("settings.language", "ko");
+bool seen = PlayerPrefs.GetInt("tutorial.done", 0) != 0;
+string language = PlayerPrefs.GetString("settings.language", "en");
 ```
 
-<br>
+키가 존재하는지는 HasKey로 확인합니다. DeleteAll은 현재 애플리케이션의 전체 PlayerPrefs를 삭제하므로 특정 설정을 초기화할 때는 DeleteKey가 적합합니다. 기존 Unity 2021.3 에디터에서는 아래와 같이 전체 초기화 메뉴를 이용할 수도 있었으며 버전에 따라 표시가 다를 수 있습니다.
 
-저장된 PlayerPrefs데이터를 삭제 하고 싶을 때는 2가 방법이 있습니다. <br>
-1. 아래의 방식의 코드를 이용하여 삭제하기
-2. Unity의 메뉴에서 삭제하기
+![Unity 에디터 PlayerPrefs 초기화 메뉴 예시](https://user-images.githubusercontent.com/40765022/209464806-acec0f19-3f76-4d93-8d63-dfd052b5d26d.png)
 
-<br>
+## 저장 형식의 선택
 
-먼저 코드상에서 PlayerPrefs데이터를 삭제하는 방법은 아래와 같습니다. <br>
-```c#
-PlayerPrefs.DeleteAll();    // 모두 삭제하기
-PlayerPrefs.DeleteKey("Key_Name"); // key 삭제하기
-```
-<br>
+복잡한 인벤토리·스테이지 기록은 구조화된 JSON 파일 또는 데이터베이스가 더 유용할 수 있습니다. 온라인 게임의 유료 재화는 서버를 신뢰 원천으로 사용합니다. 실제 운영에서 앱 종료, 강제 종료, 앱 업데이트, 저장 키 변경 및 기존 값 없는 경우를 테스트합니다.
 
-유니티 상에서 삭제하는 방법은 아래와 같이 유니티 메뉴 Edit ->Clear all PlayerPrefs 버튼을 눌러 삭제할 수 있습니다. <br>
+참고: [Unity PlayerPrefs 공식 문서](https://docs.unity3d.com/kr/2021.3/ScriptReference/PlayerPrefs.html).
 
-![playerprefs_000](https://user-images.githubusercontent.com/40765022/209464806-acec0f19-3f76-4d93-8d63-dfd052b5d26d.png)
-
-(버튼의 위치는 유니티 버전에 따라 다를 수 있습니다. 상기의 유니티 버전은 2021.3.8f1)  <br>
-
-
-<br>
 [Top](#){: .btn .btn--primary }{: .align-right}
