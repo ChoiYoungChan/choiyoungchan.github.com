@@ -11,14 +11,14 @@ toc: true
 toc_sticky: true
  
 date: 2022-08-13
-last_modified_at: 2022-08-13
+last_modified_at: 2027-01-02
 ---
 
 ## 오브젝트 풀(Object Pool) 개념
 그냥 생성 -> 삭제라는 형식을 사용할 경우 아래의 2가지 문제점이 발생 하기 때문에 이를 해소 하기 위해 미리 생성을 해서 'Pool'에 저장하여 메모리를 확보 후 이것을 먼저 사용, 사용후에 'Pool'에 반환하는 형식입니다.
 
 * 메모리의 파편화(메모리는 존재하지만 할당이 불가능한 상태)
-* 메모리 누수(메모리를 할당, 해제를 반복하면서 발생)
+* 반복 생성·삭제에 따른 할당 및 GC 부하(누수가 자동으로 발생하는 것은 아님)
 
 ---
 
@@ -220,7 +220,7 @@ private void OnDestroyBullet(Bullet bullet)
 
 멤버 변수로 총알 오브젝트들을 관리할 IObjectPool<객체> 타입의 변수를 선언해줍니다.<br>
 그리고 Awake 함수를 만들어서 IObjectPool<객체> 타입의 멤버 변수에 ObjectPool을 생성하고, <br>
-상기에서 작성한 사용, 반환, 오브젝트를 빌려올 함수와 초기에 생성 및 저장할 갯수를 매개 변수로 넣어줍니다.<br>
+상기에서 작성한 사용, 반환, 오브젝트를 빌려올 함수와 기본 컨테이너 용량과 최대 유휴 보관 개수를 매개 변수로 설정합니다. defaultCapacity는 실제 객체를 미리 생성하지 않습니다.<br>
 ```c#
 [SerializeField] private Bullet _bulletPrefab;
 
@@ -246,89 +246,46 @@ public void SetPool(IObjectPool<Bullet> pool)
 ```
 <br>
 
-그 다음에는 OnBecameInvisible함수를 만들고 호출되면 오브젝트를 Pool에 반환하도록 코드를 작성합니다.<br>
-```c#
-private void OnBecameInvisible()
-{
-    _pool?.Release(this);
-}
-```
-<br>
+화면에 보이지 않는 이벤트를 반환 조건으로 사용하면 에디터의 여러 카메라와 객체 활성 상태에 따라 예상과 다르게 동작할 수 있습니다. 아래는 대여와 반환을 명시적으로 관리하는 개선 예제입니다.
 
+## 실무 예제: 효과 오브젝트를 중복 반환하지 않기
 
-전체 코드
+반복 생성과 삭제 자체가 메모리 누수의 원인은 아니지만 할당 및 GC 비용 또는 프레임 스파이크를 만들 수 있다. 풀은 유휴 객체를 재사용하는 방법이며 maxSize는 유휴 보관 개수의 한도이지 활성 객체 수를 제한하는 값이 아니다. 아래는 Unity 2022.3 이상에서 시각 효과 오브젝트를 관리하는 풀의 예시다. OnBecameInvisible는 카메라와 에디터 씬 뷰에 영향을 받으므로 효과 수명과 반환을 직접 관리한다.
 
-ObjectPool을 이용하는 주체 <br>
-```c#
-[SerializeField] private Bullet _bulletPrefab;
+![오브젝트 풀: 활성 객체와 유휴 한도](/assets/images/editorial/coding-unity-object_pool-deep-dive.svg)
 
-private IObjectPool<Bullet> _bulletPool;
+*Get: 상태 초기화 → 사용 중: 소유권 → Release: 한 번만 반환*
 
-private void Awake()
-{
-    _bulletPool = new ObjectPool<Bullet>(CreateBullet, OnGetBullet, OnReleaseBullet, OnDestroyBullet, maxSize: 5);
-}
-
-
-private Bullet CreateBullet()
-{
-    Bullet bullet = Instantiate(_bulletPrefab, transform.position, Quaternion.identity);
-    bullet.SetPool(_bulletPool);
-    return bullet;
-}
-
-private void OnGetBullet(Bullet bullet)
-{
-    bullet.gameObject.SetActive(true);
-    bullet.transform.position = transform.position;
-}
-
-private void OnReleaseBullet(Bullet bullet)
-{
-    bullet.gameObject.SetActive(false);
-}
-
-private void OnDestroyBullet(Bullet bullet)
-{
-    Destroy(bullet.gameObject);
-}
-
-private void Update()
-{
-    if (Input.GetKeyDown(KeyCode.Space)){
-         _bulletPool?.Get();
-    }
-}
-```
-<br>
-
-대상 오브젝트 <br>
-```c#
+~~~csharp
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
-
-public class Bullet : MonoBehaviour
-{
-    [SerializeField] private Vector3 _speed;
-    private IObjectPool<Bullet> _pool;
-
-    public void SetPool(IObjectPool<Bullet> pool)
-    {
-        _pool = pool;
+public class EffectPool : MonoBehaviour {
+    [SerializeField] GameObject prefab;
+    ObjectPool<GameObject> pool;
+    readonly HashSet<GameObject> rented=new HashSet<GameObject>();
+    void Awake(){
+        pool=new ObjectPool<GameObject>(
+            ()=>{var g=Instantiate(prefab,transform);g.SetActive(false);return g;},
+            null,g=>g.SetActive(false),g=>Destroy(g),
+            collectionCheck:true,defaultCapacity:8,maxSize:32);
     }
-
-    private void Update()
-    {
-        transform.position += _speed * Time.deltaTime;
+    public GameObject Rent(Vector3 position){
+        var g=pool.Get();
+        rented.Add(g);
+        g.transform.position=position;
+        g.SetActive(true);
+        return g;
     }
-
-    private void OnBecameInvisible()
-    {
-        _pool?.Release(this);
+    public void Return(GameObject g){
+        if(g && rented.Remove(g))pool.Release(g);
+    }
+    void OnDestroy(){
+        foreach(var g in rented)if(g)Destroy(g);
+        rented.Clear();
+        pool?.Dispose();
     }
 }
-```
+~~~
 
-<br>
-
-[Top](#){: .btn .btn--primary }{: .align-right}
+prefab은 비활성 상태로 보관하고 대여 시 위치와 필요한 상태(파티클, 속도, 타이머, 이벤트 구독)를 초기화한다. 같은 객체를 두 번 Return하면 HashSet이 두 번째 호출을 걸러낸다. 풀에 반환된 객체를 외부에서 다시 Destroy하지 않는다. 동시 활성 개수 한도가 필요하면 Rent 앞에 별도 정책을 둔다. [Unity ObjectPool 생성자](https://docs.unity3d.com/ja/6000.0/ScriptReference/Pool.ObjectPool_1-ctor.html).

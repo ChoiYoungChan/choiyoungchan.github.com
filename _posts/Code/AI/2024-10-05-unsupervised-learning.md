@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-11-12
-last_modified_at: 2024-11-12
+last_modified_at: 2027-01-02
 ---
 
 ## 비지도학습(Unsupervised Learning)의 개념
@@ -108,19 +108,19 @@ last_modified_at: 2024-11-12
     from sklearn.cluster import KMeans
 
     # K-평균 모델 생성 (클러스터 개수: 3)
-    kmeans = KMeans(n_clusters=3, random_state=42)
+    kmeans = KMeans(n_clusters=3, n_init=10, random_state=42)
 
     # 모델 학습
-    kmeans.fit(scaled_features)
+    kmeans.fit(X_scaled_np)
 
     # 클러스터 레이블 예측
-    kmeans_labels = kmeans.predict(scaled_features)
+    kmeans_labels = kmeans.predict(X_scaled_np)
 
     df['KMeans_Cluster'] = kmeans_labels
     print(df.head())
 
     # 결과 시각화
-    plt.scatter(df['Feature1'], df['Feature2'], c=df['KMeans_Cluster'], alpha=0.5)
+    plt.scatter(X_scaled_np[:,0], X_scaled_np[:,1], c=df['KMeans_Cluster'], alpha=0.5)
     plt.scatter(kmeans.cluster_centers_[:, 0], kmeans.cluster_centers_[:, 1], marker='x', s=200, c='red', label='Centroids')
     plt.title("K-means Clustering")
     plt.legend()
@@ -135,10 +135,8 @@ last_modified_at: 2024-11-12
   dbscan = DBSCAN(eps=0.5, min_samples=5)
 
   # 모델 학습
-  dbscan.fit(scaled_features)
-
-  # 클러스터 레이블 예측
-  dbscan_labels = dbscan.fit_predict(scaled_features)
+    # 클러스터 레이블 예측
+  dbscan_labels = dbscan.fit_predict(X_scaled_np)
 
   df['DBSCAN_Cluster'] = dbscan_labels
 
@@ -157,7 +155,7 @@ last_modified_at: 2024-11-12
     import matplotlib.pyplot as plt
 
     # 클러스터 레이블 예측
-    labels = kmeans.predict(X_scaled)
+    labels = kmeans.predict(X_scaled_np)
 
     # 결과 시각화
     plt.scatter(X_scaled.iloc[:, 0], X_scaled.iloc[:, 1], c=labels) # 스케일링된 데이터 사용
@@ -172,6 +170,8 @@ last_modified_at: 2024-11-12
     import matplotlib.pyplot as plt
 
     # 차원 축소된 데이터 시각화
+    from sklearn.decomposition import PCA
+    X_reduced=PCA(n_components=2).fit_transform(X_scaled_np)
     plt.scatter(X_reduced[:, 0], X_reduced[:, 1])
     plt.title("PCA Dimensionality Reduction")
     plt.xlabel("Principal Component 1")
@@ -184,7 +184,7 @@ last_modified_at: 2024-11-12
     ```python
     from sklearn.metrics import silhouette_score
 
-    silhouette_avg = silhouette_score(X_scaled, labels)
+    silhouette_avg = silhouette_score(X_scaled_np, labels)
     print(f"실루엣 점수: {silhouette_avg}")
     ```
 
@@ -207,7 +207,7 @@ from sklearn.datasets import make_blobs
 X, y = make_blobs(n_samples=300, centers=3, random_state=42)
 
 # K-평균 모델 생성 (클러스터 개수: 3)
-kmeans = KMeans(n_clusters=3, random_state=42)
+kmeans = KMeans(n_clusters=3, n_init=10, random_state=42)
 
 # 모델 학습
 kmeans.fit(X)
@@ -224,6 +224,29 @@ plt.show()
 print("클러스터 중심점:", kmeans.cluster_centers_)
 ```
 
-<br> 
+<br>
+
+## 실무 예제: K-means의 k를 선택하는 근거
+
+K-means는 군집 중심까지 거리 제곱합(inertia)을 줄이는 방법이며 k가 커지면 inertia는 보통 감소한다. k가 많을수록 좋은 모델이라고 볼 수는 없으므로 silhouette 및 업무 해석을 함께 확인한다. 아래는 실제 정답 레이블을 클러스터링에 제공하지 않고 결과를 비교한다.
+
+![비지도 학습의 군집 수와 평가](/assets/images/editorial/ai-unsupervised-learning-deep-dive.svg)
+
+*K=2,3,4,5 → silhouette: 응집/분리 → 실제 목적에 맞춰 선택*
+
+~~~python
+from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import silhouette_score
+X,_=make_blobs(n_samples=300,centers=3,cluster_std=.6,random_state=42)
+X=StandardScaler().fit_transform(X)
+for k in range(2,6):
+    m=KMeans(n_clusters=k,n_init=10,random_state=42).fit(X)
+    print(k,round(m.inertia_,2),round(silhouette_score(X,m.labels_),3))
+~~~
+
+이 실행에서 k=2,3,4,5의 silhouette는 각각 0.720,0.909,0.723,0.548이었다. silhouette 값은 −1~1이며 가까운 자체 군집 대비 다른 군집과 분리 정도를 나타낸다. 임의의 거리와 분포까지 해결하는 지표가 아니므로 DBSCAN처럼 비구형 밀도 군집과 K-means를 비교할 때 해석에 주의한다. DBSCAN의 -1은 노이즈이며 새 표본 predict를 일반적으로 제공하지 않는다. 스케일된 중심 좌표를 원본 좌표의 그림에 그릴 때는 inverse_transform을 사용한다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

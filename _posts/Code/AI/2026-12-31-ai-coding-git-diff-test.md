@@ -13,7 +13,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 ---
 
 ## AI가 코드를 수정했다고 해서 문제가 해결된 것은 아니다
@@ -186,6 +186,45 @@ Git이 익숙하지 않다면 [GitHub Desktop 사용 방법 정리](/git/github-
 AI로 개발 속도를 높일수록 코드 검증의 중요성은 더 커집니다. 특히 작은 변경을 요청했는데 전체 기능을 리팩터링하거나, 테스트를 통과시키기 위해 기존 요구사항을 바꾸는 경우를 경계해야 합니다.
 
 가장 효율적인 방법은 문제를 먼저 재현하고, 필요한 부분만 수정하며, 실제 입력과 결과를 비교해 검증하는 것입니다. 테스트의 개수보다도 어떤 정상 동작과 실패 조건을 검증했는지가 중요합니다.
+
+
+
+## 6. 단위 테스트가 발견하지 못하는 재고 경쟁 조건
+
+기존 reserve_stock의 단위 테스트에서 정상·경계·오류가 통과해도 실제 DB에서 재고 읽기와 쓰기를 분리하면 두 요청이 같은 수량을 보고 동시에 판매할 수 있다. SQL의 조건부 UPDATE로 검사와 차감을 같은 문장에 묶어본다. 아래 예제는 임시 파일 DB를 사용하고 두 연결에서 각각 주문 7개를 요청한다.
+
+![AI 코드 검수: 동시 작업에서 변경 원자성](/assets/images/editorial/ai-ai-coding-git-diff-test-deep-dive.svg)
+
+*업무 요구사항 → SQLite 원자적 UPDATE → 경계·중복 요청*
+
+~~~python
+import sqlite3
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+def reserve(path,qty):
+    if type(qty) is not int or qty<=0:raise ValueError("invalid qty")
+    db=sqlite3.connect(path, timeout=5)
+    try:
+        with db:
+            cur=db.execute("UPDATE inventory SET qty=qty-? WHERE id=1 AND qty>=?",(qty,qty))
+            return cur.rowcount==1
+    finally:db.close()
+with TemporaryDirectory() as d:
+    path=Path(d)/"stock.db"
+    db=sqlite3.connect(path)
+    db.execute("CREATE TABLE inventory(id INTEGER PRIMARY KEY,qty INTEGER CHECK(qty>=0))")
+    db.execute("INSERT INTO inventory VALUES(1,10)");db.commit();db.close()
+    with ThreadPoolExecutor(2) as pool:
+        result=list(pool.map(lambda _:reserve(path,7),range(2)))
+    assert sum(result)==1
+    db=sqlite3.connect(path)
+    assert db.execute("SELECT qty FROM inventory").fetchone()[0]==3
+    db.close()
+    print("one success, one rejection, stock=3")
+~~~
+
+두 연결 중 하나만 성공해야 한다. 실제 주문에서는 재고 차감과 주문 레코드 삽입을 하나의 트랜잭션으로 묶고 요청 ID의 유일 제약과 중복 요청 처리도 확인한다. 테스트를 실제 프로덕션 DB에서 실행하지 말고 격리된 테스트 환경을 사용한다. 테스트 결과, 변경 커밋 해시, 실제 배포 버전 및 동작 증거를 연결해서 기록하면 완료 메시지와 운영 사이의 불일치를 추적하기 쉽다.
 
 ### 참고 자료
 

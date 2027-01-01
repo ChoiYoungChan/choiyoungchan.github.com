@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-11-12
-last_modified_at: 2024-11-12
+last_modified_at: 2027-01-02
 ---
 
 ## 강화학습(Reinforcement Learning)의 개념
@@ -53,155 +53,61 @@ last_modified_at: 2024-11-12
   * Off-Policy: 행동을 선택하는 정책과 학습에 사용하는 정책이 다릅니다. 다른 정책(예: 무작위 정책)으로 얻은 경험을 사용하여 현재 정책을 학습할 수 있습니다. Q-러닝이 대표적인 예입니다. 마치 다른 사람의 운전 경험을 보고 자신의 운전 실력을 향상시키는 것과 같습니다.
 <br><br>
 
-### 강화학습(Reinforcement Learning)의 과정
----
-강화 학습은 시행착오(Trial and Error)를 통해 학습합니다. 에이전트는 다양한 행동을 시도해보고, 그 결과로 얻는 보상을 통해 어떤 행동이 좋은 결과를 가져오는지 학습합니다. 이 과정을 반복하면서 최적의 정책을 찾아나갑니다.
+## 강화학습의 과정 및 Q-learning 실습
 
-1. 환경 생성 (Environment Creation)<br>
-강화학습을 위한 환경을 생성합니다. 여기서는 OpenAI Gym 라이브러리를 사용하여 FrozenLake 환경을 생성합니다.
+상태 s에서 행동 a를 선택해 보상 r과 다음 상태 s'를 관찰하고, Q(s,a)를 TD 타깃 r+γ max Q(s',a') 방향으로 업데이트한다. 단, 실제 종결 상태에서는 r만 사용한다. 보상 최대화는 보통 순간 보상이 아니라 할인 누적 보상을 대상으로 한다.
 
-```python
-import gym
+다음은 Gymnasium FrozenLake-v1 환경(미끄러짐 비활성화)에서 epsilon-greedy Q-learning을 학습한다. 설치: pip install gymnasium numpy. 탐험 중에 동률인 Q 값의 행동을 임의 선택한다.
+
+~~~python
+import gymnasium as gym
 import numpy as np
-import random
+rng=np.random.default_rng(42)
+env=gym.make("FrozenLake-v1",is_slippery=False)
+q=np.zeros((env.observation_space.n,env.action_space.n))
+try:
+    for ep in range(3000):
+        state,_=env.reset(seed=42 if ep==0 else None)
+        while True:
+            if rng.random()<max(.05,1-ep/2000):
+                action=int(rng.integers(env.action_space.n))
+            else:
+                action=int(rng.choice(np.flatnonzero(q[state]==q[state].max())))
+            ns,r,terminated,truncated,_=env.step(action)
+            target=r if terminated else r+.95*q[ns].max()
+            q[state,action]+=.1*(target-q[state,action])
+            state=ns
+            if terminated or truncated:break
+    success=0
+    for ep in range(100):
+        state,_=env.reset(seed=100+ep)
+        while True:
+            state,r,terminated,truncated,_=env.step(int(q[state].argmax()))
+            success+=r
+            if terminated or truncated:break
+    print("evaluation success",success/100)
+finally:
+    env.close()
+~~~
 
-# FrozenLake-v1 환경 생성 (미끄러운 환경 비활성화)
-env = gym.make('FrozenLake-v1', is_slippery=False)
-# 환경 초기화
-state = env.reset()
-# 환경 정보 확인
-print("상태 공간 크기:", env.observation_space) # 16 (4x4 격자)
-print("행동 공간 크기:", env.action_space) # 4 (좌, 하, 우, 상)
-```
-<br>
+이 실험은 결정론적 4×4 지도에서의 결과다. 미끄러운 환경이나 더 큰 지도에서는 결과가 달라질 수 있다. 학습 성공률과 배포 성능을 구분하고 보상 정의와 실패 사례를 확인한다.
 
-2. 행동 선택 (Action Selection)<br>
-에이전트는 현재 상태에 따라 행동을 선택합니다. 초기에는 무작위 행동을 선택할 수 있습니다. ε-greedy 전략을 사용하여 탐험(exploration)과 활용(exploitation)의 균형을 맞출 수 있습니다.
+## 실무 검증: terminal과 truncation을 구분하기
 
-```python
-# ε-greedy 전략에 따른 행동 선택
-epsilon = 0.1 # 탐험 확률
-if random.uniform(0, 1) < epsilon:
-    action = env.action_space.sample() # 탐험: 무작위 행동 선택
-else:
-    action = np.argmax(q_table[state, :]) # 활용: 현재 Q-테이블에서 가장 높은 가치를 가진 행동 선택
-print("선택된 행동:", action)
-```
-<br>
+목표 종료 상태에 도달하면 보상을 받았으므로 그 전이를 학습에서 제외하면 안 된다. 종결 상태에서는 미래 가치만 0으로 두고 보상 r을 이용해 Q를 갱신한다. 시간 제한에 따른 truncation과 환경 자체의 termination은 다르다. 아래는 외부 라이브러리 없이 한 단계의 Q 업데이트만 검증한다.
 
-3. 환경과 상호작용 (Interaction with Environment)<br>
-선택한 행동을 환경에 적용하고, 다음 상태, 보상, 종료 여부 등을 얻습니다.
-```python
-# 행동 수행
-next_state, reward, done, info = env.step(action)
-print("다음 상태:", next_state)
-print("보상:", reward)
-print("게임 종료 여부:", done)
-print("추가 정보:", info)
-# 환경 렌더링 (선택적, 텍스트 기반으로 환경을 보여줍니다)
-env.render()
-```
-<br>
+![Q-learning의 종결 처리](/assets/images/editorial/ai-reinforcement-learning-deep-dive.svg)
 
-4. 보상 및 상태 전이 저장 (Storing Experience)<br>
-에이전트는 경험(상태, 행동, 보상, 다음 상태)을 저장합니다. 이 경험은 학습에 사용됩니다.
-```python
-# 경험 저장 (간단한 예시로 리스트에 저장)
-experience = (state, action, reward, next_state, done)
-print("경험:", experience)
-```
-<br>
+*s,a → r,s' → 종결: y=r → 계속: y=r+γ maxQ*
 
-5. 학습 (Learning)<br>
-저장된 경험을 이용하여 정책 또는 가치 함수를 업데이트합니다. 여기서는 가장 간단한 방법 중 하나인 *Q-러닝(Q-Learning)* 의 업데이트 규칙을 간략하게 보여드리겠습니다.
+~~~python
+def update(q,r,next_values,terminated,alpha=.1,gamma=.9):
+    target=r if terminated else r+gamma*max(next_values)
+    return q+alpha*(target-q)
+assert abs(update(0,1,[10,20],True)-.1)<1e-12
+assert abs(update(0,1,[10,20],False)-1.9)<1e-12
+print("termination",update(0,1,[10,20],True))
+print("continuation",update(0,1,[10,20],False))
+~~~
 
-```python
-# Q-테이블 초기화 (상태 x 행동 크기의 테이블)
-q_table = np.zeros([env.observation_space.n, env.action_space.n])
-
-# 학습 파라미터
-learning_rate = 0.1
-discount_factor = 0.9
-epsilon = 0.1 # 탐험 확률
-
-# Q-러닝 업데이트 규칙
-if not done: # 게임이 끝나지 않았을 경우에만 업데이트
-    best_next_q = np.max(q_table[next_state]) # 다음 상태에서 가장 높은 Q 값
-    q_table[state, action] += learning_rate * (reward + discount_factor * best_next_q - q_table[state, action])
-
-print("업데이트된 Q-테이블:\n", q_table)
-```
-<br>
-
-6. 반복 (Iteration) <br>
-위의 2~5단계를 반복하여 에이전트를 학습시킵니다.
-
-<br><br>
-
-### 강화학습(Reinforcement Learning)의 활용 분야
----
-* 게임 AI: 게임 캐릭터의 행동 제어
-* 로봇 공학: 로봇의 제어 및 작업 수행
-* 자율 주행: 자동차의 주행 제어
-* 추천 시스템: 사용자에게 상품 또는 콘텐츠 추천
-* 금융: 주식 거래, 포트폴리오 관리
-
-<br><br> 
-
-## 예시
----
-아래 코드는 OpenAI Gym 라이브러리의 FrozenLake 환경에서 Q-러닝의 기본적인 개념을 보여주는 간단한 예시입니다.
-<br>
-
-```python
-import gym
-import numpy as np
-import random
-
-# FrozenLake 환경 생성
-env = gym.make('FrozenLake-v1', is_slippery=False) # 미끄러운 환경 비활성화
-
-# Q-테이블 초기화 (상태 x 행동)
-q_table = np.zeros([env.observation_space.n, env.action_space.n])
-
-# 학습 파라미터
-learning_rate = 0.1
-discount_factor = 0.99
-num_episodes = 1000
-
-# Q-러닝 알고리즘
-for i in range(num_episodes):
-    state = env.reset()
-    done = False
-    while not done:
-        # ε-greedy 전략 (탐험과 활용 균형)
-        if random.uniform(0, 1) < 0.1: # 10% 확률로 탐험
-            action = env.action_space.sample()
-        else: # 90% 확률로 활용
-            action = np.argmax(q_table[state, :])
-
-        next_state, reward, done, _ = env.step(action)
-
-        # Q-테이블 업데이트
-        q_table[state, action] = q_table[state, action] + learning_rate * (reward + discount_factor * np.max(q_table[next_state, :]) - q_table[state, action])
-
-        state = next_state
-
-print("학습된 Q-테이블:")
-print(q_table)
-
-# 학습된 Q-테이블을 사용하여 게임 플레이
-state = env.reset()
-for _ in range(10):
-    action = np.argmax(q_table[state, :])
-    next_state, _, done, _ = env.step(action)
-    env.render()
-    state = next_state
-    if done:
-        break
-env.close()
-```
-
-<br> 
-
-[Top](#){: .btn .btn--primary }{: .align-right}
+위 FrozenLake 실험을 실제 실행한 결과 고정 seed의 100회 평가 성공률은 1.0이었다. 출력 0.1과 1.9다. 학습 과정에서 탐험 정책과 평가 정책을 나누고, 최종 정책을 별도 시드에서 평가한다. Gymnasium은 reset에서 (obs,info), step에서 (obs,reward,terminated,truncated,info)를 반환한다. episode 루프는 termination 또는 truncation에 종료하되 TD 타깃의 bootstrap은 termination만 보고 결정한다. [Gymnasium time limits](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/).

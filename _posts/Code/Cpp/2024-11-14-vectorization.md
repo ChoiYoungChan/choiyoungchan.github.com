@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-11-14
-last_modified_at: 2024-11-14
+last_modified_at: 2027-01-02
 ---
 
 ## Vectorization의 개념
@@ -106,35 +106,46 @@ last_modified_at: 2024-11-14
 
 
 
-## 코드
----
+## 코드 예제와 안전한 벡터화
 
-```c++
+정렬된 메모리 사용을 보장할 수 없는 경우 loadu/storeu를 사용하고 배열 길이의 나머지를 반드시 처리합니다. 아래 실습은 두 경로를 독립적으로 빌드할 수 있습니다.
+
+## 실무 예제: 정렬 및 길이 가정이 없는 SIMD 배열 합
+
+원래 정렬된 load/store는 32바이트 정렬이 보장되지 않으면 잘못된 접근이 될 수 있다. 길이가 8의 배수가 아니면 끝을 읽고 쓰는 문제도 있다. 아래는 unaligned 접근과 나머지 처리, 비-AVX 빌드의 스칼라 경로를 모두 포함한다. CPU/OS에서 AVX가 지원될 때에만 -mavx 빌드를 실행한다.
+
+![SIMD: 벡터 본체와 나머지 원소](/assets/images/editorial/cpp-vectorization-deep-dive.svg)
+
+*8 floats / AVX → unaligned load/store → scalar tail*
+
+~~~cpp
+#include <vector>
+#include <cassert>
 #include <iostream>
-#include <immintrin.h> // AVX, AVX2 명령어 사용을 위한 헤더
-
-void add_arrays(float* a, float* b, float* c, int n) {
-    for (int i = 0; i < n; i += 8) { // 8개의 float 데이터를 한번에 처리 (AVX2)
-        __m256 va = _mm256_load_ps(a + i);
-        __m256 vb = _mm256_load_ps(b + i);
-        __m256 vc = _mm256_add_ps(va, vb);
-        _mm256_store_ps(c + i, vc);
+#include <cstddef>
+#ifdef __AVX__
+#include <immintrin.h>
+#endif
+void add(const float* a,const float* b,float* c,std::size_t n) {
+    std::size_t i=0;
+#ifdef __AVX__
+    while(n-i>=8){
+        auto v=_mm256_add_ps(_mm256_loadu_ps(a+i),_mm256_loadu_ps(b+i));
+        _mm256_storeu_ps(c+i,v);i+=8;
     }
+#endif
+    for(;i<n;++i)c[i]=a[i]+b[i];
 }
-
-int main() {
-    float a[8] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f};
-    float b[8] = {9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f};
-    float c[8];
-    add_arrays(a, b, c, 8);
-    for (int i = 0; i < 8; ++i) {
-        std::cout << c[i] << " ";
+int main(){
+    for(std::size_t n=0;n<34;++n){
+        std::vector<float>a(n+1),b(n+1),c(n+1,-1);
+        for(std::size_t i=0;i<n;++i){a[i]=float(i);b[i]=2.f;}
+        add(a.data(),b.data(),c.data(),n);
+        for(std::size_t i=0;i<n;++i)assert(c[i]==a[i]+b[i]);
+        assert(c[n]==-1);
     }
-    std::cout << std::endl;
-    return 0;
+    std::cout<<"34 lengths verified\n";
 }
-```
-<br><br>
+~~~
 
-[Top](#){: .btn .btn--primary }{: .align-right}
-
+g++ -O3 -std=c++17 file.cpp와 지원 CPU에서 g++ -O3 -mavx -std=c++17 file.cpp를 비교한다. AVX float 덧셈은 AVX2 전용이 아니다. 런타임 배포에서는 CPU feature dispatch 또는 범용 빌드를 사용한다. 컴파일러 보고서 -fopt-info-vec를 통해 자동 벡터화를 확인하되, 실제 성능은 입력 크기·메모리 대역폭·cache·컴파일 조건을 동일하게 두고 측정해야 한다. [GCC Developer options](https://gcc.gnu.org/onlinedocs/gcc-10.1.0/gcc/Developer-Options.html).

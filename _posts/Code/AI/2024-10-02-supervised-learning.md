@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-11-12
-last_modified_at: 2024-11-12
+last_modified_at: 2027-01-02
 ---
 
 ## 지도 학습(Supervised Learning)의 개념
@@ -35,180 +35,59 @@ last_modified_at: 2024-11-12
 
 <br><br>
 
-### 지도 학습(Supervised Learning)의 과정
----
-지도 학습(Supervised Learning)은 일반적으로 다음과 같은 과정을 거칩니다.
+### 지도 학습의 과정
 
-1. 데이터 수집 (Data Collection): 학습에 필요한 입력 데이터와 정답 데이터를 수집합니다. 
-```python
-import pandas as pd
+1. 문제를 정의하고 예측 시점에 접근할 수 있는 특징과 정답을 정한다. 예측할 값이나 미래 정보가 특징에 섞이지 않게 한다.
+2. 데이터를 수집한 뒤 훈련/검증/최종 시험으로 나눈다. 시간 또는 사용자별 반복 측정이 있는 경우 그 단위로 분리한다.
+3. 수치형 결측 처리·스케일링, 범주형 인코딩을 담당하는 전처리기를 훈련 데이터만으로 학습한다.
+4. 분류에서는 LogisticRegression, SVC, DecisionTreeClassifier 등을, 회귀에서는 LinearRegression, Ridge 등을 비교한다. 분류의 레이블을 연속값 회귀의 타깃과 혼동하지 않는다.
+5. 검증 데이터로 모델 선택 및 임계값을 결정하고 최종 시험에서 분류에는 balanced accuracy, precision/recall, 회귀에는 MSE/MAE 등을 평가한다.
+6. 배포 시 학습된 전처리기와 예측기를 동일한 Pipeline으로 저장하고, 입력 스키마와 모델 버전을 기록한다.
 
-data = pd.read_csv("data.csv")
-X = data[["feature1", "feature2", "feature3"]]
-y = data["target"]
+예를 들어 5개 입력값으로 선형 관계를 학습하는 아래 코드는 예측 식을 이해하기 위한 실습이다. 동일 데이터로 평가하는 성능 검증은 아니다.
 
-print("입력 데이터:")
-print(X.head())
-print("\n정답 데이터:")
-print(y.head())
-```
-<br>
-
-2. 데이터 전처리 (Data Preprocessing): 수집된 데이터를 정제하고 필요한 형태로 가공합니다. 예를 들어, 누락된 값을 채우거나, 텍스트 데이터를 숫자로 변환하는 등의 작업을 수행합니다.이 단계는 모델의 성능에 큰 영향을 미치므로 매우 중요합니다.
-* 결측치 처리 (Handling Missing Values - Python)
-```python
-import pandas as pd
-import numpy as np
-from sklearn.preprocessing import StandardScaler
-
-# 결측치 확인 및 처리
-print("\n결측치 확인:")
-print(X.isnull().sum())
-X.fillna(X.mean(), inplace=True) # 결측치를 평균값으로 채우는 예시
-
-# 문자형 데이터를 숫자로 변환 (One-Hot Encoding)
-X = pd.get_dummies(X, columns=["feature3"])
-print("\nOne-Hot Encoding 후 데이터:")
-print(X.head())
-
-# 데이터 스케일링
-scaler = StandardScaler()
-X_scaled_np = scaler.fit_transform(X.values)
-X_scaled = pd.DataFrame(X_scaled_np, index=X.index, columns=X.columns)
-print("\n스케일링 후 데이터:")
-print(X_scaled.head())
-```
-<br>
-
-3. 모델 선택 (Model Selection): 문제 유형에 적합한 학습 모델을 선택합니다. 예를 들어, 분류 문제에는 로지스틱 회귀, 서포트 벡터 머신, 의사 결정 트리 등의 모델을 사용할 수 있고, 회귀 
-문제에는 선형 회귀, 다항 회귀 등의 모델을 사용할 수 있습니다.
-* 분류 모델(Classification Model Selection)
-  ```python
-  from sklearn.linear_model import LogisticRegression
-  from sklearn.svm import SVC
-  from sklearn.tree import DecisionTreeClassifier
-
-  # 로지스틱 회귀 모델
-  model_lr = LogisticRegression()
-
-  # 서포트 벡터 머신 모델
-  model_svc = SVC()
-
-  # 의사 결정 트리 모델
-  model_dt = DecisionTreeClassifier()
-  ```
-
-* 회귀 모델(Regression Model Selection)
-  ```python
-  from sklearn.linear_model import LinearRegression
-  from sklearn.linear_model import Ridge
-  from sklearn.preprocessing import PolynomialFeatures
-  
-  model_linear = LinearRegression()  # 선형 회귀 (직선 형태의 관계 모델링)
-  model_ridge = Ridge(alpha=1.0)  # Ridge 회귀 (L2 정규화로 과적합 방지)
-  poly = PolynomialFeatures(degree=2)  # 다항 회귀를 위한 전처리
-  ```
-<br>
-
-4. 모델 학습 (Model Training): 준비된 데이터를 사용하여 모델을 학습시킵니다. 
-```python
-from sklearn.model_selection import train_test_split
-
-X_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=0.2, random_state=42)
-
-model_lr.fit(X_train, y_train) # 분류 모델 학습
-model_linear.fit(X_train, y_train) # 회귀 모델 학습
-```
-<br>
-
-5. 모델 평가 (Model Evaluation): 학습된 모델의 성능을 평가합니다. 새로운 데이터를 사용하여 모델의 예측 정확도를 측정합니다.
-```python
-from sklearn.metrics import accuracy_score, mean_squared_error
-
-y_pred_lr = model_lr.predict(X_test)
-accuracy = accuracy_score(y_test, y_pred_lr)
-print(f"\n로지스틱 회귀 정확도: {accuracy}")
-
-y_pred_linear = model_linear.predict(X_test)
-mse = mean_squared_error(y_test, y_pred_linear)
-print(f"선형 회귀 평균 제곱 오차: {mse}")
-```
-<br>
-
-* 정확도(Accuracy): 분류 모델의 성능을 평가하는 지표로, 전체 예측 중 정답을 맞춘 비율을 나타냅니다.
-* 평균 제곱 오차(Mean Squared Error, MSE): 회귀 모델의 성능을 평가하는 지표로, 예측값과 실제값의 차이의 제곱 평균을 나타냅니다. 값이 작을수록 모델의 성능이 좋습니다.
-
-<br>
-
-6. 모델 배포 (Model Deployment): 평가 결과가 만족스러우면 모델을 실제 서비스에 배포합니다.
-```python
-import joblib
-import numpy as np
-
-# 모델 저장
-joblib.dump(model_lr, "logistic_regression_model.pkl")
-
-# 모델 불러오기
-loaded_model = joblib.load("logistic_regression_model.pkl")
-
-# 새로운 데이터에 대한 예측 (One-hot encoding 적용)
-new_data = pd.DataFrame({'feature1': [1], 'feature2': [2], 'feature3': ['A']})
-new_data = pd.get_dummies(new_data, columns=["feature3"])
-new_data_scaled = pd.DataFrame(scaler.transform(new_data), index=new_data.index, columns=new_data.columns)
-prediction = loaded_model.predict(new_data_scaled)
-print("\n새로운 데이터 예측:", prediction)
-```
-
-
-<br><br>
-
-### 지도 학습(Supervised Learning)의 활용 분야
----
-* 이미지 인식: 사진 속의 객체 인식, 얼굴 인식 등
-* 자연어 처리: 텍스트 분류, 감성 분석, 기계 번역 등
-* 의료: 질병 진단, 환자 분류 등
-* 금융: 주가 예측, 신용 평가 등
-
-<br><br> 
-
-## 예시
----
-아래는 Python의 scikit-learn 라이브러리를 사용하여 간단한 선형 회귀 모델을 학습시키는 예시 코드입니다.<br>
-x 값이 증가함에 따라 y 값이 대략적으로 증가하는 관계를 학습하는 간단한 선형 회귀 모델을 보여줍니다. 실제 데이터는 이보다 훨씬 복잡하며, 다양한 전처리 과정과 모델 튜닝이 필요합니다.<br>
-
-```python
+~~~python
 import numpy as np
 from sklearn.linear_model import LinearRegression
-import matplotlib.pyplot as plt
+X=np.array([[1],[2],[3],[4],[5]])
+y=np.array([2,4,5,4,5])
+m=LinearRegression().fit(X,y)
+print("slope",m.coef_,"intercept",m.intercept_)
+print("prediction",m.predict([[6]]))
+~~~
 
-# 입력 데이터 (x) 와 정답 데이터 (y)
-x = np.array([[1], [2], [3], [4], [5]])
-y = np.array([2, 4, 5, 4, 5])
+## 실전 예제: 새 범주와 결측치를 포함한 분류
 
-# 선형 회귀 모델 생성
-model = LinearRegression()
+전처리를 전체 데이터에 먼저 fit하면 테스트 데이터의 평균이나 범주 정보가 학습에 들어갈 수 있다. 모델과 전처리기를 Pipeline으로 묶고, 학습에 없던 범주와 결측치를 처리하는 방법을 명확히 정한다. 아래 독립 예시는 숫자와 문자열이 있는 합성 주문 데이터를 분류하며 외부 서비스를 사용하지 않는다.
 
-# 모델 학습
-model.fit(x, y)
+![지도 학습의 전처리 계약](/assets/images/editorial/ai-supervised-learning-deep-dive.svg)
 
-# 새로운 입력 데이터에 대한 예측
-new_x = np.array([[6]])
-predicted_y = model.predict(new_x)
-print(f"\n예측 결과: {predicted_y}")
+*train/test 분할 → ColumnTransformer + fit → unseen category 예측*
 
-# 학습 데이터 및 예측 결과 시각화
-plt.scatter(x, y, label="Training Data")
-plt.plot(x, model.predict(x), color='red', label="Linear Regression")
-plt.scatter(new_x, predicted_y, marker='x', s=100, c='green', label="Prediction")
-plt.xlabel("x")
-plt.ylabel("y")
-plt.legend()
-plt.show()
+~~~python
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import make_pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler,OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import balanced_accuracy_score
+rng=np.random.default_rng(42)
+amount=rng.normal(100,30,400)
+group=rng.choice(["retail","dealer"],400)
+y=(amount+20*(group=="dealer")>110).astype(int)
+X=pd.DataFrame({"amount":amount,"group":group})
+X.loc[::25,"amount"]=np.nan
+train,test,yt,yv=train_test_split(X,y,test_size=.25,stratify=y,random_state=42)
+prep=ColumnTransformer([
+    ("num",make_pipeline(SimpleImputer(strategy="median"),StandardScaler()),["amount"]),
+    ("cat",OneHotEncoder(handle_unknown="ignore"),["group"])])
+pipe=make_pipeline(prep,LogisticRegression(max_iter=500))
+pipe.fit(train,yt)
+print("balanced accuracy",round(balanced_accuracy_score(yv,pipe.predict(test)),3))
+print("unknown category",pipe.predict(pd.DataFrame({"amount":[120.],"group":["new"]})))
+~~~
 
-print(f"기울기 (coef_): {model.coef_}")
-print(f"절편 (intercept_): {model.intercept_}")
-```
-
-<br> 
-
-[Top](#){: .btn .btn--primary }{: .align-right}
+이 실행의 balanced accuracy는 0.990, 새 범주의 예측은 [1]이었다. 합성 데이터 결과이므로 실제 주문 모델의 성능을 의미하지 않는다. 예측 시에도 학습된 동일한 전처리와 모델 객체를 사용한다. OneHotEncoder의 handle_unknown="ignore"는 처음 보는 범주를 모두 0으로 표현하는 정책이며, 실제 도메인에서 오류 처리나 별도 범주가 적합할 수 있다. 최종 테스트를 하이퍼파라미터 선택에 쓰지 않는다. joblib 모델 파일은 신뢰할 수 있는 출처만 읽는다. [scikit-learn Pipeline/ColumnTransformer](https://scikit-learn.org/stable/modules/compose.html).

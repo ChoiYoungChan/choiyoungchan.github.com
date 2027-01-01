@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2022-12-15
-last_modified_at: 2022-12-15
+last_modified_at: 2027-01-02
 ---
 
 ## 개요
@@ -19,8 +19,8 @@ last_modified_at: 2022-12-15
 유니티에서 JSON데이터를 저장/읽기/사용하는 방법에 관한 글 입니다.<br>
 게임 데이터 등으로 많이 이용되는것이 JSON, CSV, PlayerPref 인데 오늘은 이중에서 JSON데이터를 사용하는 방법에 대해 알아보겠습니다.<br><br>
 
-[Unity CSV 사용법]()<br>
-[Unity PlayerPref 사용법]()<br>
+[Unity CSV 사용법](/unity%20code/unity-csv/)<br>
+PlayerPrefs는 간단한 설정값 저장에 적합합니다.<br>
 
 JSON의 개념은 기본적으로 다들 알고 계신다고 생각하여 생략하고 바로 장단점과  본론인 사용법으로 바로 들어가겠습니다.<br>
 
@@ -46,7 +46,7 @@ JSON 데이터를 저장하려면<br>
 객체로부터 JSON형식의 문자열을 생성하고 해당 문자열을 바이트 시퀀스로 인코딩 후 파일을 생성합니다.<br>
 
 JSON 데이터를 읽으려면<br>
-파일의 바이트 시퀀스를 문자열로 디코딩후 string에 넣어서 출력 하거나 객체를 생성하여 그 객체 않에 넣고 사용<br><br>
+파일의 바이트 시퀀스를 문자열로 디코딩후 string에 넣어서 출력 하거나 객체를 생성하여 그 객체 안에 넣고 사용<br><br>
 
 ### 1. JSON형식으로 저장할 객체의 클래스 또는 구조체를 정의
 <br>
@@ -160,122 +160,52 @@ public class PlayerData
 }
 ```
 
-### JSON 데이터를 저장
-아래와 같이 객체로부터 JSON형식의 문자열을 생성하고 해당 문자열을 바이트 시퀀스로 인코딩 후 파일을 생성합니다.<br>
-``` C#
-using UnityEngine;
+### 저장 및 읽기
+
+기존에는 저장과 읽기 양쪽에 동일한 LoadData 코드가 실려 있어 실제 저장을 하지 못했습니다. 아래는 저장 데이터의 스키마를 명시한 Save/Load 쌍입니다. Application.persistentDataPath에 파일을 기록하고, 예외가 발생하면 호출자에서 사용자에게 안내하며 원본 데이터의 상태를 확인합니다.
+
+## 실무 예제: 유효한 저장 파일과 이전 버전 처리
+
+JsonUtility는 Unity 직렬화 규칙에 따라 필드 중심으로 동작하지만 Json.NET은 속성 및 더 다양한 JSON 구조를 다룬다. 저장 API와 읽기 API는 동일한 스키마를 사용해야 한다. 버전과 유효 범위를 기록하고 파싱 성공만으로 저장 파일이 정상이라 단정하지 않는다. 아래는 Newtonsoft.Json 패키지 없이 동작하는 간단한 Unity용 예제다.
+
+![JSON 모형·버전·파일 경계](/assets/images/editorial/coding-unity-json-deep-dive.svg)
+
+*Serializable DTO → JSON 검증 → 임시 파일 → 교체*
+
+~~~csharp
+using System;
 using System.IO;
-using Newtonsoft.Json; // Newtonsoft Json.NET 사용
-
-public class JsonLoader : MonoBehaviour
-{
-    private string filePath;
-
-    void Awake()
-    {
-        filePath = Path.Combine(Application.persistentDataPath, "playerData.json");
-    }
-
-    public PlayerData LoadData()
-    {
-        if (File.Exists(filePath))
-        {
-            try
-            {
-                string json = File.ReadAllText(filePath);
-                PlayerData loadedData = JsonConvert.DeserializeObject<PlayerData>(json);
-                Debug.Log("Player data loaded from: " + filePath);
-                return loadedData;
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError("Error loading player data: " + e.Message);
-                return null; // 오류 발생 시 null 반환
-            }
-        }
-        else
-        {
-            Debug.LogWarning("Player data file not found.");
-            return null; // 파일이 없을 경우 null 반환
+using UnityEngine;
+[Serializable] public class SaveDto {
+    public int version;
+    public int level;
+    public string playerName;
+}
+public static class SaveStore {
+    static string PathName => Path.Combine(Application.persistentDataPath,"save.json");
+    public static void Save(SaveDto data) {
+        Validate(data);
+        Directory.CreateDirectory(Application.persistentDataPath);
+        string temp=PathName+".tmp";
+        try {
+            File.WriteAllText(temp,JsonUtility.ToJson(data));
+            if(File.Exists(PathName)) File.Replace(temp,PathName,null);
+            else File.Move(temp,PathName);
+        } finally {
+            if(File.Exists(temp))File.Delete(temp);
         }
     }
-
-    // 예시 호출 함수 (테스트용)
-    public void TestLoad()
-    {
-        PlayerData loadedData = LoadData();
-        if(loadedData != null)
-        {
-            Debug.Log("Loaded Player Name: " + loadedData.playerName);
-            Debug.Log("Loaded Player Level: " + loadedData.level);
-            Debug.Log("Loaded Player Experience: " + loadedData.experience);
-        }
+    public static SaveDto Load() {
+        var data=JsonUtility.FromJson<SaveDto>(File.ReadAllText(PathName));
+        Validate(data);
+        return data;
+    }
+    static void Validate(SaveDto d) {
+        if(d==null || d.version!=1 || d.level<1 ||
+           string.IsNullOrEmpty(d.playerName))
+            throw new InvalidDataException("invalid save");
     }
 }
-```
-<br>
+~~~
 
-(이후 해당 경로에서 생성한 JSON파일을 확인할 수 있습니다.)<br>
-
-
-### JSON데이터를 읽기
-
-아래와 같이 파일의 바이트 시퀀스를 문자열로 디코딩후 string에 넣어서 출력 하거나 객체를 생성하여 그 객체 않에 넣고 사용합니다. <br>
-
-
-``` C#
-using UnityEngine;
-using System.IO;
-using Newtonsoft.Json; // Newtonsoft Json.NET 사용
-
-public class JsonLoader : MonoBehaviour
-{
-    private string filePath;
-
-    void Awake()
-    {
-        filePath = Path.Combine(Application.persistentDataPath, "playerData.json");
-    }
-
-    public PlayerData LoadData()
-    {
-        if (File.Exists(filePath))
-        {
-            try
-            {
-                string json = File.ReadAllText(filePath);
-                PlayerData loadedData = JsonConvert.DeserializeObject<PlayerData>(json);
-                Debug.Log("Player data loaded from: " + filePath);
-                return loadedData;
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError("Error loading player data: " + e.Message);
-                return null; // 오류 발생 시 null 반환
-            }
-        }
-        else
-        {
-            Debug.LogWarning("Player data file not found.");
-            return null; // 파일이 없을 경우 null 반환
-        }
-    }
-
-    // 예시 호출 함수 (테스트용)
-    public void TestLoad()
-    {
-        PlayerData loadedData = LoadData();
-        if(loadedData != null)
-        {
-            Debug.Log("Loaded Player Name: " + loadedData.playerName);
-            Debug.Log("Loaded Player Level: " + loadedData.level);
-            Debug.Log("Loaded Player Experience: " + loadedData.experience);
-        }
-    }
-}
-```
-<br>
-
-
-<br>
-[Top](#){: .btn .btn--primary }{: .align-right}
+예상: version=1, level=10, playerName="홍길동" 저장 후 같은 값 로드. 손상된 파일, 알 수 없는 버전, 미지정 필드는 거절하고 호출자에서 복구 UI를 만든다. File.Replace 지원 여부는 타깃 플랫폼마다 검증해야 하고 같은 임시 경로에 동시 저장하지 않는다. JSON은 암호화가 아니므로 결제 권한이나 신뢰 경계를 저장 파일에 맡기지 않는다. [Unity JSON Serialization](https://docs.unity3d.com/kr/current/Manual/json-serialization.html).
