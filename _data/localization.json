@@ -2622,5 +2622,317 @@
     "ja": "/ja/unity-code/coroutine/",
     "title_en": "Unity coroutines: IEnumerator, yield instructions and frame-by-frame work",
     "title_ja": "Unity Coroutine：IEnumerator、yield、フレーム単位の処理"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-tools-customer-pdf-packet-review/",
+    "en": "/en/micro-saas/tarkenil-tools-customer-pdf-packet-review/",
+    "ja": "/ja/micro-saas/tarkenil-tools-customer-pdf-packet-review/",
+    "title_en": "Prepare customer-facing PDF packets with Tarkenil Tools",
+    "title_ja": "顧客に送るPDF資料を整える方法：Tarkenil Tools"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-tools-image-conversion-listing-workflow/",
+    "en": "/en/micro-saas/tarkenil-tools-image-conversion-listing-workflow/",
+    "ja": "/ja/micro-saas/tarkenil-tools-image-conversion-listing-workflow/",
+    "title_en": "Standardize listing image formats with Tarkenil Tools",
+    "title_ja": "商品掲載画像の形式を統一する：Tarkenil Tools"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-tools-extract-text-invoice-reference/",
+    "en": "/en/micro-saas/tarkenil-tools-extract-text-invoice-reference/",
+    "ja": "/ja/micro-saas/tarkenil-tools-extract-text-invoice-reference/",
+    "title_en": "Extract reference text before retyping documents with Tarkenil Tools",
+    "title_ja": "書類を手入力する前にテキスト抽出を確認する：Tarkenil Tools"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-widgets-faq-reduce-repeat-inquiries/",
+    "en": "/en/micro-saas/tarkenil-widgets-faq-reduce-repeat-inquiries/",
+    "ja": "/ja/micro-saas/tarkenil-widgets-faq-reduce-repeat-inquiries/",
+    "title_en": "Answer repeat pre-purchase questions with Tarkenil Widgets FAQ",
+    "title_ja": "購入前の繰り返し質問をFAQで解決する：Tarkenil Widgets"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-widgets-opening-hours-visitor-check/",
+    "en": "/en/micro-saas/tarkenil-widgets-opening-hours-visitor-check/",
+    "ja": "/ja/micro-saas/tarkenil-widgets-opening-hours-visitor-check/",
+    "title_en": "Make opening hours easier to find with Tarkenil Widgets",
+    "title_ja": "営業時間を見つけやすいサイトにする：Tarkenil Widgets"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-widgets-pricing-table-service-comparison/",
+    "en": "/en/micro-saas/tarkenil-widgets-pricing-table-service-comparison/",
+    "ja": "/ja/micro-saas/tarkenil-widgets-pricing-table-service-comparison/",
+    "title_en": "Make service options comparable with a Tarkenil Widgets pricing table",
+    "title_ja": "サービスの価格と内容を比較しやすくする：Tarkenil Widgets"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-proof-agency-website-client-approval/",
+    "en": "/en/micro-saas/tarkenil-proof-agency-website-client-approval/",
+    "ja": "/ja/micro-saas/tarkenil-proof-agency-website-client-approval/",
+    "title_en": "Organize client feedback on website mockups with Tarkenil Proof",
+    "title_ja": "Webサイトのデザイン案への顧客フィードバックを一元化する：Tarkenil Proof"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-proof-multilingual-brochure-review/",
+    "en": "/en/micro-saas/tarkenil-proof-multilingual-brochure-review/",
+    "ja": "/ja/micro-saas/tarkenil-proof-multilingual-brochure-review/",
+    "title_en": "Review multilingual brochures for translation and layout issues with Tarkenil Proof",
+    "title_ja": "多言語パンフレットの翻訳とレイアウトを確認する：Tarkenil Proof"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-proof-pdf-publication-preflight-handoff/",
+    "en": "/en/micro-saas/tarkenil-proof-pdf-publication-preflight-handoff/",
+    "ja": "/ja/micro-saas/tarkenil-proof-pdf-publication-preflight-handoff/",
+    "title_en": "Separate PDF review from production handoff with Tarkenil Proof",
+    "title_ja": "PDF校正と入稿データの引き渡しを分ける：Tarkenil Proof"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qc-offline-field-inspection/",
+    "en": "/en/micro-saas/tarkenil-qc-offline-field-inspection/",
+    "ja": "/ja/micro-saas/tarkenil-qc-offline-field-inspection/",
+    "title_en": "Manage manufacturing inspections in low-connectivity environments with Tarkenil QC",
+    "title_ja": "通信が不安定な製造現場の検査記録を管理する：Tarkenil QC"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qc-shift-handoff-first-piece-check/",
+    "en": "/en/micro-saas/tarkenil-qc-shift-handoff-first-piece-check/",
+    "ja": "/ja/micro-saas/tarkenil-qc-shift-handoff-first-piece-check/",
+    "title_en": "Connect first-piece inspections with shift handovers using Tarkenil QC",
+    "title_ja": "製造現場の初品検査と交代引き継ぎをつなぐ：Tarkenil QC"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qc-defect-rate-pareto-quality-review/",
+    "en": "/en/micro-saas/tarkenil-qc-defect-rate-pareto-quality-review/",
+    "ja": "/ja/micro-saas/tarkenil-qc-defect-rate-pareto-quality-review/",
+    "title_en": "Calculate defect rates and improvement priorities from inspection reports with Tarkenil QC",
+    "title_ja": "検査報告書から不良率と改善の優先順位を計算する：Tarkenil QC"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-expiry-commercial-lease-notice/",
+    "en": "/en/micro-saas/tarkenil-expiry-commercial-lease-notice/",
+    "ja": "/ja/micro-saas/tarkenil-expiry-commercial-lease-notice/",
+    "title_en": "Manage commercial lease notice dates before renewal: Tarkenil Expiry",
+    "title_ja": "店舗・事務所の賃貸借契約の更新通知日を管理する：Tarkenil Expiry"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-expiry-multi-site-permit-calendar/",
+    "en": "/en/micro-saas/tarkenil-expiry-multi-site-permit-calendar/",
+    "ja": "/ja/micro-saas/tarkenil-expiry-multi-site-permit-calendar/",
+    "title_en": "Build a multi-location permit and license renewal calendar with Tarkenil Expiry",
+    "title_ja": "複数店舗の許認可・ライセンス更新を管理する：Tarkenil Expiry"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-expiry-vendor-contract-renewal-review/",
+    "en": "/en/micro-saas/tarkenil-expiry-vendor-contract-renewal-review/",
+    "ja": "/ja/micro-saas/tarkenil-expiry-vendor-contract-renewal-review/",
+    "title_en": "Review vendor contract costs and performance before auto-renewal: Tarkenil Expiry",
+    "title_ja": "取引先契約の自動更新前に費用と実績を確認する：Tarkenil Expiry"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-ip-monitor-us-trademark-application-tracking/",
+    "en": "/en/micro-saas/tarkenil-ip-monitor-us-trademark-application-tracking/",
+    "ja": "/ja/micro-saas/tarkenil-ip-monitor-us-trademark-application-tracking/",
+    "title_en": "Track US trademark application changes after filing with Tarkenil IP Monitor",
+    "title_ja": "米国商標出願後のステータス変更を把握する：Tarkenil IP Monitor"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-ip-monitor-trademark-portfolio-workflow/",
+    "en": "/en/micro-saas/tarkenil-ip-monitor-trademark-portfolio-workflow/",
+    "ja": "/ja/micro-saas/tarkenil-ip-monitor-trademark-portfolio-workflow/",
+    "title_en": "Organize a US trademark portfolio across brands with Tarkenil IP Monitor",
+    "title_ja": "複数ブランドの米国商標ポートフォリオを管理する：Tarkenil IP Monitor"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-ip-monitor-trademark-record-owner-renewal-review/",
+    "en": "/en/micro-saas/tarkenil-ip-monitor-trademark-record-owner-renewal-review/",
+    "ja": "/ja/micro-saas/tarkenil-ip-monitor-trademark-record-owner-renewal-review/",
+    "title_en": "Review ownership and maintenance-related US trademark record updates with Tarkenil IP Monitor",
+    "title_ja": "米国登録商標の権利者情報・維持関連の記録変更を確認する：Tarkenil IP Monitor"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-site-audit-indexability-canonical-check/",
+    "en": "/en/micro-saas/tarkenil-site-audit-indexability-canonical-check/",
+    "ja": "/ja/micro-saas/tarkenil-site-audit-indexability-canonical-check/",
+    "title_en": "Why a page is missing from search: Check indexability and canonicals with Tarkenil Site Audit",
+    "title_ja": "検索に出ないページを調べる：Tarkenil Site Auditでインデックス条件とcanonicalを確認する"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-site-audit-ai-crawler-access-robots/",
+    "en": "/en/micro-saas/tarkenil-site-audit-ai-crawler-access-robots/",
+    "ja": "/ja/micro-saas/tarkenil-site-audit-ai-crawler-access-robots/",
+    "title_en": "Review AI crawler access policies: robots.txt and Tarkenil Site Audit",
+    "title_ja": "AI検索クローラーのアクセス方針を確認する：robots.txtとTarkenil Site Audit"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-site-audit-accessibility-evidence/",
+    "en": "/en/micro-saas/tarkenil-site-audit-accessibility-evidence/",
+    "ja": "/ja/micro-saas/tarkenil-site-audit-accessibility-evidence/",
+    "title_en": "Turn accessibility findings into actionable fixes with Tarkenil Site Audit",
+    "title_ja": "アクセシビリティの検出事項を開発タスクにつなげる：Tarkenil Site Audit"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-career-resume-evidence-matching/",
+    "en": "/en/micro-saas/tarkenil-career-resume-evidence-matching/",
+    "ja": "/ja/micro-saas/tarkenil-career-resume-evidence-matching/",
+    "title_en": "Tailor your resume to a job: Connect requirements and evidence with Tarkenil Career",
+    "title_ja": "求人票に合わせた履歴書・職務経歴書を作る：Tarkenil Careerで経験と根拠を結びつける"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-career-cover-letter-real-example/",
+    "en": "/en/micro-saas/tarkenil-career-cover-letter-real-example/",
+    "ja": "/ja/micro-saas/tarkenil-career-cover-letter-real-example/",
+    "title_en": "Write a concrete cover letter from the job and your experience: Tarkenil Career",
+    "title_ja": "カバーレターは職務と実体験から組み立てる：Tarkenil Career"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-career-application-pipeline-tracking/",
+    "en": "/en/micro-saas/tarkenil-career-application-pipeline-tracking/",
+    "ja": "/ja/micro-saas/tarkenil-career-application-pipeline-tracking/",
+    "title_en": "Manage 20 job applications without losing track: Tarkenil Career application tracking",
+    "title_ja": "20件の応募を見失わずに管理する：Tarkenil Careerの応募履歴活用法"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-invoice-quote-scope-approval/",
+    "en": "/en/micro-saas/tarkenil-invoice-quote-scope-approval/",
+    "ja": "/ja/micro-saas/tarkenil-invoice-quote-scope-approval/",
+    "title_en": "Create clear service quotes with scope and extras: Tarkenil Invoice",
+    "title_ja": "作業範囲と追加費用が伝わる見積書の作り方：Tarkenil Invoice"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-invoice-credit-note-partial-discount/",
+    "en": "/en/micro-saas/tarkenil-invoice-credit-note-partial-discount/",
+    "ja": "/ja/micro-saas/tarkenil-invoice-credit-note-partial-discount/",
+    "title_en": "Record partial cancellations and credits with Tarkenil Invoice",
+    "title_ja": "一部キャンセルと減額をクレジットノートで記録する：Tarkenil Invoice"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-invoice-overdue-balance-aging-review/",
+    "en": "/en/micro-saas/tarkenil-invoice-overdue-balance-aging-review/",
+    "ja": "/ja/micro-saas/tarkenil-invoice-overdue-balance-aging-review/",
+    "title_en": "Review customer receivables every week with Tarkenil Invoice",
+    "title_ja": "顧客別の未回収金を毎週確認する方法：Tarkenil Invoice"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-catalog-product-variation-data-quality/",
+    "en": "/en/micro-saas/tarkenil-catalog-product-variation-data-quality/",
+    "ja": "/ja/micro-saas/tarkenil-catalog-product-variation-data-quality/",
+    "title_en": "Organize product variants and SKU data before catalog creation: Tarkenil Catalog",
+    "title_ja": "商品バリエーションとSKUを整理してカタログを作る：Tarkenil Catalog"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-catalog-seasonal-assortment-merchandising/",
+    "en": "/en/micro-saas/tarkenil-catalog-seasonal-assortment-merchandising/",
+    "ja": "/ja/micro-saas/tarkenil-catalog-seasonal-assortment-merchandising/",
+    "title_en": "Create seasonal assortment catalogs for buyers with Tarkenil Catalog",
+    "title_ja": "季節ごとのおすすめ商品カタログを作る：Tarkenil Catalog"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-catalog-regional-buyer-meeting-kit/",
+    "en": "/en/micro-saas/tarkenil-catalog-regional-buyer-meeting-kit/",
+    "ja": "/ja/micro-saas/tarkenil-catalog-regional-buyer-meeting-kit/",
+    "title_en": "Build a region-specific buyer meeting kit with Tarkenil Catalog",
+    "title_ja": "海外バイヤーとの商談前に地域別商品資料を作る：Tarkenil Catalog"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-watch-public-bid-deadline-alerts/",
+    "en": "/en/micro-saas/tarkenil-watch-public-bid-deadline-alerts/",
+    "ja": "/ja/micro-saas/tarkenil-watch-public-bid-deadline-alerts/",
+    "title_en": "Track public tender notices and deadline changes with Tarkenil Watch",
+    "title_ja": "入札公告の更新と締切変更を見逃さない監視運用：Tarkenil Watch"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-watch-product-policy-change-review/",
+    "en": "/en/micro-saas/tarkenil-watch-product-policy-change-review/",
+    "ja": "/ja/micro-saas/tarkenil-watch-product-policy-change-review/",
+    "title_en": "Monitor SaaS terms and product policy updates with Tarkenil Watch",
+    "title_ja": "SaaSの利用規約・製品ポリシー変更を把握する：Tarkenil Watch"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-watch-own-landing-page-content-check/",
+    "en": "/en/micro-saas/tarkenil-watch-own-landing-page-content-check/",
+    "ja": "/ja/micro-saas/tarkenil-watch-own-landing-page-content-check/",
+    "title_en": "Watch critical content on your landing page after deployment with Tarkenil Watch",
+    "title_ja": "Webサイト公開後の重要な案内文の変化を確認する：Tarkenil Watch"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qr-equipment-manual-access/",
+    "en": "/en/micro-saas/tarkenil-qr-equipment-manual-access/",
+    "ja": "/ja/micro-saas/tarkenil-qr-equipment-manual-access/",
+    "title_en": "Link equipment labels to current manuals with Tarkenil QR",
+    "title_ja": "設備ラベルのQRコードから最新版のマニュアルへ：Tarkenil QR"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qr-event-handout-venue-directions/",
+    "en": "/en/micro-saas/tarkenil-qr-event-handout-venue-directions/",
+    "ja": "/ja/micro-saas/tarkenil-qr-event-handout-venue-directions/",
+    "title_en": "Share updated event schedules and venue directions from printed handouts with Tarkenil QR",
+    "title_ja": "イベントの印刷物から最新の日程・会場案内を届ける：Tarkenil QR"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qr-service-intake-link-workflow/",
+    "en": "/en/micro-saas/tarkenil-qr-service-intake-link-workflow/",
+    "ja": "/ja/micro-saas/tarkenil-qr-service-intake-link-workflow/",
+    "title_en": "Connect store signs to service intake pages with Tarkenil QR",
+    "title_ja": "店頭案内からサービス受付ページにつなげる：Tarkenil QR"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-asset-equipment-maintenance-register/",
+    "en": "/en/micro-saas/tarkenil-asset-equipment-maintenance-register/",
+    "ja": "/ja/micro-saas/tarkenil-asset-equipment-maintenance-register/",
+    "title_en": "Build an equipment maintenance register: a Tarkenil Asset use case",
+    "title_ja": "設備ごとの点検履歴を整理する資産台帳：Tarkenil Assetの活用例"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-asset-physical-inventory-reconciliation/",
+    "en": "/en/micro-saas/tarkenil-asset-physical-inventory-reconciliation/",
+    "ja": "/ja/micro-saas/tarkenil-asset-physical-inventory-reconciliation/",
+    "title_en": "Quarterly physical asset inventory: reconcile the register with actual equipment: Tarkenil Asset",
+    "title_ja": "四半期ごとの現物棚卸し：資産台帳と実機を照合する方法: Tarkenil Asset"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-asset-disposal-lifecycle-documentation/",
+    "en": "/en/micro-saas/tarkenil-asset-disposal-lifecycle-documentation/",
+    "ja": "/ja/micro-saas/tarkenil-asset-disposal-lifecycle-documentation/",
+    "title_en": "Preserve asset history when replacing or retiring equipment: Tarkenil Asset",
+    "title_ja": "設備の更新・廃棄時に資産履歴を残す管理方法: Tarkenil Asset"
   }
 ]
