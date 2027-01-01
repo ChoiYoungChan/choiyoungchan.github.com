@@ -998,5 +998,253 @@
     "ja": "/ja/algorithm/SelectSort/",
     "title_en": "Selection sort in Unity: minimum selection, swaps and complexity",
     "title_ja": "Unityの選択ソート：最小値の選択・交換・計算量"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/topological-sort-kahn-cycle/",
+    "en": "/en/algorithm/topological-sort-kahn-cycle/",
+    "ja": "/ja/algorithm/topological-sort-kahn-cycle/",
+    "title_en": "Topological sort and cyclic-dependency detection with Kahn's algorithm",
+    "title_ja": "Kahn アルゴリズムによるトポロジカルソートと循環依存検出"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/floyd-warshall-all-pairs-shortest-path/",
+    "en": "/en/algorithm/floyd-warshall-all-pairs-shortest-path/",
+    "ja": "/ja/algorithm/floyd-warshall-all-pairs-shortest-path/",
+    "title_en": "Floyd-Warshall: all-pairs shortest paths and the effects of negative cycles",
+    "title_ja": "Floyd-Warshall 法：全点対最短経路と負閉路の影響"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/knapsack-one-dimensional-dp/",
+    "en": "/en/algorithm/knapsack-one-dimensional-dp/",
+    "ja": "/ja/algorithm/knapsack-one-dimensional-dp/",
+    "title_en": "0/1 knapsack with one-dimensional DP: why capacities must be updated backward",
+    "title_ja": "0/1 ナップサックの一次元 DP：容量の逆順更新が必要な理由"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/atoi-function/",
+    "en": "/en/cpp/atoi-function/",
+    "ja": "/ja/cpp/atoi-function/",
+    "title_en": "Implementing atoi in C++: whitespace, signs and overflow",
+    "title_ja": "C++ で atoi を実装する：空白、符号、オーバーフロー"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/strlen_strlcpy_strlcat/",
+    "en": "/en/cpp/strlen_strlcpy_strlcat/",
+    "ja": "/ja/cpp/strlen_strlcpy_strlcat/",
+    "title_en": "Implement C-style string functions in C++: strlen, strlcpy, strlcat and strcmp",
+    "title_ja": "C++ で C 形式文字列関数を実装する：strlen、strlcpy、strlcat、strcmp"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/ai-coding-git-diff-test/",
+    "en": "/en/ai/ai-coding-git-diff-test/",
+    "ja": "/ja/ai/ai-coding-git-diff-test/",
+    "title_en": "How to validate AI-generated code: a practical Git diff and unit testing guide",
+    "title_ja": "AIが生成したコードを検証する：Git diffと単体テストの実践ガイド"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/dl-adamw-decoupled-weight-decay/",
+    "en": "/en/ai/dl-adamw-decoupled-weight-decay/",
+    "ja": "/ja/ai/dl-adamw-decoupled-weight-decay/",
+    "title_en": "AdamW explained: decoupled weight decay versus L2 regularization",
+    "title_ja": "AdamWのDecoupled Weight DecayとL2正則化の違い"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/dl-gradient-clipping-exploding-gradients/",
+    "en": "/en/ai/dl-gradient-clipping-exploding-gradients/",
+    "ja": "/ja/ai/dl-gradient-clipping-exploding-gradients/",
+    "title_en": "Exploding gradients and gradient clipping: control backpropagation norms",
+    "title_ja": "勾配爆発とGradient Clipping：逆伝播のノルムを制御する原理"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/embedding-cosine-vs-dot-product/",
+    "en": "/en/ai/embedding-cosine-vs-dot-product/",
+    "ja": "/ja/ai/embedding-cosine-vs-dot-product/",
+    "title_en": "Cosine similarity vs dot product in embedding search: why rankings differ",
+    "title_ja": "埋め込み検索のコサイン類似度と内積：順位が変わる理由"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/delegate/",
+    "en": "/en/cpp/delegate/",
+    "ja": "/ja/cpp/delegate/",
+    "title_en": "Delegates and callbacks in C++: function pointers and callable objects",
+    "title_ja": "C++ のデリゲートとコールバック：関数ポインタと呼び出し可能オブジェクト"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/terary_operator/",
+    "en": "/en/cpp/terary_operator/",
+    "ja": "/ja/cpp/terary_operator/",
+    "title_en": "C++ conditional operator (?:): syntax, value selection and readable examples",
+    "title_ja": "C++ 条件演算子（?:）：基本文法・値の選択・読みやすい例"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/lambda/",
+    "en": "/en/cpp/lambda/",
+    "ja": "/ja/cpp/lambda/",
+    "title_en": "C++ lambda expressions: captures, arguments and return values",
+    "title_ja": "C++ ラムダ式：キャプチャ、引数、戻り値"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/scope/",
+    "en": "/en/cpp/scope/",
+    "ja": "/ja/cpp/scope/",
+    "title_en": "C++ scope and name visibility: block, namespace, function and class",
+    "title_ja": "C++ のスコープと名前の可視性：ブロック・名前空間・関数・クラス"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/tuple/",
+    "en": "/en/c-sharp/tuple/",
+    "ja": "/ja/c-sharp/tuple/",
+    "title_en": "C# tuples: return multiple values with Tuple and ValueTuple",
+    "title_ja": "C#のタプル：TupleとValueTupleで複数の値を返す"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/delegate/",
+    "en": "/en/c-sharp/delegate/",
+    "ja": "/ja/c-sharp/delegate/",
+    "title_en": "C# delegates: typed callbacks, parameters and return values",
+    "title_ja": "C#デリゲート：型付きコールバックと引数・戻り値"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/enum/",
+    "en": "/en/c-sharp/enum/",
+    "ja": "/ja/c-sharp/enum/",
+    "title_en": "C# enums: named constants, switch expressions and flags",
+    "title_ja": "C# enumの使い方：列挙型、switch、Flags"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/partial_class/",
+    "en": "/en/c-sharp/partial_class/",
+    "ja": "/ja/c-sharp/partial_class/",
+    "title_en": "C# partial classes: split a type across source files",
+    "title_ja": "C# partialクラス：型を複数ファイルに分割する"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/dictionary/",
+    "en": "/en/c-sharp/dictionary/",
+    "ja": "/ja/c-sharp/dictionary/",
+    "title_en": "C# Dictionary<TKey,TValue>: create, search and enumerate key/value data",
+    "title_ja": "C# Dictionary<TKey,TValue>：キーと値の追加・検索・列挙"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/interface/",
+    "en": "/en/c-sharp/interface/",
+    "ja": "/ja/c-sharp/interface/",
+    "title_en": "C# interfaces: define contracts and write interchangeable implementations",
+    "title_ja": "C# interface：契約の定義と交換可能な実装"
+  },
+  {
+    "section": "technical",
+    "ko": "/git/git-rebase/",
+    "en": "/en/git/git-rebase/",
+    "ja": "/ja/git/git-rebase/",
+    "title_en": "Git rebase: modify, reorder and remove local commits",
+    "title_ja": "git rebase：ローカルコミットの修正、並べ替え、削除"
+  },
+  {
+    "section": "technical",
+    "ko": "/git/git-submodule/",
+    "en": "/en/git/git-submodule/",
+    "ja": "/ja/git/git-submodule/",
+    "title_en": "Git submodules: include another repository at a pinned revision",
+    "title_ja": "git submodule：別のリポジトリを特定リビジョンで組み込む"
+  },
+  {
+    "section": "technical",
+    "ko": "/git/git-push-remote-host-error/",
+    "en": "/en/git/git-push-remote-host-error/",
+    "ja": "/ja/git/git-push-remote-host-error/",
+    "title_en": "Fix Git SSH: REMOTE HOST IDENTIFICATION HAS CHANGED",
+    "title_ja": "Git SSHエラー：REMOTE HOST IDENTIFICATION HAS CHANGEDへの対応"
+  },
+  {
+    "section": "technical",
+    "ko": "/git/markdown/",
+    "en": "/en/git/markdown/",
+    "ja": "/ja/git/markdown/",
+    "title_en": "Markdown syntax and usage: a practical writing reference",
+    "title_ja": "Markdownの文法と使い方：実践リファレンス"
+  },
+  {
+    "section": "technical",
+    "ko": "/git/sourcetree/",
+    "en": "/en/git/sourcetree/",
+    "ja": "/ja/git/sourcetree/",
+    "title_en": "Sourcetree: visual Git repository management guide",
+    "title_ja": "Sourcetree完全ガイド：GUIでGitリポジトリを管理する"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/collision-collider/",
+    "en": "/en/unity/collision-collider/",
+    "ja": "/ja/unity/collision-collider/",
+    "title_en": "Unity Collision vs Collider: physics, triggers and callbacks",
+    "title_ja": "UnityのCollisionとColliderの違い：物理衝突・Trigger・イベント"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/unity-lifetime-cycle/",
+    "en": "/en/unity/unity-lifetime-cycle/",
+    "ja": "/ja/unity/unity-lifetime-cycle/",
+    "title_en": "Unity MonoBehaviour lifecycle: execution order and practical design",
+    "title_ja": "Unity MonoBehaviourのライフサイクル：実行順序と設計の基本"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/ugui/",
+    "en": "/en/unity/ugui/",
+    "ja": "/ja/unity/ugui/",
+    "title_en": "Unity uGUI essentials: Canvas, RectTransform, Layout and rendering",
+    "title_ja": "Unity uGUI入門：Canvas・RectTransform・レイアウト・描画順"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/obb_file_build/",
+    "en": "/en/unity/obb_file_build/",
+    "ja": "/ja/unity/obb_file_build/",
+    "title_en": "Unity legacy Android APK + OBB builds: when and how to split assets",
+    "title_ja": "UnityのAndroid APK＋OBB分割ビルド：用途と設定方法"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/color_code/",
+    "en": "/en/unity/color_code/",
+    "ja": "/ja/unity/color_code/",
+    "title_en": "Change Unity text color with hex codes, rich text and ColorUtility",
+    "title_ja": "Unityで16進カラーコードを使って文字色を変更する"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/script_changeline/",
+    "en": "/en/unity/script_changeline/",
+    "ja": "/ja/unity/script_changeline/",
+    "title_en": "Unity strings and multiline UI text: newline, TextArea and escaping",
+    "title_ja": "Unityスクリプトで文字列を改行する：TextArea・改行文字・エスケープ"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/set_native_size/",
+    "en": "/en/unity/set_native_size/",
+    "ja": "/ja/unity/set_native_size/",
+    "title_en": "Unity Image.SetNativeSize: match UI dimensions to a Sprite",
+    "title_ja": "Unity Image.SetNativeSizeで画像サイズを自動調整する"
   }
 ]
