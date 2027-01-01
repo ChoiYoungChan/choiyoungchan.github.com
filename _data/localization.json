@@ -206,5 +206,37 @@
     "ja": "/ja/micro-saas/tarkenil-expiry-contractor-renewal-management/",
     "title_en": "Track contractor insurance certificates and license renewals with Tarkenil Expiry",
     "title_ja": "建設業者の保険証明書と許可更新日の管理：Tarkenil Expiry"
+  },
+  {
+    "section": "technical",
+    "ko": "/design-pattern/retry-exponential-backoff-full-jitter/",
+    "en": "/en/design-pattern/retry-exponential-backoff-full-jitter/",
+    "ja": "/ja/design-pattern/retry-exponential-backoff-full-jitter/",
+    "title_en": "Retry pattern for transient API failures: exponential backoff and full jitter",
+    "title_ja": "一時的なAPI障害に対処するRetryパターン：指数バックオフとFull Jitter"
+  },
+  {
+    "section": "office",
+    "ko": "/tarkenil-office/tarkenil-office-sop-document-revision-control/",
+    "en": "/en/tarkenil-office/tarkenil-office-sop-document-revision-control/",
+    "ja": "/ja/tarkenil-office/tarkenil-office-sop-document-revision-control/",
+    "title_en": "Manage SOP revisions and controlled distribution: a Tarkenil Office workflow",
+    "title_ja": "標準作業手順書（SOP）の改訂履歴と配布管理：Tarkenil Office"
+  },
+  {
+    "section": "technical",
+    "ko": "/design-pattern/template-method-fixed-workflow/",
+    "en": "/en/design-pattern/template-method-fixed-workflow/",
+    "ja": "/ja/design-pattern/template-method-fixed-workflow/",
+    "title_en": "Template Method: share a fixed workflow while varying individual steps",
+    "title_ja": "Template Method：共通処理の順序を維持し細部だけを変更する"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-invoice-invoice-number-payment-tracking/",
+    "en": "/en/micro-saas/tarkenil-invoice-invoice-number-payment-tracking/",
+    "ja": "/ja/micro-saas/tarkenil-invoice-invoice-number-payment-tracking/",
+    "title_en": "Manage invoice numbers and payment status for small businesses: Tarkenil Invoice",
+    "title_ja": "小規模事業者の請求番号と入金管理：Tarkenil Invoice"
   }
 ]
