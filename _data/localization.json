@@ -638,5 +638,205 @@
     "ja": "/ja/tarkenil-office/tarkenil-office-markdown-technical-documentation/",
     "title_en": "Markdown technical documentation: connect code, test evidence, screenshots and PDFs",
     "title_ja": "Markdown技術文書でコード・検証結果・スクリーンショット・PDFをつなぐ"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/ml-bias-variance-overfitting/",
+    "en": "/en/ai/ml-bias-variance-overfitting/",
+    "ja": "/ja/ai/ml-bias-variance-overfitting/",
+    "title_en": "Overfitting and bias–variance decomposition in regression",
+    "title_ja": "過学習とBias-Variance分解：回帰モデルの一般化誤差"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/ml-class-imbalance-precision-recall/",
+    "en": "/en/ai/ml-class-imbalance-precision-recall/",
+    "ja": "/ja/ai/ml-class-imbalance-precision-recall/",
+    "title_en": "Imbalanced classification: why 99% accuracy can miss every defect",
+    "title_ja": "不均衡データ分類：Accuracyが99%でも異常を検出できない理由"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/ml-pca-svd-covariance/",
+    "en": "/en/ai/ml-pca-svd-covariance/",
+    "ja": "/ja/ai/ml-pca-svd-covariance/",
+    "title_en": "PCA explained: covariance eigenvectors and SVD for dimensionality reduction",
+    "title_ja": "PCAの数学的原理：共分散行列の固有ベクトルとSVDによる次元削減"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/ml-probability-calibration-ece-brier/",
+    "en": "/en/ai/ml-probability-calibration-ece-brier/",
+    "ja": "/ja/ai/ml-probability-calibration-ece-brier/",
+    "title_en": "Probability calibration and ECE: what does 90% confidence mean?",
+    "title_ja": "確率校正とECE：モデルの90%の確信はどの程度正しいのか？"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/rag-chunking-source-attribution/",
+    "en": "/en/ai/rag-chunking-source-attribution/",
+    "ja": "/ja/ai/rag-chunking-source-attribution/",
+    "title_en": "Improve RAG retrieval accuracy with chunking and source attribution",
+    "title_ja": "RAG検索精度を改善する文書分割（Chunking）と出典管理"
+  },
+  {
+    "section": "technical",
+    "ko": "/design-pattern/strangler-fig-incremental-migration/",
+    "en": "/en/design-pattern/strangler-fig-incremental-migration/",
+    "ja": "/ja/design-pattern/strangler-fig-incremental-migration/",
+    "title_en": "Strangler Fig Pattern: replace a legacy system incrementally",
+    "title_ja": "Strangler Figパターン：既存サービスを維持しながら段階的に置き換える"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-dataclass-frozen-slots/",
+    "en": "/en/python/python-dataclass-frozen-slots/",
+    "ja": "/ja/python/python-dataclass-frozen-slots/",
+    "title_en": "Python dataclass: frozen, slots, default_factory and value objects",
+    "title_ja": "Python dataclass：frozen・slots・default_factoryによる値オブジェクト設計"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-mock-dependency-injection/",
+    "en": "/en/python/python-mock-dependency-injection/",
+    "ja": "/ja/python/python-mock-dependency-injection/",
+    "title_en": "Unit testing Python without external APIs using unittest.mock and dependency injection",
+    "title_ja": "Python unittest.mockと依存性注入で外部APIなしの単体テストを行う"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-sqlite3-transaction-rollback/",
+    "en": "/en/python/python-sqlite3-transaction-rollback/",
+    "ja": "/ja/python/python-sqlite3-transaction-rollback/",
+    "title_en": "Python sqlite3 transactions and rollback: keep related changes atomic",
+    "title_ja": "Python sqlite3のトランザクションとロールバック：関連する変更を原子的に実行する"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-streaming-jsonl-generator/",
+    "en": "/en/python/python-streaming-jsonl-generator/",
+    "ja": "/ja/python/python-streaming-jsonl-generator/",
+    "title_en": "Python generators: stream and summarize large JSONL files",
+    "title_ja": "Python Generatorで大容量JSONLファイルをストリーミング処理する"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/cpp-variant-visit-tagged-union/",
+    "en": "/en/cpp/cpp-variant-visit-tagged-union/",
+    "ja": "/ja/cpp/cpp-variant-visit-tagged-union/",
+    "title_en": "C++ std::variant and std::visit: handle multiple value types safely",
+    "title_ja": "C++ std::variant と std::visit：複数の値型を安全に処理する"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/cpp-virtual-destructor-object-slicing/",
+    "en": "/en/cpp/cpp-virtual-destructor-object-slicing/",
+    "ja": "/ja/cpp/cpp-virtual-destructor-object-slicing/",
+    "title_en": "C++ virtual destructors and object slicing: preserve polymorphic behavior",
+    "title_ja": "C++ 仮想デストラクタとオブジェクトスライシング：多態性を維持する"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/bellman-ford-negative-cycle/",
+    "en": "/en/algorithm/bellman-ford-negative-cycle/",
+    "ja": "/ja/algorithm/bellman-ford-negative-cycle/",
+    "title_en": "Bellman-Ford: shortest paths with negative edges and negative-cycle detection",
+    "title_ja": "Bellman-Ford 法：負の辺を含む最短経路と負閉路の検出"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/parametric-search-minimum-capacity/",
+    "en": "/en/algorithm/parametric-search-minimum-capacity/",
+    "ja": "/ja/algorithm/parametric-search-minimum-capacity/",
+    "title_en": "Parametric search: find the minimum feasible capacity with binary search",
+    "title_ja": "パラメトリック探索：二分探索で実行可能な最小容量を求める"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/sliding-window-minimum-subarray/",
+    "en": "/en/algorithm/sliding-window-minimum-subarray/",
+    "ja": "/ja/algorithm/sliding-window-minimum-subarray/",
+    "title_en": "Sliding window for the shortest qualifying subarray: conditions for an O(n) two-pointer algorithm",
+    "title_ja": "スライディングウィンドウによる最短部分配列：O(n) の二ポインタ法が成立する条件"
+  },
+  {
+    "section": "technical",
+    "ko": "/git/git-bisect-regression-debugging/",
+    "en": "/en/git/git-bisect-regression-debugging/",
+    "ja": "/ja/git/git-bisect-regression-debugging/",
+    "title_en": "Git bisect: identify the commit that introduced a regression",
+    "title_ja": "git bisect入門：回帰バグが発生したコミットを特定する"
+  },
+  {
+    "section": "technical",
+    "ko": "/git/git-worktree-parallel-development/",
+    "en": "/en/git/git-worktree-parallel-development/",
+    "ja": "/ja/git/git-worktree-parallel-development/",
+    "title_en": "Git worktree: develop in parallel without repeatedly switching branches",
+    "title_ja": "git worktree：ブランチを切り替えずに並行開発する"
+  },
+  {
+    "section": "technical",
+    "ko": "/git/github-desktop/",
+    "en": "/en/git/github-desktop/",
+    "ja": "/ja/git/github-desktop/",
+    "title_en": "GitHub Desktop: a practical guide to visual Git workflows",
+    "title_ja": "GitHub Desktop完全ガイド：GUIで行うGitバージョン管理"
+  },
+  {
+    "section": "technical",
+    "ko": "/ue4/actor/",
+    "en": "/en/ue4/actor/",
+    "ja": "/ja/ue4/actor/",
+    "title_en": "UE4 Actor guide: components, spawning and gameplay events",
+    "title_ja": "UE4 Actor入門：コンポーネント、生成、イベント処理"
+  },
+  {
+    "section": "technical",
+    "ko": "/ue4/character/",
+    "en": "/en/ue4/character/",
+    "ja": "/ja/ue4/character/",
+    "title_en": "UE4 Character: movement, player input and animation integration",
+    "title_ja": "UE4 Character入門：移動、プレイヤー入力、アニメーション連携"
+  },
+  {
+    "section": "technical",
+    "ko": "/git/git-merge/",
+    "en": "/en/git/git-merge/",
+    "ja": "/ja/git/git-merge/",
+    "title_en": "Git merge: fast-forward, merge commits and conflict resolution",
+    "title_ja": "git merge：Fast-forward、マージコミット、コンフリクト解決"
+  },
+  {
+    "section": "technical",
+    "ko": "/git/git-branch/",
+    "en": "/en/git/git-branch/",
+    "ja": "/ja/git/git-branch/",
+    "title_en": "Git branches: create, switch, rename and merge",
+    "title_ja": "Gitブランチ：作成、切り替え、名前変更、マージ"
+  },
+  {
+    "section": "technical",
+    "ko": "/git/git-bfg/",
+    "en": "/en/git/git-bfg/",
+    "ja": "/ja/git/git-bfg/",
+    "title_en": "BFG Repo-Cleaner: remove large files and secrets from Git history",
+    "title_ja": "BFG Repo-Cleaner：Git履歴から大容量ファイルや秘密情報を除去する"
+  },
+  {
+    "section": "technical",
+    "ko": "/git/git-command/",
+    "en": "/en/git/git-command/",
+    "ja": "/ja/git/git-command/",
+    "title_en": "Git command reference: initialization, staging, branches and remotes",
+    "title_ja": "Gitコマンド一覧：初期化、ステージ、ブランチ、リモート"
+  },
+  {
+    "section": "technical",
+    "ko": "/git/gitignore/",
+    "en": "/en/git/gitignore/",
+    "ja": "/ja/git/gitignore/",
+    "title_en": "How to create and use .gitignore",
+    "title_ja": ".gitignoreの作成と使い方"
   }
 ]
