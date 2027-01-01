@@ -46,5 +46,37 @@
     "ja": "/ja/ai/dl-label-smoothing-cross-entropy/",
     "title_en": "Label smoothing in deep learning: how cross entropy changes",
     "title_ja": "深層学習のLabel Smoothing：過信を抑えるCross Entropy"
+  },
+  {
+    "section": "technical",
+    "ko": "/c-sharp/csharp-semaphoreslim-async-concurrency-limit/",
+    "en": "/en/c-sharp/csharp-semaphoreslim-async-concurrency-limit/",
+    "ja": "/ja/c-sharp/csharp-semaphoreslim-async-concurrency-limit/",
+    "title_en": "Limit concurrent asynchronous operations with C# SemaphoreSlim",
+    "title_ja": "C# SemaphoreSlimで非同期処理の同時実行数を制限する"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-watch-supplier-stock-changes/",
+    "en": "/en/micro-saas/tarkenil-watch-supplier-stock-changes/",
+    "ja": "/ja/micro-saas/tarkenil-watch-supplier-stock-changes/",
+    "title_en": "Track supplier restocks and price changes with Tarkenil Watch",
+    "title_ja": "取引先商品の再入荷・価格変更を確認する：Tarkenil Watch活用法"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/cpp-optional-expected-error-handling/",
+    "en": "/en/cpp/cpp-optional-expected-error-handling/",
+    "ja": "/ja/cpp/cpp-optional-expected-error-handling/",
+    "title_en": "C++ std::optional and std::expected: distinguish absence from errors",
+    "title_ja": "C++ std::optionalとstd::expected：値の不在とエラーを区別する設計"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-proof-print-packaging-approval/",
+    "en": "/en/micro-saas/tarkenil-proof-print-packaging-approval/",
+    "ja": "/ja/micro-saas/tarkenil-proof-print-packaging-approval/",
+    "title_en": "Review and approve packaging PDFs before production with Tarkenil Proof",
+    "title_ja": "製品パッケージ印刷前のPDF校正と承認記録：Tarkenil Proof"
   }
 ]
