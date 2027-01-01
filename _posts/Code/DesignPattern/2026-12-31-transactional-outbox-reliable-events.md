@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /design-pattern/transactional-outbox-reliable-events/
 ---
 
@@ -93,7 +93,53 @@ PostgreSQL 예시에서 소비자 트랜잭션은 INSERT INTO processed_events .
 
 별도의 서비스나 메시지 브로커에 업무 변경을 전달해야 하고 누락이 문제인 경우 유용하다. 단일 DB 내부 CRUD만 필요하다면 일반 트랜잭션으로 충분할 수 있다. 이벤트 순서가 중요한 경우 aggregate별 sequence 또는 이에 맞는 브로커 파티션 정책을 추가로 정의한다.
 
+
+## 장애 주입으로 원자성과 중복 수신 검증
+
+![장애 주입으로 원자성과 중복 수신 검증](/assets/images/editorial/designpattern-transactional-outbox-reliable-events-deep-dive.svg)
+
+SQLite 단일 연결로 핵심 불변식을 재현합니다. 실제 메시지 브로커 대신 consume을 호출해 중복 전송과 소비자 롤백만 모델링합니다.
+
+~~~python
+import sqlite3
+db=sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders(id TEXT PRIMARY KEY);
+CREATE TABLE outbox(id TEXT PRIMARY KEY, sent INT DEFAULT 0);
+CREATE TABLE processed(id TEXT PRIMARY KEY);
+CREATE TABLE counter(n INT);
+INSERT INTO counter VALUES(0);
+""")
+def create(fail=False):
+    with db:
+        db.execute("INSERT INTO orders VALUES(?)", ("o1",))
+        if fail: raise RuntimeError("crash")
+        db.execute("INSERT INTO outbox(id) VALUES(?)", ("e1",))
+try: create(True)
+except RuntimeError: pass
+assert db.execute("SELECT count(*) FROM orders").fetchone()[0]==0
+create()
+def consume(event,fail=False):
+    with db:
+        changed=db.execute("INSERT OR IGNORE INTO processed VALUES(?)",(event,)).rowcount
+        if changed:
+            db.execute("UPDATE counter SET n=n+1")
+            if fail: raise RuntimeError("consumer rollback")
+try: consume("e1",True)
+except RuntimeError: pass
+assert db.execute("SELECT n FROM counter").fetchone()[0]==0
+consume("e1") # broker accepted; relay dies before acknowledgement
+consume("e1") # replay
+with db: db.execute("UPDATE outbox SET sent=1 WHERE id=?",("e1",))
+assert db.execute("SELECT n FROM counter").fetchone()[0]==1
+print("atomic business write; duplicate delivery; effect=1")
+~~~
+
+예상 결과는 effect=1입니다. 업무 DB와 발행 예정 레코드를 함께 저장하는 트랜잭션과 처리 ID 및 소비자 변경을 함께 저장하는 트랜잭션은 별개입니다. 전송과 sent 표시 사이에 분산 원자성은 없으므로 재전송을 허용해야 합니다. 대기 인덱스(예: published_at이 NULL인 행)와 제한된 batch, 재시도 backoff를 사용하고 aggregate별 순서가 요구되면 sequence와 partition key를 저장합니다. 여러 worker에서 동일 행을 선점하지 않도록 짧은 트랜잭션으로 lease를 설정하고 만료 시 복구합니다. 외부 메일이나 API는 DB 롤백으로 취소되지 않으므로 downstream idempotency 기능이 없으면 정확히 한 번을 약속하면 안 됩니다.
+
 ## 참고 자료
 
 - [AWS Prescriptive Guidance: Transactional outbox pattern](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)
 - [PostgreSQL SELECT와 SKIP LOCKED](https://www.postgresql.org/docs/current/sql-select.html)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2023-10-15
-last_modified_at: 2023-10-15
+last_modified_at: 2027-01-02
 ---
 
 ## 스크립터블오브젝트(ScriptableObject) 개념
@@ -25,7 +25,7 @@ ScriptableObject는 유니티에서 제공하는 컨테이너로 게임에서 �
 ### 특징
 * 데이터 저장: 게임 설정, 레벨 디자인, 아이템 정보 등 다양한 종류의 데이터를 저장할 수 있습니다.
 * 재사용성: 여러 스크립트에서 동일한 데이터를 공유할 수 있어 코드의 재사용성을 높입니다.
-* 에셋: 프로젝트 외부에서도 편집 가능하며, 버전 관리 시스템과의 연동이 용이합니다.
+* 에셋: 프로젝트의 에셋으로 저장되며, 텍스트 직렬화 설정에 따라 버전 관리에서 변경을 비교할 수 있습니다.
 * 인스펙터 편집: Inspector 창에서 직관적인 UI를 통해 데이터를 편집할 수 있습니다.
 <br><br>
 
@@ -121,5 +121,36 @@ public class Player : MonoBehaviour
 ```
 
 <br>
+
+[Top](#){: .btn .btn--primary }{: .align-right}
+
+## 공유 설정과 인스턴스 상태의 분리
+
+![공유 설정과 인스턴스 상태의 분리](/assets/images/editorial/unity-scriptable_object-deep-dive.svg)
+
+ScriptableObject에 무기 설정을 하나 저장하고 100개의 캐릭터가 참조할 수 있습니다. 하지만 현재 탄약량까지 에셋에 저장하면 캐릭터 A가 발사할 때 B의 탄약이 바뀌는 버그가 생깁니다. 공유 설정은 에셋, 개별 실행 상태는 MonoBehaviour에 분리하세요.
+
+~~~csharp
+using UnityEngine;
+[CreateAssetMenu(menuName = "Game/Weapon")]
+public class WeaponConfig : ScriptableObject {
+    [Min(1)] public int damage = 10;
+    [Min(1)] public int magazineSize = 6;
+}
+public class WeaponRuntime : MonoBehaviour {
+    [SerializeField] WeaponConfig config;
+    public int Ammo { get; private set; }
+    void Awake() { if(config != null) Ammo = config.magazineSize; }
+    public bool TryFire() {
+        if (config == null || Ammo <= 0) return false;
+        Ammo--;
+        Debug.Log($"Damage={config.damage}, ammo={Ammo}");
+        return true;
+    }
+}
+~~~
+
+WeaponConfig.cs, WeaponRuntime.cs에 각각 넣고 Create > Game > Weapon으로 에셋을 생성합니다. 두 GameObject에 같은 에셋을 연결하고 A.TryFire()를 한 번 호출하면 A의 Ammo는 5, B는 6이 기대됩니다. [Unity ScriptableObject 문서](https://docs.unity3d.com/2022.3/Documentation/Manual/class-ScriptableObject.html)에 설명되듯 배포된 빌드에서 에셋으로 데이터 저장을 대신할 수는 없습니다. 세이브는 persistentDataPath 등에 별도 직렬화하고 버전을 검증합니다. 다수 에셋 로딩 시 실제 메모리는 Profiler로 확인하고 참조 공유가 비용을 줄이는지 측정합니다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

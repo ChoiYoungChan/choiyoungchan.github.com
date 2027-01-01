@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /data-structure/lru-cache-hashmap-linked-list/
 ---
 
@@ -86,7 +86,39 @@ TTL(Time To Live)은 일정 시간이 지나면 값이 만료되는 별도 정�
 
 다중 스레드에서 get과 put은 순서도 수정하므로 단순 읽기처럼 취급할 수 없다. 잠금으로 복합 동작을 보호하거나 검증된 동시성 지원 캐시를 선택한다. 여러 요청이 같은 누락 key를 동시에 조회하는 cache stampede도 별도의 동시 호출 합치기 전략이 필요하다.
 
+
+## 접근 로그로 용량과 히트율 결정하기
+
+![접근 로그로 용량과 히트율 결정하기](/assets/images/editorial/datastructure-lru-cache-hashmap-linked-list-deep-dive.svg)
+
+같은 캐시 구현에서도 접근 패턴에 따라 히트율은 크게 달라집니다. 5개의 키를 반복 순회하는 스캔과 3개의 핫키가 반복되는 경우를 비교합니다.
+
+~~~python
+from collections import OrderedDict
+class Cache:
+    def __init__(self,k): self.k=k; self.d=OrderedDict()
+    def access(self,key):
+        hit=key in self.d
+        self.d[key]=None
+        self.d.move_to_end(key)
+        if len(self.d)>self.k: self.d.popitem(last=False)
+        return hit
+def hit_rate(trace,k):
+    c=Cache(k)
+    return sum(c.access(x) for x in trace)/len(trace)
+scan=list(range(5))*20
+hot=[0,1,0,1,2]*20
+assert hit_rate(scan,4)==0
+assert hit_rate(scan,5)==.95
+assert hit_rate(hot,3)==.97
+print([hit_rate(scan,k) for k in (4,5)],hit_rate(hot,3))
+~~~
+
+용량 4의 스캔은 0%, 용량 5는 첫 5번만 miss라서 95%, 핫키 용량 3은 97%입니다. 실제 trace를 시간순으로 재생하여 miss 비용을 평가합니다. 평균 조회 비용은 hit_rate × hit_latency + (1-hit_rate) × miss_latency로 근사할 수 있으나 tail latency를 따로 봐야 합니다. 연결 리스트 노드에 hash map key를 유지하면 eviction 시 해당 map entry도 O(1)에 제거합니다. TTL은 조회 시각과 별개로 만료 시각을 함께 검사하며, 큰 캐시에서는 만료된 항목을 능동적으로 제거할지 정책이 필요합니다. 동시 접근 시 get도 순서를 수정하므로 단일 lock으로 일관성을 지키되 loader I/O 동안 lock을 유지하지 않도록 single-flight를 별도 구성합니다.
+
 ## 참고 자료
 
 - [Python collections.OrderedDict](https://docs.python.org/3/library/collections.html#collections.OrderedDict)
 - [Python functools.lru_cache](https://docs.python.org/3/library/functools.html#functools.lru_cache)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

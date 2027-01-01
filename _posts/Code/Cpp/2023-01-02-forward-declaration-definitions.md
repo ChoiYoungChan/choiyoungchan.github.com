@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2023-01-02
-last_modified_at: 2023-01-02
+last_modified_at: 2027-01-02
 ---
 
 ## 개념
@@ -132,8 +132,8 @@ int Add(int x, int y)
 ### 선언, 정의 차이점
 --- 
 
-선언 : 식별자(변수 또는 함수)를 실제로 구현하거나 메모리 할당(인스턴스화) 하는것 <br>
-정의 : 식별자 및 해당 타입의 존재를 컴파일러에게 알려주는 명령문 <br>
+선언 : 식별자와 타입의 존재를 컴파일러에게 알려주는 것 <br>
+정의 : 함수 몸체를 제공하거나 객체를 정의하는 선언 <br>
 <br>
 
 ```c++
@@ -151,9 +151,37 @@ int game_money; // game_money라는 정수형 변수를 메모리 할당(인스�
 // 컴파일러에게 두 개의 int 매개 변수를 사용하고 int를 반환하는 "Add"라는 이름의 함수를 알려준다.
 int Add(int num_1, int num_2);
 
-int game_money; // game_money라는 정수형 변수를 컴파일러에게 알려준다.
+extern int game_money; // 다른 곳에 정의될 변수의 선언
 ```
 
 
 <br>
+[Top](#){: .btn .btn--primary }{: .align-right}
+
+## 불완전 타입과 헤더 의존성 줄이기
+
+![불완전 타입과 헤더 의존성 줄이기](/assets/images/editorial/cpp-forward-declaration-definitions-deep-dive.svg)
+
+클래스 전방 선언은 헤더가 다른 헤더를 불필요하게 include하지 않도록 하는 데 유용합니다. 포인터나 참조 선언은 크기가 알려진 타입이므로 Engine의 전체 정의가 없어도 가능합니다. 하지만 값으로 보관하는 멤버, sizeof(Engine), 멤버 호출은 해당 클래스의 완전한 정의가 필요한 곳에서만 가능합니다.
+
+~~~cpp
+#include <cassert>
+class Engine;
+class Car {
+    Engine* engine;
+public:
+    explicit Car(Engine* e):engine(e){}
+    int speed() const;
+};
+class Engine {
+public:
+    int rpm() const {return 1800;}
+};
+int Car::speed() const {return engine->rpm()/30;}
+int main(){ Engine e; Car c(&e); assert(c.speed()==60); }
+~~~
+
+실제 프로젝트라면 Car 선언은 Car.h, Engine 정의와 Car::speed 구현은 Car.cpp에 둡니다. 헤더에는 필요한 선언만 제공하여 재컴파일 범위를 줄입니다. 단, 위 예제에서 Engine 객체 수명은 Car보다 길고 null이 아니라는 전제가 있습니다. std::unique_ptr<Engine>을 멤버로 사용하는 Pimpl 구조에서는 소멸자를 완전한 타입을 볼 수 있는 구현 파일에서 out-of-line으로 정의하는 경우가 많습니다. 함수 선언이 있어도 정의를 링크하지 않으면 컴파일은 성공하고 링크 단계에서 undefined reference가 발생합니다. 선언과 정의의 서명·namespace를 일치시키고 정의가 빌드에 포함됐는지 검사하세요.
+
+
 [Top](#){: .btn .btn--primary }{: .align-right}

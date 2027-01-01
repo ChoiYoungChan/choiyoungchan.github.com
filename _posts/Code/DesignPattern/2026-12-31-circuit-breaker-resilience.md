@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /design-pattern/circuit-breaker-resilience/
 ---
 
@@ -114,7 +114,47 @@ assert breaker.state == "closed"
 
 회로별 Open 횟수, 실제 외부 호출 건수, 거부 건수, 호출 지연 분포, Half-Open 성공률을 추적한다. 실패율이 높다는 이유만으로 임계값을 무작정 낮추지 않는다. 입력 검증 오류, 서비스 장애, 권한 오류를 구분한 뒤 복구 시간과 정상 처리율을 함께 평가해야 한다.
 
+
+## Half-Open 시험 호출과 복구 실패 검증
+
+![Half-Open 시험 호출과 복구 실패 검증](/assets/images/editorial/designpattern-circuit-breaker-resilience-deep-dive.svg)
+
+회로가 열릴 때마다 cooldown 이후 단 하나의 시험 요청을 허용하면 복구 시 동시 요청이 한꺼번에 몰리는 문제를 줄일 수 있습니다. 아래는 네트워크 호출 없이 상태 변화만 실험하는 순차 모델입니다.
+
+~~~python
+class Breaker:
+    def __init__(self,threshold=2,cooldown=10):
+        assert threshold>0 and cooldown>=0
+        self.threshold=threshold; self.cooldown=cooldown
+        self.failures=0; self.opened=None; self.probe=False
+    def admit(self,now):
+        if self.opened is None: return True
+        if now-self.opened<self.cooldown or self.probe: return False
+        self.probe=True; return True
+    def result(self,now,ok):
+        if ok: self.failures=0; self.opened=None
+        else:
+            self.failures+=1
+            if self.probe or self.failures>=self.threshold: self.opened=now
+        self.probe=False
+b=Breaker()
+for t in (0,1):
+    assert b.admit(t)
+    b.result(t,False)
+assert not b.admit(10)
+assert b.admit(11) and not b.admit(11)
+b.result(11,False)
+assert not b.admit(20) and b.admit(21)
+b.result(21,True)
+assert b.admit(21)
+print("cooldown, failed probe, recovered")
+~~~
+
+실패 2회로 t=1에서 열리고 t=11에서 시험 호출 실패 후 다시 t=21까지 열립니다. 실제 동시 서버에서는 admit과 result에 lock과 호출 generation을 도입하여 이전 세대의 느린 성공 응답이 새로운 장애 회로를 닫지 않도록 합니다. 실패로 집계하지 않는 비즈니스 예외가 Half-Open에서 발생하면 probe 플래그가 영구히 설정되지 않도록 finally에서 해제하고 상태 정책을 명시해야 합니다. upstream별 회로, 전체 timeout budget, exponential backoff+jitter를 함께 설계하세요. 초당 100건 중 timeout이 30초인 서비스는 정상상태 근사에서 최대 3,000건이 동시에 대기할 수 있습니다. 빠른 거부는 이 대기량을 줄이는 데 효과가 있지만 대체 응답이 오래된 데이터임을 표시해야 합니다.
+
 ## 참고 자료
 
 - [Microsoft Azure Architecture Center: Circuit Breaker pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker)
 - [Microsoft Azure Architecture Center: Retry pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

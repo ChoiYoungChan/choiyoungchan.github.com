@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /ai/llm-extraction-golden-dataset-evaluation/
 ---
 
@@ -111,7 +111,34 @@ F1=0.75
 
 실제 서비스에서는 정밀도와 재현율, 필수 필드 정확도, 허위 데이터 생성률 등을 함께 확인하는 것이 좋습니다.
 
+
+## 필드 정확도와 문서 완전 일치율 분리
+
+![필드 정확도와 문서 완전 일치율 분리](/assets/images/editorial/ai-llm-extraction-golden-dataset-evaluation-deep-dive.svg)
+
+가격이 900이어야 하는데 901로 잘못 출력하면 잘못된 값 FP 1개와 정답 누락 FN 1개가 동시에 발생합니다. 값 자체가 틀렸는지, 필드가 비어 있거나 없는 정보를 만들어냈는지도 따로 집계해야 합니다.
+
+~~~python
+truth=[{"sku":"A","price":12000},{"sku":"B"},{}, {"price":900}]
+pred=[{"sku":"A","price":12000},{"sku":"B","price":40},{"sku":"C"}, {"price":901}]
+tp=fp=fn=exact=0
+for t,p in zip(truth,pred):
+    a,b=set(t.items()),set(p.items())
+    tp+=len(a&b); fp+=len(b-a); fn+=len(a-b); exact+=t==p
+assert (tp,fp,fn,exact)==(3,3,1,1)
+print("micro",tp/(tp+fp),tp/(tp+fn),"document exact",exact/len(truth))
+missing=0; fabricated=0
+for t,p in zip(truth,pred):
+    missing += sum(k not in p for k in t)
+    fabricated += sum(k not in t for k in p)
+assert (missing,fabricated)==(0,2)
+~~~
+
+micro precision 0.5, recall 0.75, 문서 완전 일치율 0.25입니다. 잘못된 가격도 포함된 주문은 사람이 재검수해야 합니다. sku 대문자 변환처럼 업무 데이터에서 허용하는 정규화를 평가 전에 명시하고, 가격은 통화/세금 포함 여부 및 소수점 단위를 함께 보존합니다. 한 거래처 템플릿의 복제 문서를 학습·테스트 양쪽에 넣으면 과대평가됩니다. 거래처/문서 종류별 그룹 분리와 시간순 홀드아웃으로 leakage를 줄이고, 샘플별 원문·근거 위치와 정답 검수 이력을 저장합니다. 누락 정보 생성률, 필수 필드 정확도, 비용/문서, 수동 검수율도 보고하세요. 표본이 적은 그룹은 부트스트랩 신뢰구간을 계산하되 문서가 아니라 거래처 단위로 resample하는 방법도 고려합니다.
+
 ## 참고 자료
 
 - [scikit-learn: Precision-Recall](https://scikit-learn.org/stable/auto_examples/model_selection/plot_precision_recall.html)
 - [AI JSON 응답 검증](/ai/ai-json-output-validation/)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

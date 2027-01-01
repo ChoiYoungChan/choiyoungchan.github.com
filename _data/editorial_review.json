@@ -2287,6 +2287,81 @@
       "path": "_posts/Code/CSharp/2026-12-31-csharp-cancellation-token.md",
       "reviewed": "2027-01-02",
       "validation": "C# linked token and timeout classification static review; .NET unavailable; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Git/2022-01-10-git-command.md",
+      "reviewed": "2027-01-02",
+      "validation": "임시 Git 저장소 staged/unstaged/stash 실습 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Unity/coding/2022-12-12-unity-delegate.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# Unity 생명주기 코드 정적 검토(에디터 미실행); 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/CSharp/2024-09-09-stringbuilder.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# .NET6 벤치마크 정적 검토(런타임 없음); 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2026-12-31-transactional-outbox-reliable-events.md",
+      "reviewed": "2027-01-02",
+      "validation": "SQLite 장애 주입/재전송/중복 방지 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Unity/Unity/2024-12-17-shader.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity 렌더 파이프라인 및 HLSL 정적 검토(에디터 미실행); 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2026-12-31-lru-cache-hashmap-linked-list.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 접근 trace 히트율 3조건 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-llm-extraction-golden-dataset-evaluation.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 값 오류/없는 필드/완전 일치율 검증; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-12-16-mvp.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 FakeView 단위 테스트 컴파일/실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/Cpp/2023-01-02-forward-declaration-definitions.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 불완전 타입 포인터·멤버 구현 컴파일/실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Unity/Unity/2023-10-15-scriptable_object.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity 설정/런타임 상태 분리 정적 검토(에디터 미실행); 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2026-12-31-circuit-breaker-resilience.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 단일 probe 및 cooldown 재설정 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-19-functun.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python Decimal 결과·기본 인자 독립성·키워드 전용 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/Cpp/2023-11-08-thread.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 조건 변수 생산자/소비자 종료 컴파일/실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-12-28-state.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 unique_ptr 상태 전이 5조건 컴파일/실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-12-04-stratigy.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 빈/단일/중복 및 내림차순 정책 컴파일/실행; 개별 설명 보강 및 SVG XML 검증"
     }
   ]
 }
