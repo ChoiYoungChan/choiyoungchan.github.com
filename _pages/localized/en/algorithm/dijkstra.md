@@ -39,6 +39,7 @@ Bellman-Ford supports negative edges and can detect negative cycles reachable fr
 
 The following combines the original two representations with 64-bit distances and unreachable-vertex checks. It assumes nonnegative, representable edge weights.
 
+{% raw %}
 ```cpp
 #include <functional>
 #include <iostream>
@@ -96,6 +97,7 @@ int main(){
     cout<<"\nmatch="<<boolalpha<<(d==check)<<"\n";
 }
 ```
+{% endraw %}
 
 Expected distances are 0, 4, 2, 9, 11, 14, and match=true. This uses the original directed graph. Real route planning must encode relevant costs such as time and road constraints in the graph, rather than assuming distance alone represents every objective.
 

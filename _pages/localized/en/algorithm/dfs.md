@@ -29,6 +29,7 @@ DFS is useful for reachability, connected components, cycle detection, topologic
 
 The original source implementation is C++, despite the C# headline. This revised example preserves its directed graph and separates the recursive traversal.
 
+{% raw %}
 ```cpp
 #include <iostream>
 #include <vector>
@@ -44,6 +45,7 @@ int main(){
     cout<<"\n";
 }
 ```
+{% endraw %}
 
 Expected order: 0 1 3 5 4 2. Neighbor order determines the traversal order, which is not a shortest path guarantee.
 

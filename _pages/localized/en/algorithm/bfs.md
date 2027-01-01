@@ -29,6 +29,7 @@ In an unweighted graph or one where all edge costs are equal and positive, first
 
 The original heading referred to C#, but the original implementation was C++. This version preserves its directed example graph, adds distances and records predecessors.
 
+{% raw %}
 ```cpp
 #include <iostream>
 #include <queue>
@@ -50,6 +51,7 @@ int main(){
     cout<<"\nDistance to 5: "<<distance[5]<<"\n";
 }
 ```
+{% endraw %}
 
 Expected visitation order: 0 1 2 3 4 5, distance to 5: 3. For undirected graphs, add reverse edges. To reconstruct a path, follow predecessors from the destination to the source and reverse them.
 
