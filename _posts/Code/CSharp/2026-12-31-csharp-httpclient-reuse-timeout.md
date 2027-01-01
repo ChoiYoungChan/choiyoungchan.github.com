@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /c-sharp/csharp-httpclient-reuse-timeout/
 ---
 
@@ -83,8 +83,43 @@ for (int i = 0; i < 2; i++)
 
 시간 초과를 무조건 재시도하는 것도 피해야 합니다. GET처럼 읽기 요청에 대한 일시적인 실패와 주문·결제처럼 중복 실행이 위험한 요청은 다르게 처리해야 합니다. 현재 예제는 재시도 대신 오류를 명시적으로 출력합니다. 연결 수명과 타임아웃은 호출하는 서비스의 특성에 맞게 결정합니다.
 
+
+## 헤더 이후 본문 스트리밍에도 시간과 크기 제한 적용
+
+![헤더 이후 본문 스트리밍에도 시간과 크기 제한 적용](/assets/images/editorial/csharp-csharp-httpclient-reuse-timeout-deep-dive.svg)
+
+ResponseHeadersRead를 지정하면 응답 헤더를 읽은 뒤 GetAsync가 반환합니다. 기본 HttpClient.Timeout은 이 경우 이후 본문 읽기에 적용되지 않으므로 독립적인 제한이 필요합니다. [Microsoft HttpCompletionOption 문서](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpcompletionoption).
+
+~~~csharp
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using System;
+
+static async Task<long> DownloadAsync(HttpClient client, Uri uri, CancellationToken caller) {
+    using var deadline = CancellationTokenSource.CreateLinkedTokenSource(caller);
+    deadline.CancelAfter(TimeSpan.FromSeconds(5));
+    using var response = await client.GetAsync(uri,HttpCompletionOption.ResponseHeadersRead,deadline.Token);
+    response.EnsureSuccessStatusCode();
+    using var stream = await response.Content.ReadAsStreamAsync(deadline.Token);
+    byte[] buffer = new byte[8192];
+    long total=0;
+    while (true) {
+        int n=await stream.ReadAsync(buffer.AsMemory(),deadline.Token);
+        if(n==0) break;
+        total += n;
+        if(total > 1_000_000) throw new InvalidOperationException("response too large");
+    }
+    return total;
+}
+~~~
+
+.NET 6 이상에서 재사용 client와 URI, 호출자 취소 토큰을 넘깁니다. 정상 응답은 읽은 바이트 수를 반환하고 1MB 초과는 오류, 전체 5초 경과 시 연결된 토큰이 취소됩니다. 호출자 cancellation이 들어왔는지 구분하려면 catch (OperationCanceledException) when (caller.IsCancellationRequested)로 사용자 취소를 먼저 분류합니다. 테스트 서버에서 헤더는 빨리 반환하지만 본문이 지연되는 경로, 크기 초과, HTTP 503, 정상 200을 준비합니다. 자동 재시도는 전체 deadline 안에서 재시도 횟수·backoff·Retry-After를 관리하고 쓰기 호출에는 멱등성 정책을 적용합니다. 요청별 인증 헤더는 공유 DefaultRequestHeaders를 경쟁적으로 변경하지 말고 HttpRequestMessage에 지정합니다. .NET 런타임이 없어 샘플은 정적 검토했습니다.
+
 ### 참고 자료
 
 - [Microsoft Learn: Guidelines for using HttpClient](https://learn.microsoft.com/en-us/dotnet/fundamentals/networking/http/httpclient-guidelines)
 - [Microsoft Learn: HttpClient.Timeout](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient.timeout)
 - [CancellationToken 사용법](/c-sharp/csharp-cancellation-token/)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

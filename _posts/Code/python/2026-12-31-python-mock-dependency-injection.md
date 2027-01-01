@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /python/python-mock-dependency-injection/
 ---
 
@@ -105,8 +105,49 @@ python -m unittest -v test_order
 
 Mock 기반 단위 테스트는 외부 API의 가용성을 증명하지 않습니다. 업무 로직의 정상값과 실패값, 호출 조건을 빠르게 검증하는 것이 목적입니다. 실제 API 형식과 인증, 연결 시간 등은 별도의 통합 테스트에서 확인해야 합니다.
 
+
+## 재시도 정책과 autospec으로 API 계약 검증
+
+![재시도 정책과 autospec으로 API 계약 검증](/assets/images/editorial/python-python-mock-dependency-injection-deep-dive.svg)
+
+spec_set은 존재하지 않는 속성을 제한하지만 메서드 인자 서명을 검증하려면 create_autospec이 유리합니다. 조회 API의 타임아웃을 한 번만 재시도하는 함수를 작성하고 대기 함수도 주입합니다.
+
+~~~python
+import unittest
+from unittest.mock import create_autospec,call
+class Shipping:
+    def quote(self, postal_code): raise NotImplementedError
+def quote_with_retry(client,postal,wait):
+    for attempt in range(2):
+        try: return client.quote(postal)
+        except TimeoutError:
+            if attempt: raise
+            wait(.1)
+class Tests(unittest.TestCase):
+    def test_retry(self):
+        c=create_autospec(Shipping,instance=True,spec_set=True)
+        c.quote.side_effect=[TimeoutError(),3000]
+        waits=[]
+        self.assertEqual(quote_with_retry(c,"12345",waits.append),3000)
+        self.assertEqual(c.quote.call_args_list,[call("12345"),call("12345")])
+        self.assertEqual(waits,[.1])
+    def test_signature(self):
+        c=create_autospec(Shipping,instance=True,spec_set=True)
+        with self.assertRaises(TypeError):c.quote()
+    def test_retry_exhausted(self):
+        c=create_autospec(Shipping,instance=True,spec_set=True)
+        c.quote.side_effect=TimeoutError()
+        with self.assertRaises(TimeoutError):quote_with_retry(c,"12345",lambda _:None)
+        self.assertEqual(c.quote.call_count,2)
+if __name__=="__main__":unittest.main()
+~~~
+
+테스트 3건은 성공 복구, 잘못된 호출 서명, 재시도 소진을 검증합니다. 실제 sleep이 없어 빠르고 재현 가능합니다. Mock이 항상 주어진 값을 반환하도록 설정하면 API가 스키마를 바꿔도 테스트는 통과할 수 있습니다. 계약 테스트는 실제 응답에서 민감한 정보를 제거한 fixture 또는 테스트 서버로 별도 수행합니다. 실제 예약·결제·쓰기 API에는 중복 처리를 방지하는 멱등 키 없이는 같은 재시도 전략을 사용하면 안 됩니다. assert_called_once_with를 모든 내부 호출에 적용하기보다 사업상 중요한 호출 횟수와 인자를 검사합니다.
+
 ### 참고 자료
 
 - [Python 공식 문서: unittest.mock](https://docs.python.org/3/library/unittest.mock.html)
 - [Python 공식 문서: unittest](https://docs.python.org/3/library/unittest.html)
 - [Git diff와 단위 테스트 실전 가이드](/ai/ai-coding-git-diff-test/)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

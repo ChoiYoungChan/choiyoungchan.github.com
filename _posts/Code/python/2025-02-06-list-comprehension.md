@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2025-02-06
-last_modified_at: 2025-02-06
+last_modified_at: 2027-01-02
 ---
 
 # 파이썬 리스트 컴프리헨션(List Comprehension) 완벽 가이드: 간결하고 효율적인 리스트 생성의 핵심, 초보자부터 전문가까지
@@ -120,7 +120,7 @@ for num in squared_generator:
 
 ### 5.1. 반복문 대신 리스트 컴프리헨션 사용
 
-리스트 컴프리헨션은 반복문보다 실행 속도가 빠릅니다.
+단순 리스트 구성에서는 더 빠를 수 있지만 측정이 필요합니다.
 
 ```python
 # 느린 코드
@@ -154,5 +154,40 @@ result = [x ** 2 for x in range(1000000)]
 
 파이썬 리스트 컴프리헨션은 간결하고 효율적인 리스트 생성의 핵심 기능입니다. 다양한 활용법과 성능 최적화 방법을 익히고, 필요에 따라 적절한 방법을 선택하여 사용하면 더욱 효율적인 파이썬 코드를 작성할 수 있습니다.
 <br><br>
+
+[Top](#){: .btn .btn--primary }{: .align-right}
+
+## 시간과 메모리를 분리해서 비교하는 실험
+
+![시간과 메모리를 분리해서 비교하는 실험](/assets/images/editorial/python-list-comprehension-deep-dive.svg)
+
+리스트 컴프리헨션은 결과 리스트 전체를 즉시 생성합니다. 단순 변환에서는 반복문보다 간결하고 빠른 경우가 많지만 연산 내용과 Python 구현에 따라 다릅니다. 반환 결과를 동일하게 맞춘 다음 시간과 메모리를 측정합니다.
+
+~~~python
+from timeit import repeat
+import tracemalloc
+def loop(n):
+    result=[]
+    for i in range(n):result.append(i*i)
+    return result
+def comp(n):return [i*i for i in range(n)]
+assert loop(100)==comp(100)
+for name,fn in [("loop",loop),("comprehension",comp)]:
+    samples=repeat(lambda:fn(100000),number=5,repeat=5)
+    print(name,min(samples))
+def peak(fn):
+    tracemalloc.start(); value=fn(); _,p=tracemalloc.get_traced_memory();tracemalloc.stop()
+    return value,p
+a,x=peak(lambda:sum([i*i for i in range(100000)]))
+b,y=peak(lambda:sum(i*i for i in range(100000)))
+assert a==b and y<x
+rows=[[0]*3 for _ in range(2)]
+rows[0][0]=1
+assert rows[1][0]==0
+print("list peak",x,"generator peak",y)
+~~~
+
+한 번의 Python 실행에서는 100,000개 제곱 5회 반복의 최저 시간이 loop 약 0.0213초, comprehension 0.0194초였고 합산 peak 메모리는 각각 list 4,000,456바이트, generator 464바이트였습니다. 환경별로 달라집니다. list와 generator의 sum 결과는 동일하지만 generator가 중간 요소를 전부 저장하지 않아 메모리가 적습니다. 재사용 또는 인덱스 접근이 필요하면 list가 적합하고 한 번만 소비하는 통계에서는 generator가 유리합니다. 2차원 배열을 [[0]*3]*2로 만들면 두 행이 같은 리스트를 참조합니다. 컴프리헨션으로 각 행을 생성하면 독립 객체가 됩니다. 중첩 루프가 많거나 예외 처리와 부작용이 필요한 경우 명시적 반복문으로 가독성을 지키세요.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

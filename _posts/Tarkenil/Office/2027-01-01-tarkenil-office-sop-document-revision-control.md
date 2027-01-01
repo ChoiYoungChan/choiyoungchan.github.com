@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 13:33:25 +0900
-last_modified_at: 2027-01-01 13:33:25 +0900
+last_modified_at: 2027-01-02
 permalink: /tarkenil-office/tarkenil-office-sop-document-revision-control/
 ---
 
@@ -74,8 +74,29 @@ Tarkenil Office는 개발 중인 문서 및 스프레드시트 중심 업무 소
 
 **문서 편집 도구만으로 품질 관리가 완료되는가?** 아니다. 개인 파일 작성과 조직의 문서 통제 프로세스는 별개다. 책임·보존·승인·배포 기준을 먼저 확립하고 도구를 적용한다.
 
+
+## 현행본 선정과 배포 확인표 실전 설계
+
+![현행본 선정과 배포 확인표 실전 설계](/assets/images/editorial/office-tarkenil-office-sop-document-revision-control-deep-dive.svg)
+
+문서 통제를 시작할 때는 다음처럼 독립적인 표 3개를 준비합니다. 아래 데이터는 가상이며 Tarkenil Office의 현재 UI 기능을 의미하지 않습니다.
+
+| 시트 | 필수 열 | 식별 기준 |
+|---|---|---|
+| Revision | DocumentID, Rev, Status, EffectiveDate, ApprovedBy, ChangeRequest | ID + Rev |
+| Distribution | DocumentID, Rev, Location, DeliveredAt, AcknowledgedAt | ID + Rev + 위치 |
+| Training | DocumentID, Rev, Role, CompletedAt, EvidenceID | ID + Rev + 교육 대상 |
+
+예를 들어 Rev.02가 2월 1일부터 적용될 예정이고 검토 완료일이 1월 26일이라면, 1월 30일 작업자는 계속 Rev.01을 사용해야 합니다. 동시에 개정 02의 교육 대상 5곳 중 네 곳만 확인했다면 적용 전 교육 기준을 충족했는지 담당자가 결정합니다. 예정 효력일이 지났다고 미승인 개정본을 자동 적용하지 않습니다.
+
+표에서 2027-02-01을 기준일 B1, A2 문서번호, B2 개정, C2 상태, D2 효력일로 둔다면 행의 효력 후보는 =AND(C2="Approved",D2<> "",D2<=$B$1)처럼 검사할 수 있습니다. 실제 현행 선정은 같은 문서의 후보 중 조직의 승인된 최신 개정 및 폐기 기록까지 고려해야 합니다. 후보가 둘 이상이거나 승인 기록이 비어 있으면 원본 관리 기록을 확인합니다. 배포 목록에서 확인 시각이 비어 있는 위치는 조건부 서식 등으로 강조하고, 작업장 PDF 파일명에는 문서번호와 개정을 포함합니다.
+
+도입 시에는 문서 3종을 골라 개정 번호, 관련 양식, 배포 및 회수 증빙의 연결을 시험해 보세요. 자동 접근 제어와 감사 로그, 전자서명 등은 별도 요구사항으로 확인하고, 제품은 개발 중인 점을 전제로 상담합니다.
+
 ## 반복 작업의 문서 흐름을 정리해 보세요
 
 문서 양식, 개정 표, 작업 기록이 분리돼 발생하는 반복적인 확인 업무를 줄이고 싶다면 Tarkenil Office에 실제 업무 흐름과 필요 기능을 전달해 보세요.
 
 [**Tarkenil Office 개발 및 도입 문의**](https://tarkenil.com/pages/contact)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

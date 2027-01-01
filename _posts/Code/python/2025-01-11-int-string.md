@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2025-01-11
-last_modified_at: 2025-01-11
+last_modified_at: 2027-01-02
 ---
 
 # 파이썬 int와 string 완벽 분석: 숫자와 문자의 모든 것, 초보자도 쉽게 이해하는 핵심 가이드
@@ -22,7 +22,7 @@ last_modified_at: 2025-01-11
 
 ### 1.1 int란 무엇인가?
 
-int는 정수(integer)를 표현하는 자료형입니다. 양수, 음수, 0을 포함하는 모든 정수를 나타낼 수 있습니다. 파이썬에서는 정수의 크기에 제한이 없어 매우 큰 숫자도 처리할 수 있습니다.
+int는 정수(integer)를 표현하는 자료형입니다. 양수, 음수, 0을 포함하는 모든 정수를 나타낼 수 있습니다. 파이썬 int는 고정 32/64비트에 제한되지 않지만 사용 가능한 메모리와 실행 시간에 제한됩니다.
 
 ### 1.2 int 생성 및 기본 연산
 
@@ -77,7 +77,7 @@ print(my_list[0])  # 출력: 10
 
 ### 1.5 int 사용 시 주의사항
 
-* 나눗셈 연산자(`/`)는 결과를 항상 float로 반환합니다. 정수 나눗셈을 원하면 `//` 연산자를 사용해야 합니다.
+* int끼리 일반 나눗셈 연산자(`/`)를 사용하면 float로 반환합니다. 정수 나눗셈을 원하면 `//` 연산자를 사용해야 합니다.
 * 큰 수를 다룰 때는 메모리 사용량에 주의해야 합니다.
 
 ## 2. string(문자열): 문자를 다루는 기본 자료형
@@ -142,10 +142,10 @@ name = input("이름을 입력하세요: ")
 print("안녕하세요, " + name + "님!")
 
 # 파일 입출력 예시
-with open("test.txt", "w") as f:
+with open("test.txt", "w", encoding="utf-8") as f:
     f.write("Hello, World!")
 
-with open("test.txt", "r") as f:
+with open("test.txt", "r", encoding="utf-8") as f:
     content = f.read()
     print(content)
 ```
@@ -160,5 +160,37 @@ with open("test.txt", "r") as f:
 
 파이썬 int와 string은 데이터를 다루는 데 필수적인 자료형입니다. int는 숫자를, string은 문자를 표현하며, 다양한 연산과 메서드를 통해 효율적인 데이터 처리를 지원합니다.
 <br><br>
+
+[Top](#){: .btn .btn--primary }{: .align-right}
+
+## 문자열과 숫자의 경계: 식별자, 인코딩, 금액
+
+![문자열과 숫자의 경계: 식별자, 인코딩, 금액](/assets/images/editorial/python-int-string-deep-dive.svg)
+
+숫자 형태라고 모두 int로 변환하면 안 됩니다. 상품코드 00123은 문자열로 보관해야 앞의 0이 보존됩니다. Python str은 Unicode 코드 포인트의 시퀀스이며 UTF-8 바이트 수와 화면에 보이는 글자 수(문자소)는 다를 수 있습니다. 아래는 금액과 텍스트 입력에 대한 경계 예제입니다.
+
+~~~python
+from decimal import Decimal
+import unicodedata
+assert int("00123")==123
+assert format(123,"05d")=="00123"
+assert len("한글")==2 and len("한글".encode("utf-8"))==6
+assert len("e\u0301")==2 and unicodedata.normalize("NFC","e\u0301")=="é"
+assert Decimal("0.1")+Decimal("0.2")==Decimal("0.3")
+assert 10**100+1>10**100
+def parse_count(s):
+    if not s.isascii() or not s.isdecimal() or len(s)>9:
+        raise ValueError("invalid count")
+    return int(s)
+assert parse_count("0012")==12
+for x in ("NaN","-1","1.5","１２","1234567890"):
+    try:parse_count(x)
+    except ValueError:pass
+    else:raise AssertionError(x)
+print("unicode and numeric contracts verified")
+~~~
+
+한글 두 글자는 UTF-8에서 6바이트이며 결합 문자 e+악센트는 두 코드 포인트지만 NFC로 정규화하면 é 한 코드 포인트가 됩니다. 검색이나 키 비교에서 정규화를 선택하되 원본 표시 문자열을 보존해야 할 때는 별도 저장합니다. Python int는 임의 정밀도지만 메모리와 연산 시간의 제한이 있고, CPython은 큰 십진수 문자열 변환에 보안상 자리수 제한도 둘 수 있습니다. 외부 입력의 길이와 허용 문자 검증은 여전히 필요합니다. 금액 소수는 Decimal을 문자열로부터 만들고, 통화별 반올림 정책을 지정하세요. 파일은 encoding="utf-8"을 명시하여 운영체제별 기본 인코딩 차이를 줄입니다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

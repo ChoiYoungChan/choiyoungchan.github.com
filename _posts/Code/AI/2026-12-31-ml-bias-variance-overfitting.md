@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /ai/ml-bias-variance-overfitting/
 ---
 
@@ -98,8 +98,46 @@ Ridge는 잔차 제곱합에 λ‖w‖²의 벌점을 더한다. 특성 행렬 X
 - 하이퍼파라미터 반복 선택: 독립 최종 테스트 또는 nested CV.
 - 데이터가 작으면 평균 점수뿐 아니라 분할 간 편차도 기록.
 
+
+## 분해식의 수치 검산과 독립 잡음
+
+![분해식의 수치 검산과 독립 잡음](/assets/images/editorial/ai-ml-bias-variance-overfitting-deep-dive.svg)
+
+훈련 표본별 예측을 행으로, 평가 입력을 열로 두면 평균 예측과 분산을 계산할 수 있습니다. 평가 데이터 생성만 분리하여 제곱 손실 분해가 성립하는지 확인합니다. 아래는 회귀 학습 자체가 아니라 가상의 추정기 예측 분포입니다.
+
+~~~python
+import numpy as np
+rng=np.random.default_rng(7)
+x=np.linspace(-1,1,100)
+f=np.sin(3*x)
+# synthetic prediction samples at fixed x; the estimator has varying intercept errors
+errors=rng.normal(0,.4,(500,1))
+p=f[None,:]+.2+errors
+bias2=np.mean((p.mean(0)-f)**2)
+variance=np.mean(p.var(0))
+mse=np.mean((p-f)**2)
+assert np.isclose(mse,bias2+variance)
+print(bias2,variance,mse)
+noise=rng.normal(0,.15,(500,100))
+observed=np.mean((p-(f+noise))**2)
+assert abs(observed-(mse+.15**2))<.01
+print("noisy test MSE",observed,"theoretical estimate",mse+.15**2)
+~~~
+
+무잡음 정답에 대한 평균 제곱 오차는 경험적 bias²+variance와 수치적으로 같습니다. 독립 잡음을 추가하면 기대 오차에 0.15²이 더해집니다. 유한 반복 및 표본 때문에 observed와 기대값은 완전히 같지는 않습니다. 실제 100회 Ridge 실험 결과(이 환경에서 측정)는 다음과 같습니다.
+
+| degree / alpha | train MSE | bias² | variance | 기대 test MSE |
+|---|---:|---:|---:|---:|
+| 2 / 0.001 | 0.1460 | 0.1708 | 0.0694 | 0.2627 |
+| 12 / 1e-8 | 0.0084 | 466.98 | 56470.15 | 56937.15 |
+| 12 / 1 | 0.0450 | 0.0651 | 0.4794 | 0.5669 |
+
+고차 약한 정규화 모델에서 훈련 오차는 낮지만 표본 외 예측 분산이 매우 크며, Ridge가 이를 줄였어도 이 실험의 2차 모델보다 기대 오차는 큽니다. 기존 Ridge 실험에서 regularization은 표준화된 특성 공간의 계수에 벌점을 주므로 원래 다항식 계수와 크기를 직접 비교하면 안 됩니다. 실제 학습곡선은 훈련 데이터 수에 따라 train/test MSE를 함께 그려 데이터 추가가 분산을 줄이는지 확인하고, λ는 검증 점수로 선택한 뒤 독립 테스트를 마지막 1회 사용합니다. 구조가 다른 모델은 편향·분산 거동도 달라질 수 있습니다.
+
 ## 참고 자료
 
 - [scikit-learn: Bias-variance decomposition 예제](https://scikit-learn.org/stable/auto_examples/ensemble/plot_bias_variance.html)
 - [scikit-learn: Ridge 회귀](https://scikit-learn.org/stable/modules/linear_model.html#ridge-regression-and-classification)
 - [scikit-learn: 데이터 누출 등 common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

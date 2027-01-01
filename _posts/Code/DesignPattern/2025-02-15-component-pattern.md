@@ -1,6 +1,6 @@
 ---
 title: "[Design Pattern] 컴포넌트 패턴(Component Pattern)의 기본 개념 정리 (C++ 샘플코드 포함)"
-excerpt: State Pattern
+excerpt: Component Pattern
 
 categories:
   - Design Pattern
@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2025-02-15
-last_modified_at: 2025-02-15
+last_modified_at: 2027-01-02
 ---
 
 ## 컴포넌트 패턴(Component Pattern)이란?
@@ -47,7 +47,7 @@ last_modified_at: 2025-02-15
 ---
 * 객체 조합(Composition over Inheritance) : 전통적인 OOP 상속 대신, 엔티티는 여러 개의 컴포넌트를 포함하여 동작함.
 * 유연한 기능 추가 및 제거 : 새로운 기능을 추가하려면 기존 클래스를 변경할 필요 없이, 새로운 컴포넌트를 엔티티에 추가하면 됨.
-* 컴포넌트 간 독립성 : 특정 기능(예: 물리 엔진, 애니메이션, 렌더링 등)이 서로 영향을 주지 않음.
+* 컴포넌트 간 독립성 : 기능 경계를 분리하되 데이터 의존성과 업데이트 순서는 명시합니다.
 <br><br>
 
 ### 컴포넌트 패턴(Component Pattern)의 장단점
@@ -164,5 +164,47 @@ int main() {
 }
 ```
 <br>
+
+[Top](#){: .btn .btn--primary }{: .align-right}
+
+## 컴포넌트 상태의 소유권과 업데이트 순서
+
+![컴포넌트 상태의 소유권과 업데이트 순서](/assets/images/editorial/designpattern-component-pattern-deep-dive.svg)
+
+기존 shared_ptr 저장 방식은 같은 가변 Component 인스턴스를 두 Entity가 공유할 수 있습니다. 개별 객체 위치나 체력 같은 상태라면 unique_ptr 소유나 값 타입이 더 적합합니다. 아래 예제에서는 Entity의 Transform을 Move가 참조합니다.
+
+~~~cpp
+#include <cassert>
+#include <memory>
+#include <vector>
+#include <cmath>
+struct Transform {double x=0;};
+struct Component {virtual void update(double)=0;virtual ~Component()=default;};
+struct Move:Component {
+    Transform& t;double speed;
+    Move(Transform& t,double speed):t(t),speed(speed){}
+    void update(double dt) override {t.x+=speed*dt;}
+};
+class Entity {
+    Transform t;
+    std::vector<std::unique_ptr<Component>> parts;
+public:
+    Entity()=default;
+    Entity(const Entity&)=delete;
+    Entity(Entity&&)=delete; // references point into this object
+    void add_move(double speed){parts.push_back(std::make_unique<Move>(t,speed));}
+    void update(double dt){for(auto& p:parts)p->update(dt);}
+    double x() const{return t.x;}
+};
+int main(){
+    Entity a,b;
+    a.add_move(3);b.add_move(1);
+    a.update(.5);b.update(.5);
+    assert(std::abs(a.x()-1.5)<1e-9 && std::abs(b.x()-.5)<1e-9);
+}
+~~~
+
+0.5초 업데이트 후 A는 1.5, B는 0.5로 각각 이동합니다. 컴포넌트 참조가 Entity 내부를 가리키므로 이 예제에서 Entity의 복사·이동을 금지합니다. Transform은 parts보다 먼저 선언되어 parts가 먼저 파괴됩니다. 실제 ECS는 단순 객체+가상 함수 컴포넌트 모델과 달리 타입별 연속 데이터 저장 및 시스템 중심 처리로 구현할 수 있습니다. 프레임 업데이트 중 vector 요소 추가·제거는 반복자를 무효화할 수 있어 명령을 별도 큐에 기록하고 프레임 경계에서 적용합니다. 물리→애니메이션→렌더 등 의존 순서를 명시하고, 각 컴포넌트가 자신의 실행 순서를 가정하는 숨은 결합을 피합니다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

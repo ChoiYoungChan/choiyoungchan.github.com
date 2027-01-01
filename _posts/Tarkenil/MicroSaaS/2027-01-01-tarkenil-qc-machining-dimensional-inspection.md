@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 13:08:24 +0900
-last_modified_at: 2027-01-01 13:08:24 +0900
+last_modified_at: 2027-01-02
 permalink: /micro-saas/tarkenil-qc-machining-dimensional-inspection/
 ---
 
@@ -70,8 +70,31 @@ C02는 상한보다 0.01 mm 크다. 세 치수 중 두 개가 범위 안이라�
 
 **측정값을 모두 기록해야 하는가?** 실제 고객 계약, 도면 및 승인 검사 계획의 샘플링 규칙을 따른다. 측정하지 않은 값이나 임의의 결과는 기재하지 않는다.
 
+
+## 치수별 판정표와 재검사 이력 예시
+
+![치수별 판정표와 재검사 이력 예시](/assets/images/editorial/microsaas-tarkenil-qc-machining-dimensional-inspection-deep-dive.svg)
+
+가상 부품 A-104의 검사 기준을 스프레드시트/검사 시스템에 옮길 때는 측정값과 판정 기준을 분리합니다. A=특성, B=하한, C=상한, D=측정값, E=판정인 경우 예시 공식은 다음과 같습니다.
+
+~~~text
+=IF(OR(B2="",C2="",D2=""),"Incomplete",IF(OR(NOT(ISNUMBER(B2)),NOT(ISNUMBER(C2)),NOT(ISNUMBER(D2)),B2>C2),"Check",IF(AND(D2>=B2,D2<=C2),"In range","Out of range")))
+~~~
+
+범위 비교는 수치 기반 1차 검토에 한정됩니다. 예를 들어 C02 측정 10.03 mm, 허용 9.98–10.02 mm이면 단순 범위 밖입니다. 측정 불확도 0.01 mm가 의미하는 바는 측정법·교정·판정 규칙에 따라 다르므로 임의로 공차를 확대하여 합격 처리하지 않습니다. 실제 기준과 보고 형식은 고객이 승인한 검사계획에 따라 결정합니다.
+
+| 출하 리포트 표본 | C01 | C02 | C03 | 담당자 조치 |
+|---|---:|---:|---:|---|
+| S/N 001 | 25.03 | 10.03 | 50.00 | 부적합 검토 |
+| S/N 002 | 24.99 | 10.01 | 50.02 | 절차에 따른 확인 |
+| S/N 003 | 25.04 | 미측정 | 49.98 | 미완료 |
+
+보고서에는 최초 측정과 재측정의 기록 ID 및 사유를 별도로 보존하고 원본을 덮어쓰지 않습니다. 현장 스마트폰 기록과 PDF 보고 지원은 [제품 목록](https://tarkenil.com/pages/software-products)에 안내됩니다. 실제 QC 화면의 필드와 결과 PDF가 고객 양식에 맞는지 위 표를 사용해 시험해 보세요. 공식 제품 기능에 없는 자동 판정·교정 추적·도면 분석은 별도 요구 기능으로 분리합니다.
+
 ## 현장 데이터에서 검사 성적서까지
 
 반복적인 측정 결과 정리와 보고서 재입력으로 시간이 소모된다면 Tarkenil QC의 현재 지원 기능을 실제 업무 양식과 비교해 보세요.
 
 [**Tarkenil QC 공식 사이트**](https://qc.tarkenil.com/) · [전체 제품 목록](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

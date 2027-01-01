@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-10-15
-last_modified_at: 2024-10-15
+last_modified_at: 2027-01-02
 ---
 
 ## 프로토타입(Prototype)이란?
@@ -73,7 +73,7 @@ private:
 
 public:
     Rectangle(int width, int height) : width_(width), height_(height) {}
-    Rectangle(const Rectangle& other) : width_(other.width_), height_(other.height_) { // 복사 생성자 (깊은 복사)
+    Rectangle(const Rectangle& other) : width_(other.width_), height_(other.height_) { // 복사 생성자 (값 복사)
         std::cout << "Rectangle copy constructor called" << std::endl;
     }
     ~Rectangle(){
@@ -81,7 +81,7 @@ public:
     }
 
     Shape* clone() override {
-        return new Rectangle(*this); // 복사 생성자를 이용한 복제 (깊은 복사)
+        return new Rectangle(*this); // 복사 생성자를 이용한 복제 (값 복사)
     }
 
     void draw() override {
@@ -95,14 +95,14 @@ private:
 
 public:
     Circle(int radius) : radius_(radius) {}
-    Circle(const Circle& other) : radius_(other.radius_) { // 복사 생성자 (깊은 복사)
+    Circle(const Circle& other) : radius_(other.radius_) { // 복사 생성자 (값 복사)
         std::cout << "Circle copy constructor called" << std::endl;
     }
     ~Circle(){
         std::cout << "Circle destructor called" << std::endl;
     }
     Shape* clone() override {
-        return new Circle(*this); // 복사 생성자를 이용한 복제 (깊은 복사)
+        return new Circle(*this); // 복사 생성자를 이용한 복제 (값 복사)
     }
 
     void draw() override {
@@ -129,5 +129,39 @@ int main() {
 ```
 
 <br><br>
+
+[Top](#){: .btn .btn--primary }{: .align-right}
+
+## 복제 후 내부 데이터 독립성과 자원 소유권
+
+![복제 후 내부 데이터 독립성과 자원 소유권](/assets/images/editorial/designpattern-prototype-deep-dive.svg)
+
+정수 멤버만 복사하는 원래 Rectangle/Circle은 단순 값 복사입니다. 깊은 복사의 필요성은 내부 동적 자원의 독립성이 요구될 때 명확해집니다. vector는 값 복사 시 요소를 복사하므로 아래 예제에서는 원본과 복제본이 독립입니다.
+
+~~~cpp
+#include <cassert>
+#include <memory>
+#include <vector>
+struct Prototype {
+    virtual std::unique_ptr<Prototype> clone() const=0;
+    virtual ~Prototype()=default;
+};
+struct WorkItem:Prototype {
+    std::vector<int> values;
+    std::unique_ptr<Prototype> clone() const override {
+        return std::make_unique<WorkItem>(*this);
+    }
+};
+int main(){
+    WorkItem a; a.values={1,2};
+    auto b=a.clone();
+    auto& copied=dynamic_cast<WorkItem&>(*b);
+    copied.values[0]=99;
+    assert(a.values[0]==1 && copied.values[0]==99);
+}
+~~~
+
+원본 첫 값 1, 복제본 99입니다. clone을 const로 선언하고 unique_ptr을 반환해 호출자가 해제를 잊지 않도록 합니다. shared_ptr을 복제하면 참조 카운트만 늘어나 공유 자원은 여전히 동일합니다. 읽기 전용 대형 설정은 공유가 적합하지만 개별 편집 상태는 복사해야 합니다. 복제에 DB 연결이나 OS 핸들을 포함할지는 자원별로 정책을 정의하고, 객체 그래프에 순환 참조가 있으면 원본→복제 매핑으로 중복 생성을 막습니다. clone 자체도 동적 할당을 사용할 수 있으므로 생성 비용 절감은 실제 벤치마크로 판단합니다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /ai/rag-chunking-source-attribution/
 ---
 
@@ -110,7 +110,38 @@ policy-03 배송 안내 배송 기간은 영업일 기준으로 3일입니다.
 
 RAG는 문서를 검색해 제공하는 것에서 시작합니다. 문서 분할과 출처 식별을 제대로 설계하면 생성 단계의 오류도 보다 효율적으로 확인할 수 있습니다.
 
+
+## Parent section 확장과 출처 유효성 검증
+
+![Parent section 확장과 출처 유효성 검증](/assets/images/editorial/ai-rag-chunking-source-attribution-deep-dive.svg)
+
+정책 본문과 예외를 따로 chunk로 만들더라도 같은 section_id와 문서 버전을 유지하여 검색된 chunk의 상위 절을 확장할 수 있습니다. 아래는 가상 최신 정책 2개, 배송 정보, 과거 개정본을 구분하는 예제입니다.
+
+~~~python
+docs={"p1":("2027-01","refund","Return within 14 days."),
+      "p2":("2027-01","refund","Opened consumables excluded."),
+      "p3":("2027-01","delivery","Delivery takes 3 days."),
+      "old":("2026-01","refund","Return within 30 days.")}
+def expand(seed,version):
+    current=docs[seed]
+    assert current[0]==version
+    return {k:v[2] for k,v in docs.items() if v[:2]==current[:2]}
+evidence=expand("p1","2027-01")
+assert set(evidence)=={"p1","p2"}
+def verify(citations,evidence):
+    return all(k in evidence and quote in evidence[k] and bool(quote.strip()) for k,quote in citations)
+assert verify([("p1","14 days"),("p2","Opened consumables")],evidence)
+assert not verify([("old","30 days")],evidence)
+assert not verify([("p1","30 days")],evidence)
+gold={"p1","p2"}
+print("recall before",len(gold&{"p1","p3"})/len(gold),"after",len(gold&evidence.keys())/len(gold))
+~~~
+
+초기 p1/p3 검색은 정답 근거 recall 50%, 같은 절의 최신 버전 p1/p2로 확장하면 100%입니다. 이는 가상 사례이지 실제 RAG 성능 보장은 아닙니다. 인용 ID가 검색 결과에 있고 인용 문자열이 원문에 존재하는지 확인하되, 실제 주장과 인용이 의미상 일치하는지는 별도 검토가 필요합니다. 과거 개정은 삭제하지 않더라도 현재 질문의 시점에 맞는 유효 버전 필터를 적용합니다. 토큰 budget 안에서 중복 chunk를 제거하고, 수치·단위·예외 조항을 보존합니다. 평가 데이터는 정상 정책, 예외 질문, 자료에 없는 질문, 유효기간 변경을 포함하고 Recall@k·근거 일치율·정답률·평균 비용을 별도 측정합니다.
+
 ## 참고 자료
 
 - [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks, Lewis et al., 2020](https://arxiv.org/abs/2005.11401)
 - [임베딩 검색에서 코사인 유사도와 내적의 차이](/ai/embedding-cosine-vs-dot-product/)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

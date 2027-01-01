@@ -2437,6 +2437,81 @@
       "path": "_posts/Git/2026-12-31-git-bisect-regression-debugging.md",
       "reviewed": "2027-01-02",
       "validation": "격리 Git 자동 bisect 최초 bad 해시·reset 검증; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-hashmap.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 고의 충돌·갱신·삭제·unhashable 키 검증; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-rag-chunking-source-attribution.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 최신 버전 확장·가짜 인용·Recall 비교 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-sop-document-revision-control.md",
+      "reviewed": "2027-01-02",
+      "validation": "가상 SOP 표·효력일/승인 논리 및 개발 상태 검토; 기능 주장 없음; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-10-15-prototype.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 RAII clone/원본 독립성 컴파일 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-11-15-factory.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 형식 선택 및 잘못된 형식 예외 컴파일 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/Cpp/2026-12-31-cpp-raii-resource-cleanup.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 사용자 deleter 예외/정상 경로 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-ml-bias-variance-overfitting.md",
+      "reviewed": "2027-01-02",
+      "validation": "NumPy 분해식·독립 잡음 검산 및 원래 scikit-learn Ridge 반복 실험; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/python/2026-12-31-python-mock-dependency-injection.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python unittest autospec/재시도 3건 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/python/2025-02-06-list-comprehension.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python timeit/tracemalloc·독립 행 검증; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-11-operator.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 음수/거듭제곱/비교/비트·별칭 경계 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Unity/Unity/2024-12-12-vrarxr.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity 공식 XR Origin·provider 문서 및 입력 코드 정적 검토; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/CSharp/2026-12-31-csharp-httpclient-reuse-timeout.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# .NET6 스트림 취소/크기 제한 공식 문서 기반 정적 검토; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-qc-machining-dimensional-inspection.md",
+      "reviewed": "2027-01-02",
+      "validation": "QC 제품 목록 기능 및 가상 측정/공차 판정 검토; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2025-02-15-component-pattern.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 두 Entity 상태 독립·dt 적분 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-11-int-string.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python Unicode/NFC·Decimal·입력 길이 검증 실행; 개별 설명 보강 및 SVG XML 검증"
     }
   ]
 }

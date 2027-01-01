@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /cpp/cpp-raii-resource-cleanup/
 ---
 
@@ -113,7 +113,45 @@ counter = 1
 
 RAII의 핵심은 자원 해제를 호출자의 기억에 의존하지 않고 객체의 생명 주기에 연결하는 것입니다. 스마트 포인터뿐 아니라 파일과 잠금 등 다양한 자원에 적용할 수 있으며, 사용한 자원의 상태를 언제까지 유지해야 하는지 판단해서 스코프를 최소화하는 것이 좋습니다.
 
+
+## C API 핸들과 사용자 정의 deleter
+
+![C API 핸들과 사용자 정의 deleter](/assets/images/editorial/cpp-cpp-raii-resource-cleanup-deep-dive.svg)
+
+표준 스트림 외에도 FILE*나 운영체제 핸들을 관리해야 할 때 소유권과 해제 함수를 묶을 수 있습니다. C++17 unique_ptr의 사용자 정의 deleter는 delete 대신 지정된 C API를 호출합니다.
+
+~~~cpp
+#include <cassert>
+#include <cstdio>
+#include <memory>
+#include <stdexcept>
+struct HandleCloser {
+    int* closes;
+    void operator()(std::FILE* f) const noexcept {
+        std::fclose(f); ++*closes;
+    }
+};
+using File=std::unique_ptr<std::FILE,HandleCloser>;
+void save(int& closes,bool fail){
+    File f(std::tmpfile(),HandleCloser{&closes});
+    if(!f) throw std::runtime_error("open failed");
+    if(fail) throw std::runtime_error("write failed");
+    if(std::fputs("report",f.get())<0) throw std::runtime_error("write failed");
+}
+int main() {
+    int closes=0;
+    try { save(closes,true); } catch(const std::runtime_error&) {}
+    assert(closes==1);
+    save(closes,false);
+    assert(closes==2);
+}
+~~~
+
+임시 파일이 열리는 환경에서 예외와 정상 종료 모두 close 횟수가 1씩 증가합니다. 예제의 deleter는 noexcept이며 fclose 결과를 기록하지 않는 학습용입니다. 실제 저장 성공을 보장하려면 flush/close 오류를 정상 경로에서 검사하고, 소멸자에서 예외를 던지지 않습니다. 여러 자원 획득 중 두 번째가 실패해도 먼저 초기화된 멤버들이 역순으로 정리됩니다. 파일 일관성은 임시 파일·동일 파일시스템 교체·필요한 fsync 정책을 따로 설계하며 프로세스 강제 종료에서는 소멸자가 항상 호출되지 않습니다. 단순한 소유권 타입은 기본 이동 동작과 복사 금지로 이중 해제를 방지합니다.
+
 ### 참고 자료
 
 - [C++ Core Guidelines: R.1 Manage resources automatically using resource handles and RAII](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rr-raii)
 - [C++ Working Draft: class destructors](https://eel.is/c++draft/class.dtor)
+
+[Top](#){: .btn .btn--primary }{: .align-right}
