@@ -1,6 +1,6 @@
 ---
-title:  "[Algorithm] 스패닝 트리 알고리즘(Spanning Tree Algorithm) 쉽게 배우기 (C# 코드 예제 2개 포함)"
-excerpt: Greedy Algorithm
+title:  "[Algorithm] 스패닝 트리 알고리즘(Spanning Tree Algorithm) 쉽게 배우기 (C++ 코드 예제 2개 포함)"
+excerpt: Spanning Tree and Minimum Spanning Tree
 
 categories:
   - Algorithm
@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2025-02-13
-last_modified_at: 2025-02-13
+last_modified_at: 2027-01-02
 ---
 
 ## 스패닝 트리 알고리즘(Spanning Tree Algorithm) 이란?
@@ -141,7 +141,7 @@ int main() {
 
 using namespace std;
 
-typedef pair<int, int> pii; // (가중치, 정점)
+typedef pair<int, int> pii; // PQ: (가중치, 정점), 인접 리스트: (정점, 가중치)
 
 vector<pair<int, int>> prim(int n, vector<vector<pii>> &adj) {
     priority_queue<pii, vector<pii>, greater<pii>> pq;
@@ -215,27 +215,29 @@ int main() {
 * 간선의 가중치가 변하면 트리를 다시 구성해야 함
 <br><br>
 
-### 사용 구분
----
-#### 아호-코라식 알고리즘이 적합한 경우
-✅ 여러 개의 패턴을 한 번에 검색해야 할 때<br>
-✅ 사전(dictionary) 검색, 스팸 필터링, 악성 코드 탐지 등에 활용할 때<br>
-✅ 텍스트가 길고 검색을 반복해야 할 때<br>
-✅ KMP처럼 선형 시간(O(N + M)) 내 검색이 필요한 경우<br>
+## 실무 적용: MST가 최단 경로를 보장하지 않는 이유
 
-#### 아호-코라식보다 다른 알고리즘이 나은 경우
-❌ 검색할 패턴이 1~2개뿐인 경우 → KMP, Boyer-Moore 사용 추천<br>
-❌ 메모리 사용이 중요한 환경 (임베디드 시스템 등) → Rabin-Karp 사용 가능<br>
-❌ 검색 대상이 작은 경우 → 단순한 브루트포스 검색으로 충분할 수도 있음<br>
-<br>
+세 지점 A,B,C의 케이블 비용이 2,2,3인 삼각형을 생각하자. MST는 A→B와 B→C를 선택해 총 4를 지불하지만, A→C 이동 경로는 길이 4가 되어 원래 그래프의 직접 간선 3보다 길다. 아래는 작은 그래프에서 가능한 트리를 모두 비교한다.
 
-### 시간 복잡도
----
-* 트라이 구축: O(M) (M: 패턴 문자열 길이 총합)
-* 실패 연결(Failure Link) 구축: O(M)
-* 문자열 검색: O(N) (N: 텍스트 길이)
+![최소 비용 연결과 최단 경로 차이](/assets/images/editorial/algorithm-spanning-tree-deep-dive.svg)
 
-➡ 최종 시간 복잡도: O(N + M)
-<br><br>
+*A—B: 2 → B—C: 2 → A—C: 3*
 
-[Top](#){: .btn .btn--primary }{: .align-right}
+~~~python
+from itertools import combinations
+edges=[(0,1,2),(1,2,2),(0,2,3)]
+def connected(es):
+    seen={0}
+    while True:
+        before=len(seen)
+        for u,v,_ in es:
+            if u in seen or v in seen: seen.update((u,v))
+        if len(seen)==before:return len(seen)==3
+trees=[(sum(w for _,_,w in es),es)
+       for es in combinations(edges,2) if connected(es)]
+best=min(trees)
+assert best[0]==4
+print("MST",best,"direct shortest",3)
+~~~
+
+연결 무향 그래프의 MST에는 정확히 V−1개 간선이 있어야 한다. 기존 크루스칼 함수는 끊긴 입력에 최소 신장 숲을 반환하며, 프림은 시작점의 연결 성분만 방문한다. 실제 간선 경로가 필요하면 Prim 힙에 가중치, 도착지와 부모를 함께 저장한다. 이진 힙에 간선을 반복 삽입하는 구현은 O(E log E), 단순 그래프에서 O(E log V)로도 표현된다. 음수 가중치도 MST에는 허용된다. 네트워크 연결 비용과 각 지점 간 거리 최적화는 독립 문제다.

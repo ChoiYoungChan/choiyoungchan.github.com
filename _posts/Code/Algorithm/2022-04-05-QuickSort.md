@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2022-04-23
-last_modified_at: 2022-04-23
+last_modified_at: 2027-01-02
 ---
 
 ## 개요
@@ -31,216 +31,69 @@ last_modified_at: 2022-04-23
 
 * 장점
   * 속도가 빠르다.
-  * 추가 메모리 공간을 필요로 하지 않는다.
+  * 제자리 분할 구현은 추가 배열을 필요로 하지 않지만 호출 스택이 필요하다.
 
 *  단점
-   * 정렬된 리스트에 대해서는 퀵 정렬의 불균형 분할에 의해 오히려 수행 시간이 더 많이 걸린다.
+   * 피벗 선택에 따라 정렬된 입력 등에서 불균형 분할이 발생할 수 있다.
  <br>
 
-## 유니티에서 예제
----
+## 중복 원소에서도 멈추는 퀵 정렬 구현
 
-### 소스코드
-아래는 유니티를 기준으로 작성하였으나 기본적으로 C#이기때문에 숫자를 입력하고 출력하는 부분 외에는 바로 참고하셔도 무방합니다.<br>
+기존 Hoare 방식 스니펫은 피벗과 동일한 값에서 교환 후 포인터가 나아가지 않아 무한 반복할 수 있고 재귀 범위도 정확하지 않았다. 이를 세 구간 분할로 교체한다. lt 앞은 피벗보다 작고, lt~i 앞은 같으며, gt 뒤는 큰 값이라고 유지한다. 작은 구간부터 재귀 호출하고 큰 구간은 반복문으로 처리해 호출 스택을 제한한다.
 
-[초기화 및 실행함수]<br>
-``` C#
-#region private
-    [SerializeField] InputField m_input_txt;
-    [SerializeField] Text m_answer_txt;
+![3-way partition의 구간 불변식](/assets/images/editorial/algorithm-quicksort-deep-dive.svg)
 
-    string[] m_split_text;
-    string m_input_text, m_output_text;
-    List<int> input_txt_split;
-#endregion
+*< pivot → = pivot → > pivot*
 
-    public override void Awake()
-    {
-        m_input_text = null;
-        m_output_text = null;
-
-        input_txt_split = new List<int>();
-    }
-
-    /// <summary>
-    /// active this func When press Enter key
-    /// </summary>
-    public void OnclickEnter()
-    {
-        m_input_text = m_input_txt.GetComponent<InputField>().text;
-
-        // split text of inputfield
-        m_split_text = m_input_text.Split(',');
-
-        // add splited text into int list(input_txt_split) 
-        for (int count = 0; count < m_split_text.Length; count ++) {
-            input_txt_split.Add(int.Parse(m_split_text[count]));
-        }
-
-        // start Quick Sort
-        QuickSort(0, input_txt_split.Count - 1);
-
-        for (int count = 0; count < input_txt_split.Count; count++) {
-            m_output_text += input_txt_split[count].ToString() + " ";
-        }
-
-        // Display result of QuickSort
-        m_answer_txt.text = m_output_text;
-    }
-```
-
-<br>
-
-[퀵 정렬]<br>
-``` C#
-    /// <summary>
-    /// QuickSort Func
-    /// </summary>
-    /// <param name="left_num"> left number </param>
-    /// <param name="right_num"> right number </param>
-    private void QuickSort(int left_num, int right_num)
-    {
-        if (left_num < right_num) {
-            int pivot = Partition(left_num, right_num);
-            if (pivot > 1) {
-                QuickSort(left_num, pivot - 1);
+~~~csharp
+using System;
+public static class QuickSorter {
+    public static void Sort(int[] a,int lo,int hi) {
+        while(lo<hi) {
+            int pivot=a[lo+(hi-lo)/2];
+            int lt=lo,i=lo,gt=hi;
+            while(i<=gt) {
+                if(a[i]<pivot) Swap(a,lt++,i++);
+                else if(a[i]>pivot) Swap(a,i,gt--);
+                else i++;
             }
-
-            if ((pivot + 1) < right_num) {
-                QuickSort((pivot + 1), right_num);
-            }
-        }
-    }
-```
-<br>
-
-[피벗 설정 및 정렬]<br>
-``` C#
-    /// <summary>
-    /// make up pivot and sort
-    /// </summary>
-    /// <param name="left_num"> left number </param>
-    /// <param name="right_num"> right number </param>
-    /// <returns></returns>
-    private int Partition(int left_num, int right_num)
-    {
-        int pivot = input_txt_split[left_num];
-        while(true) {
-            while(input_txt_split[left_num] < pivot) {
-                left_num++;
-            }
-            while(input_txt_split[right_num] > pivot) {
-                right_num--;
-            }
-
-            if(left_num < right_num) {
-                int temp_num = input_txt_split[right_num];
-                input_txt_split[right_num] = input_txt_split[left_num];
-                input_txt_split[left_num] = temp_num;
+            if(lt-lo<hi-gt) {
+                Sort(a,lo,lt-1);lo=gt+1;
             } else {
-                return right_num;
+                Sort(a,gt+1,hi);hi=lt-1;
             }
         }
     }
-```
-<br>
-
-[전체 코드]<br>
-``` C#
-public class QuickSortManager : BaseTemplateClass
-{
-#region private
-    [SerializeField] InputField m_input_txt;
-    [SerializeField] Text m_answer_txt;
-
-    string[] m_split_text;
-    string m_input_text, m_output_text;
-    List<int> input_txt_split;
-#endregion
-
-    public override void Awake()
-    {
-        m_input_text = null;
-        m_output_text = null;
-
-        input_txt_split = new List<int>();
-    }
-
-    /// <summary>
-    /// active this func When press Enter key
-    /// </summary>
-    public void OnclickEnter()
-    {
-        m_input_text = m_input_txt.GetComponent<InputField>().text;
-
-        // split text of inputfield
-        m_split_text = m_input_text.Split(',');
-
-        // add splited text into int list(input_txt_split) 
-        for (int count = 0; count < m_split_text.Length; count ++) {
-            input_txt_split.Add(int.Parse(m_split_text[count]));
-        }
-
-        // start Quick Sort
-        QuickSort(0, input_txt_split.Count - 1);
-
-        for (int count = 0; count < input_txt_split.Count; count++) {
-            m_output_text += input_txt_split[count].ToString() + " ";
-        }
-
-        // Display result of QuickSort
-        m_answer_txt.text = m_output_text;
-    }
-
-    /// <summary>
-    /// QuickSort Func
-    /// </summary>
-    /// <param name="left_num"> left number </param>
-    /// <param name="right_num"> right number </param>
-    private void QuickSort(int left_num, int right_num)
-    {
-        if (left_num < right_num) {
-            int pivot = Partition(left_num, right_num);
-            if (pivot > 1) {
-                QuickSort(left_num, pivot - 1);
-            }
-
-            if ((pivot + 1) < right_num) {
-                QuickSort((pivot + 1), right_num);
-            }
-        }
-    }
-
-    /// <summary>
-    /// make up pivot and sort
-    /// </summary>
-    /// <param name="left_num"> left number </param>
-    /// <param name="right_num"> right number </param>
-    /// <returns></returns>
-    private int Partition(int left_num, int right_num)
-    {
-        int pivot = input_txt_split[left_num];
-        while(true) {
-            while(input_txt_split[left_num] < pivot) {
-                left_num++;
-            }
-            while(input_txt_split[right_num] > pivot) {
-                right_num--;
-            }
-
-            if(left_num < right_num) {
-                int temp_num = input_txt_split[right_num];
-                input_txt_split[right_num] = input_txt_split[left_num];
-                input_txt_split[left_num] = temp_num;
-            } else {
-                return right_num;
-            }
-        }
+    static void Swap(int[] a,int i,int j) {
+        int t=a[i];a[i]=a[j];a[j]=t;
     }
 }
-```
-<br>
+~~~
 
+평균 시간 O(n log n), 최악 O(n²), 작은 구간 재귀로 스택 O(log n)을 유지한다. 모든 원소가 동일하면 한 번의 분할로 종료한다. 안정 정렬은 아니다. 실무에서는 일반적인 Array.Sort를 우선 사용하고 필요할 때 직접 구현을 검토한다. 무작위 입력, 정렬된 입력, 역순, 중복, 빈 배열, 음수를 비교 검증한다.
+## Unity UI에 연결하기
+
+입력 필드와 결과 Text를 연결하고 버튼 OnClick에 SortText를 등록한다. 매 요청마다 배열을 새로 만들므로 이전 결과가 누적되지 않는다. 위 QuickSorter 클래스와 아래 컴포넌트를 각각 파일로 저장한다.
+
+~~~csharp
+using UnityEngine;
+using UnityEngine.UI;
+public class QuickSortPanel : MonoBehaviour {
+    [SerializeField] InputField input;
+    [SerializeField] Text output;
+    public void SortText() {
+        var fields=input.text.Split(',');
+        int[] values=new int[fields.Length];
+        for(int i=0;i<fields.Length;i++) {
+            if(!int.TryParse(fields[i].Trim(),out values[i])) {
+                output.text="Invalid number";return;
+            }
+        }
+        QuickSorter.Sort(values,0,values.Length-1);
+        output.text=string.Join(", ",values);
+    }
+}
+~~~
 
 ### 실행 영상
 <video width="70%" height="70%" controls="controls">
@@ -255,4 +108,4 @@ public class QuickSortManager : BaseTemplateClass
 </video>
 <br>
 
-[Top](#){: .btn .btn--primary }{: .align-right}
+

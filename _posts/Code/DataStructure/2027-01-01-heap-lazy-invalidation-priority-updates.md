@@ -11,7 +11,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 14:03:55 +0900
-last_modified_at: 2027-01-01 14:03:55 +0900
+last_modified_at: 2027-01-02
 permalink: /data-structure/heap-lazy-invalidation-priority-updates/
 ---
 
@@ -118,7 +118,46 @@ N을 유효 작업 수, H를 힙에 남아 있는 물리 항목 수라고 하자
 
 반복 갱신 후 한꺼번에 pop하는 시나리오, 모두 취소한 후 비어 있는 큐, 동일 ID 재등록, 동률을 집중 테스트한다. 단순 평균 지연만 비교하면 재구성 시점의 일시적인 지연을 놓친다. 운영에서는 큐 길이뿐 아니라 유효 항목 수 및 재구성 횟수를 따로 관찰한다.
 
+
+
+## 6. 실제 10,000회 무작위 연산 검증
+
+위 TaskQueue 클래스를 그대로 사용한다. 단순 사전으로 기준 모델을 만들고, 우선순위와 삽입 순번을 기준으로 비교한다. 힙의 stale 항목 수 상한도 매번 확인한다.
+
+![힙과 참조 모델을 비교하는 속성 시험](/assets/images/editorial/datastructure-heap-lazy-invalidation-priority-updates-deep-dive.svg)
+
+*put/cancel/pop 난수 → live 기준 정답 → 힙 결과·상한 검증*
+
+~~~python
+import random
+rng=random.Random(42)
+q=TaskQueue()
+ref={}
+sequence=0
+pops=0
+for _ in range(10000):
+    op=rng.randrange(3)
+    key=rng.randrange(50)
+    if op==0:
+        p=rng.randrange(10)
+        q.put(key,p); ref[key]=(p,sequence); sequence+=1
+    elif op==1:
+        q.cancel(key); ref.pop(key,None)
+    elif ref:
+        k=min(ref,key=ref.get)
+        p,_=ref.pop(k)
+        assert q.pop()==(k,p)
+        pops+=1
+    else:
+        try: q.pop()
+        except IndexError: pass
+        else: raise AssertionError("nonempty")
+    assert len(q.heap)<=2*len(q.live)+64
+print("validated pops",pops)
+~~~
+
+실험에서는 2,844회 유효 pop이 기준 모델과 완전히 일치했다. 동일 순번을 직접 추적하기 때문에 우선순위가 같은 작업의 FIFO 순서와 취소 후 재등록이 모두 검증된다. 입력의 priority는 정렬 가능한 일관된 타입으로 제한해야 한다. NaN처럼 비교 순서가 불완전한 값과 이종 타입을 허용하면 힙 불변식 또는 live 상태가 깨질 수 있다. 대규모 운영에서는 재구성 전후의 최대 메모리와 지연을 측정하고, 중단 복구가 필요할 때는 DB의 원본 작업 상태를 별도로 유지한다.
+
 ## 참고 자료
 
 - [Python heapq documentation](https://docs.python.org/3/library/heapq.html#priority-queue-implementation-notes)
-

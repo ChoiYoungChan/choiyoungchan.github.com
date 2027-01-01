@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2023-03-13
-last_modified_at: 2023-03-13
+last_modified_at: 2027-01-02
 ---
 
 ## Resources 폴더를 사용한 리소스 로딩
@@ -31,16 +31,17 @@ last_modified_at: 2023-03-13
 ---
 ```C#
 // GameObject Prefab을 로드
-GameObject prefab = Resources.Load<GameObject>(“PrefabName”);
+GameObject prefab = Resources.Load<GameObject>("PrefabName");
 // 로드한 Prefab을 인스턴스화
-GameObject instantiatedObject = Instantiate(prefab);
+if (prefab != null) Instantiate(prefab);
 
 // 이미지 Sprite를 로드 하는 방법1 
-Sprite spriteImage = Resources.Load<Sprite>("Path + name");
-Sprite testImageSprite = spriteImage;
+Sprite spriteImage = Resources.Load<Sprite>("illust/stage/example");
+Sprite firstSprite = spriteImage;
 
 // 이미지 sprite를 로드 하는 방법2
-string path = ""illust/stage/" + illustName";
+string illustName = "example";
+string path = "illust/stage/" + illustName;
 Sprite testImageSprite = Resources.Load<Sprite>(path);
 
 // Resources 폴더에 있는 텍스처 로드
@@ -61,7 +62,7 @@ Object[] resources = Resources.LoadAll("Textures");
 (예를들어 Prefab나 BGM데이터 같은 경우 Resources폴더 내에 저장하지 않아도 상관없습니다.)<br><br>
 
 또한 Resources 폴더의 경로는 상대 경로 이기때문에, 폴더 구조가 바뀔 경우 코드가 정상적으로 작동하지 않을 수 있습니다. <br>
-이를 방지하기 위해 상대 경로 대신 절대 경로를 사용하는 것이 좋습니다.<br>
+Resources.Load에서는 절대 경로를 사용할 수 없습니다. Resources 기준 상대 경로를 유지하거나 Addressables의 주소 키를 사용합니다.<br>
 <br>
 
 ##  Asset Bundle을 사용한 리소스 로딩
@@ -82,10 +83,10 @@ Asset Bundle은 리소스를 압축하여 별도로 관리하는 방법입니다
 AssetBundle assetBundle = AssetBundle.LoadFromFile("path/to/myassetbundle");
 
 // Asset Bundle에서 리소스 로드
-Texture2D texture = assetBundle.LoadAsset<Texture2D>("MyTexture");
+Texture2D texture = assetBundle != null ? assetBundle.LoadAsset<Texture2D>("MyTexture") : null;
 
 // Asset Bundle 해제
-assetBundle.Unload(false);
+if (assetBundle != null) assetBundle.Unload(false);
 ```
 <br><br>
 
@@ -103,19 +104,7 @@ Addressable Asset System은 Unity 2018.3부터 도입된 새로운 리소스 관
 
 ### 예시 코드
 ---
-```C#
-// Addressable Asset System을 사용하여 리소스 로드
-AsyncOperationHandle<Texture2D> handle = Addressables.LoadAssetAsync<Texture2D>("Assets/Textures/MyTexture.png");
-
-// 로드가 완료되면 콜백 함수 호출
-handle.Completed += (AsyncOperationHandle<Texture2D> obj) =>
-{
-    Texture2D texture = obj.Result;
-};
-
-// 리소스 해제
-Addressables.Release(handle);
-```
+실제 완료 상태 확인 및 핸들 수명 관리는 아래의 TexturePanel 예제를 참고합니다.
 <br><br>
 
 ## Resources.LoadAsync()를 사용한 비동기 리소스 로딩
@@ -160,7 +149,7 @@ Instantiate() 메서드는 동기적으로 프리팹을 생성하므로, 많은 
 GameObject prefab = Resources.Load<GameObject>("Prefabs/MyPrefab");
 
 // 프리팹 복제
-GameObject instance = Instantiate(prefab);
+GameObject instance = prefab != null ? Instantiate(prefab) : null;
 ```
 <br><br>
 
@@ -182,7 +171,7 @@ GameObject instance = Instantiate(prefab);
 ```C#
 // 텍스트 파일 로드
 TextAsset textAsset = Resources.Load<TextAsset>("Text/MyTextFile");
-string text = textAsset.text;
+string text = textAsset != null ? textAsset.text : string.Empty;
 ```
 <br><br>
 
@@ -201,5 +190,47 @@ XmlDocument xmlDoc = new XmlDocument();
 xmlDoc.LoadXml(Resources.Load<TextAsset>("XML/MyXmlFile").text);
 ```
 <br><br>
+
+## 실무 예제: 비동기 로드의 수명과 해제
+
+Addressables.LoadAssetAsync의 핸들을 생성하자마자 Release하면 결과를 사용하기 전에 참조 카운트가 감소한다. 완료 상태를 확인한 뒤 사용 기간 동안 보유해야 한다. 다음 코드는 텍스처를 UI에 적용하고 오브젝트 종료 시 참조를 해제한다. Addressables 패키지 1.21 계열을 기준으로 한다.
+
+![Addressables 핸들과 인스턴스 수명](/assets/images/editorial/coding-unity-load-resources-deep-dive.svg)
+
+*LoadAssetAsync → 성공 후 사용 → 마지막 사용 종료 → Release*
+
+~~~csharp
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+public class TexturePanel : MonoBehaviour {
+    [SerializeField] RawImage image;
+    [SerializeField] string key="ui/preview";
+    AsyncOperationHandle<Texture2D> handle;
+    bool requested;
+    void Start() {
+        handle=Addressables.LoadAssetAsync<Texture2D>(key);
+        requested=true;
+        handle.Completed += Loaded;
+    }
+    void Loaded(AsyncOperationHandle<Texture2D> h) {
+        if(h.Status==AsyncOperationStatus.Succeeded && image)
+            image.texture=h.Result;
+        else Debug.LogWarning("Texture load failed");
+    }
+    void OnDestroy() {
+        if(image) image.texture=null;
+        if(requested && handle.IsValid()) {
+            handle.Completed -= Loaded;
+            Addressables.Release(handle);
+        }
+        requested=false;
+    }
+}
+~~~
+
+정상 key는 텍스처 표시, 잘못된 key는 경고, 로드 중 화면 종료는 콜백 해제와 핸들 Release를 기대한다. InstantiateAsync에는 ReleaseInstance를 사용하며 일반 Instantiate인 복제물은 Destroy하고 원본 자산 참조 수명을 별도로 유지한다. Resources.Load의 경로는 Resources 기준 상대 경로이며 확장자를 생략해야 한다. 절대 파일 경로는 File API나 AssetBundle.LoadFromFile 같은 별도 API의 영역이다. [Resources.Load](https://docs.unity3d.com/jp/current/ScriptReference/Resources.Load.html), [Addressables LoadAssetAsync](https://docs.unity3d.com/kr/Packages/com.unity.addressables%401.21/api/UnityEngine.AddressableAssets.Addressables.LoadAssetAsync.html).
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

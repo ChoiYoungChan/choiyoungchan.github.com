@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2022-04-16
-last_modified_at: 2022-04-16
+last_modified_at: 2027-01-02
 ---
 
 ## *개요*
@@ -28,211 +28,62 @@ last_modified_at: 2022-04-16
 ### *예제*
 
 ---
-#### **선언**<br> 
-```c#
-    #region private
-    [SerializeField] GameObject m_prefab;
-    [SerializeField] BoxCollider m_area;
-    [SerializeField] Button m_random_button;
-    [SerializeField] Button m_init_button;
-    [SerializeField] int m_count;
+BoxCollider를 스폰 범위로 지정하고 버튼으로 생성·재배치·초기화하는 구조를 아래의 개선된 전체 코드로 구현합니다.
 
-    bool m_isExist;
-    List<GameObject> m_cubelist;
+## 개선된 전체 예제: 로컬 영역을 월드 좌표로 변환
 
-    #endregion
-```
+BoxCollider.size와 center는 로컬 공간이다. 임의로 -20~20을 더하면 콜라이더 바깥으로 나갈 수 있고, 회전 및 스케일도 반영되지 않는다. 아래는 영역 안에 오브젝트 중심점을 균일하게 뽑고 기존 인스턴스는 재배치한다. 스폰 개수가 바뀌어도 리스트 길이에 맞춰 조절한다.
 
-사용할 오브젝트, 전역변수, 지정영역을 선언 <br>
-m_prefab : Prefab화한 게임오브젝트 <br>
-m_area : 오브젝트를 생성할 지정영역 <br>
-m_random_button : 좌표를 랜덤으로 생성하는 버튼 <br>
-m_init_button : 초기화 버튼 <br>
-m_count : 몇개의 오브젝트를 생성할것인지를 Editor상의 Component에서 정하기 <br>
-m_isExist : 오브젝트가 생성되었는지 아닌지를 판단할 플래그 <br>
-m_cubelist : 생성한 오브젝트를 관리할 리스트 <br>
-<br>
+![회전된 BoxCollider 안에서 균일 표본](/assets/images/editorial/coding-unity-random-pos-deep-dive.svg)
 
----
-#### **영역 및 랜덤 좌표 지정 부분** <br>
-```c#
-    /// <summary>
-    /// Calculate Random Pos
-    /// </summary>
-    /// <returns>Vector3 type Pos</returns>
-    private Vector3 CalcRandomPos()
-    {
-        Vector3 _prefab_size = m_prefab.GetComponent<Transform>().localScale;
-        Vector3 _size = m_area.size;
+*local center ± size/2 → TransformPoint → world position*
 
-        float _pos_x = Random.Range(-20,20) + Random.Range(-_size.x/2f, _size.x/2f) + _prefab_size.x;
-        float _pos_z = Random.Range(-20,20) + Random.Range(-_size.z/2f, _size.z/2f) + _prefab_size.z;
-
-        return new Vector3(_pos_x, 1, _pos_z);
+~~~csharp
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+public class AreaSpawner : MonoBehaviour {
+    [SerializeField] GameObject prefab;
+    [SerializeField] BoxCollider area;
+    [SerializeField] Button randomButton, resetButton;
+    [SerializeField, Min(0)] int count=10;
+    readonly List<GameObject> objects=new List<GameObject>();
+    void OnEnable() {
+        randomButton.onClick.AddListener(Spawn);
+        resetButton.onClick.AddListener(Clear);
     }
-``` 
-<br>
-
-
-#### **Initialize및 오브젝트 생성 부분** 
----
-
-<br>
-
-```c#
-    private void Initializa()
-    {
-        m_random_button.onClick.AddListener(OnPushRandomButton);
-        m_init_button.onClick.AddListener(OnPushInitButton);
-
-        m_cubelist = new List<GameObject>();
-        m_isExist = false;
+    void OnDisable() {
+        randomButton.onClick.RemoveListener(Spawn);
+        resetButton.onClick.RemoveListener(Clear);
     }
-
-    /// <summary>
-    /// Activate When Press Random Button
-    /// </summary>
-    private void OnPushRandomButton()
-    {
-        var random_pos = Vector3.zero;
-        GameObject _instance;
-
-        // if already Instantiate Object, or not
-        if (!m_isExist) {
-            m_isExist = true;
-            for (int count = 0; count < m_count; count++) {
-                random_pos = CalcRandomPos();
-                _instance = Instantiate(m_prefab, random_pos, Quaternion.identity);
-                m_cubelist.Add(_instance);
-            }
-        } else {
-            // if already Exist, change Pos
-            for(int count = 0; count < m_count; count++) {
-                m_cubelist[count].transform.position = CalcRandomPos();
-            }
+    Vector3 Sample() {
+        Vector3 h=area.size*.5f;
+        Vector3 local=area.center+new Vector3(
+            Random.Range(-h.x,h.x),Random.Range(-h.y,h.y),
+            Random.Range(-h.z,h.z));
+        return area.transform.TransformPoint(local);
+    }
+    public void Spawn() {
+        objects.RemoveAll(x=>!x);
+        while(objects.Count>count && objects.Count>0) {
+            int i=objects.Count-1;
+            Destroy(objects[i]);objects.RemoveAt(i);
+        }
+        for(int i=0;i<count;i++) {
+            Vector3 pos=Sample();
+            if(i<objects.Count) objects[i].transform.position=pos;
+            else objects.Add(Instantiate(prefab,pos,Quaternion.identity));
         }
     }
-``` 
-
-초기화함수에서 버튼을 누르면 실행할 함수를 지정하고 리스트 및 플래그등을 초기화<br>
-OnpushRandomButton()함수내에서 생성할때 아래의 지역변수 randonPos 를 선언하지 않고 CalcRandomPos()함수를 Instantiate에 바로 넣어도 상관은 없으나, <br>
-가독성의 문제로 지역변수를 선언-> Instantiate에 넣는 방식으로 하였습니다. <br> <br>
-
-```c#
-/// <summary>
-    /// Activate When Press Random Button
-    /// </summary>
-    private void OnPushRandomButton()
-    {
-        var random_pos = Vector3.zero;
-        GameObject _instance;
-
-        // if already Instantiate Object, or not
-        if (!m_isExist) {
-            m_isExist = true;
-            for (int count = 0; count < m_count; count++) {
-                random_pos = CalcRandomPos();
-                _instance = Instantiate(m_prefab, random_pos, Quaternion.identity);
-                m_cubelist.Add(_instance);
-            }
-        } else {
-            // if already Exist, change Pos
-            for(int count = 0; count < m_count; count++) {
-                m_cubelist[count].transform.position = CalcRandomPos();
-            }
-        }
+    public void Clear() {
+        foreach(var obj in objects) if(obj) Destroy(obj);
+        objects.Clear();
     }
-``` 
-
-
-#### **전체 코드** 
----
-<br>
-
-```c#
-public class GameManager : MonoBehaviour
-{
-    #region private
-    [SerializeField] GameObject m_prefab;
-    [SerializeField] BoxCollider m_area;
-    [SerializeField] Button m_random_button;
-    [SerializeField] Button m_init_button;
-    [SerializeField] int m_count;
-
-    bool m_isExist;
-    List<GameObject> m_cubelist;
-
-
-    #endregion
-
-    private void Awake()
-    {
-        Initializa();
-    }
-
-    private void Initializa()
-    {
-        m_random_button.onClick.AddListener(OnPushRandomButton);
-        m_init_button.onClick.AddListener(OnPushInitButton);
-
-        m_cubelist = new List<GameObject>();
-        m_isExist = false;
-    }
-
-    /// <summary>
-    /// Activate When Press Random Button
-    /// </summary>
-    private void OnPushRandomButton()
-    {
-        var random_pos = Vector3.zero;
-        GameObject _instance;
-
-        // if already Instantiate Object, or not
-        if (!m_isExist) {
-            m_isExist = true;
-            for (int count = 0; count < m_count; count++) {
-                random_pos = CalcRandomPos();
-                _instance = Instantiate(m_prefab, random_pos, Quaternion.identity);
-                m_cubelist.Add(_instance);
-            }
-        } else {
-            // if already Exist, change Pos
-            for(int count = 0; count < m_count; count++) {
-                m_cubelist[count].transform.position = CalcRandomPos();
-            }
-        }
-    }
-
-    /// <summary>
-    /// Calculate Random Pos
-    /// </summary>
-    /// <returns>Vector3 type Pos</returns>
-    private Vector3 CalcRandomPos()
-    {
-        Vector3 _prefab_size = m_prefab.GetComponent<Transform>().localScale;
-        Vector3 _size = m_area.size;
-
-        float _pos_x = Random.Range(-20,20) + Random.Range(-_size.x/2f, _size.x/2f) + _prefab_size.x;
-        float _pos_z = Random.Range(-20,20) + Random.Range(-_size.z/2f, _size.z/2f) + _prefab_size.z;
-
-        return new Vector3(_pos_x, 1, _pos_z);
-    }
-
-    /// <summary>
-    /// Activate When Press Initialize Button
-    /// </summary>
-    private void OnPushInitButton()
-    {
-        m_isExist = false;
-        for(int count = 0; count < m_cubelist.Count; count ++)
-        {
-            Destroy(m_cubelist[count]);
-        }
-        m_cubelist.Clear();
-    }
+    void OnDestroy(){Clear();}
 }
-``` 
-<br>
+~~~
+
+Inspector에 prefab, area, 두 버튼을 연결한다. 테스트: BoxCollider를 이동하고 Y축 45° 회전·비균일 스케일을 준 뒤, 생성된 중심점을 InverseTransformPoint로 돌려 각 축 범위 내에 있는지 검사한다. 오브젝트 전체가 내부에 들어가야 하면 실제 콜라이더 반경만큼 안전 여백을 주며, 바닥/장애물·겹침 조건은 별도로 검사한다. 대량 생성은 객체 풀링을 활용한다. 기존 실행 영상은 원래 실험의 화면이다.
 
 #### **실행 영상** <br>
 <video width="70%" height="70%" controls="controls">
@@ -250,4 +101,4 @@ public class GameManager : MonoBehaviour
 
 
 <br>
-[Top](#){: .btn .btn--primary }{: .align-right}
+

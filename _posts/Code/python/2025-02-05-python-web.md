@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-09-07
-last_modified_at: 2024-09-07
+last_modified_at: 2027-01-02
 ---
 
 # 파이썬 웹 개발 완벽 가이드: 초보자부터 전문가까지, 웹 애플리케이션 구축의 모든 것
@@ -77,12 +77,14 @@ def post_list(request):
 
 템플릿은 동적인 HTML 페이지를 생성하는 데 사용됩니다.
 
+{% raw %}
 ```html
 {% for post in posts %}
     <h2>{{ post.title }}</h2>
     <p>{{ post.content }}</p>
 {% endfor %}
 ```
+{% endraw %}
 
 ### 2.5. URL 라우팅
 
@@ -165,11 +167,13 @@ def post_list():
 
 Flask는 Jinja2 템플릿 엔진을 사용하여 동적인 HTML 페이지를 생성합니다.
 
+{% raw %}
 ```html
 {% for post in posts %}
     <h2>{{ post }}</h2>
 {% endfor %}
 ```
+{% endraw %}
 
 ### 3.4. 데이터베이스 연동
 
@@ -200,7 +204,7 @@ FastAPI는 경로 매개변수와 쿼리 매개변수를 쉽게 처리할 수 �
 
 ```python
 @app.get("/items/{item_id}")
-def read_item(item_id: int, q: str = None):
+def read_item(item_id: int, q: str | None = None):
     return {"item_id": item_id, "q": q}
 ```
 
@@ -225,6 +229,7 @@ def create_item(item: Item):
 FastAPI는 비동기 처리를 기본적으로 지원하여 고성능 API를 개발할 수 있습니다.
 
 ```python
+import asyncio
 async def async_function():
     await asyncio.sleep(1)
     return "Async Result"
@@ -239,7 +244,7 @@ async def read_async():
 
 ### 5.1. RESTful API 개발
 
-RESTful API는 웹 애플리케이션 간의 통신을 위한 표준 아키텍처입니다.
+REST는 분산 시스템의 아키텍처 스타일이며 HTTP API가 항상 REST 제약을 만족하는 것은 아닙니다.
 
 ### 5.2. 웹 소켓(WebSocket)
 
@@ -257,5 +262,34 @@ RESTful API는 웹 애플리케이션 간의 통신을 위한 표준 아키텍�
 
 파이썬 웹 개발은 다양한 프레임워크와 라이브러리를 통해 쉽고 빠르게 웹 애플리케이션을 구축할 수 있도록 지원합니다. Django, Flask, FastAPI와 같은 프레임워크를 익히고, 다양한 웹 개발 기술을 활용하여 자신만의 웹 애플리케이션을 만들수 있습니다.
 <br><br>
+
+## 실무 실습: FastAPI 계약을 자동 테스트하기
+
+웹 프레임워크의 장점은 단순 문자열 생성뿐 아니라 요청과 응답의 계약을 일관되게 검사할 수 있다는 점이다. 예제는 영구 저장 대신 입력 검증과 HTTP 상태만 확인한다. 설치: pip install fastapi httpx pydantic. 서버를 외부에 띄우지 않고 TestClient를 사용한다.
+
+![HTTP 상태 코드와 요청 검증](/assets/images/editorial/python-python-web-deep-dive.svg)
+
+*POST JSON → 유효성 검사 → 201 or 422*
+
+~~~python
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+app = FastAPI()
+class Item(BaseModel):
+    name: str = Field(min_length=1,max_length=100)
+    quantity: int = Field(gt=0)
+@app.post("/items",status_code=201)
+def create_item(item:Item):
+    return item
+client=TestClient(app)
+assert client.post("/items",json={"name":"Box","quantity":2}).status_code==201
+assert client.post("/items",json={"name":"","quantity":0}).status_code==422
+assert client.get("/missing").status_code==404
+print("201 / 422 / 404")
+~~~
+
+테스트는 입력 유효성의 예시이며 실제 DB 삽입을 하지 않는다. 결제 금액은 float 대신 Decimal 또는 정수 최소 단위를 쓰고, 사용자 식별·접근 권한 검사·SQL 파라미터 쿼리를 서버에서 수행한다. async def 내부에서 동기 HTTP나 CPU 연산을 직접 오래 실행하면 이벤트 루프가 막힌다. Django에서는 앱을 INSTALLED_APPS에 등록하고 템플릿을 myapp/templates/myapp에 두며, Flask debug 서버는 로컬 개발용이다. [FastAPI 테스트](https://fastapi.tiangolo.com/tutorial/testing/).
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

@@ -5,13 +5,13 @@ excerpt: AI using Behaviour Tree
 categories:
   - AI
 tags:
-  - [AI, ML 행동 트리행동 트리, Behaviour Tree]
+  - [AI, 행동 트리, Behaviour Tree]
 
 toc: true
 toc_sticky: true
  
 date: 2024-06-12
-last_modified_at: 2024-06-12
+last_modified_at: 2027-01-02
 ---
 
 ## Behaviour Tree의 개념
@@ -172,6 +172,7 @@ public class MoveToTarget : Node
 
     public override NodeState Evaluate()
     {
+        if (!transform || !target) return NodeState.Failure;
         if (Vector3.Distance(transform.position, target.position) > 0.1f)
         {
             transform.position = Vector3.MoveTowards(transform.position, target.position, speed * Time.deltaTime);
@@ -200,6 +201,7 @@ public class CheckTargetInRange : Node
 
     public override NodeState Evaluate()
     {
+        if (!transform || !target) return NodeState.Failure;
         float distance = Vector3.Distance(transform.position, target.position);
         if (distance <= range)
         {
@@ -217,6 +219,7 @@ public class CheckTargetInRange : Node
 
 [Behavior Tree 구성]
 ```c#
+using System.Collections.Generic;
 using UnityEngine;
 
 public class AIController : MonoBehaviour
@@ -234,10 +237,10 @@ public class AIController : MonoBehaviour
         Node checkTargetInRange = new CheckTargetInRange(transform, target, attackRange);
 
         // Composite 노드
-        Sequence attackSequence = new Sequence(new List<Node> { checkTargetInRange, moveToTarget });
+        // 가까우면 성공하여 정지, 멀면 이동 노드 실행
 
         // Root 노드 설정
-        rootNode = new Selector(new List<Node> { attackSequence });
+        rootNode = new Selector(new List<Node> { checkTargetInRange, moveToTarget });
     }
 
     private void Update()
@@ -249,6 +252,39 @@ public class AIController : MonoBehaviour
 ```
 
 
-<br> 
+<br>
+
+## 실무 심화: 조건 실패 시 다음 행동을 실행하기
+
+이전 방식에서 Selector 아래에 거리 조건과 이동을 Sequence 하나로 묶으면 거리가 멀 때 첫 조건이 Failure를 반환하여 이동을 수행하지 않는다. 원하는 로직은 가까우면 정지하고, 멀면 접근하는 것이다. 조건과 이동을 서로 다른 Selector 자식으로 두면 실패가 이동으로 이어진다. Running 노드가 이전 상태를 유지하는지 매 틱 처음부터 검사하는지는 트리의 정책이다. 아래 Python 모의 실험은 엔진과 독립적으로 제어 흐름을 확인한다.
+
+![행동 트리의 fallback과 Running](/assets/images/editorial/ai-behaviour-tree-deep-dive.svg)
+
+*Selector → 조건 실패 → 이동 → 조건 성공 → 대기*
+
+~~~python
+from enum import Enum
+class Status(Enum):
+    SUCCESS=1; FAILURE=2; RUNNING=3
+def selector(*children):
+    for child in children:
+        result=child()
+        if result!=Status.FAILURE:
+            return result
+    return Status.FAILURE
+distance=[3]
+def nearby():
+    return Status.SUCCESS if distance[0]<=1 else Status.FAILURE
+def move():
+    distance[0]-=1
+    return Status.RUNNING
+assert [selector(nearby,move) for _ in range(3)]==[
+    Status.RUNNING,Status.RUNNING,Status.SUCCESS]
+assert distance[0]==1
+print("running, running, success")
+~~~
+
+실제 Unity에서 target이 사라지면 이동 노드를 Failure로 반환하고 대체 행동을 추가한다. NavMeshAgent로 목적지를 지정하면 장애물 처리에 적합하며, transform을 직접 바꾸는 예제는 충돌 처리 없는 간단한 이동이다. 장시간 Running인 행동이 우선순위 변경으로 중단되면 진행 중 작업의 취소 처리도 필요하다. 캐릭터마다 노드 실행 상태는 별도로 저장해야 한다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

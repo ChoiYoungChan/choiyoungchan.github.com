@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2022-12-13
-last_modified_at: 2027-01-01 10:11:01 +0900
+last_modified_at: 2027-01-02
 ---
 
 ## 스마트 포인터란?
@@ -44,7 +44,7 @@ shared_ptr<객체> 스마트 포인터명 = make_shared<객체>(인수);
 
 ### unique_ptr
 ---
-unique_ptr은 shared_ptr와 달리 하나의 스마트 포인터만이 객체를 가리킬수 있도록 합니다. <br>
+unique_ptr은 shared_ptr와 달리 하나의 unique_ptr만 객체를 소유하도록 합니다. <br>
 unique_ptr에는 공유 소유권을 위한 참조 카운트가 없습니다. 복사는 불가능하며 이동(std::move)으로 소유권을 이전할 수 있습니다. make_shared()함수 처럼 make_unique()함수를 사용하여 안전하게 인스턴스를 생성할 수 있습니다. <br>
 
 ```c++
@@ -103,14 +103,14 @@ int main()
 #include <memory>
 
 class TestCpp {
-    int* data;
+    std::unique_ptr<int[]> data;
 
 public:
     // Constructor
     TestCpp()
     {
         std::cout << "생성" << std::endl;
-        data = new int[100];
+        data = std::make_unique<int[]>(100);
     }
 
     void some() 
@@ -122,7 +122,7 @@ public:
     ~TestCpp() 
     {
         std::cout << "해제" << std::endl;
-        delete[] data;
+        // unique_ptr 배열이 자동 해제됩니다.
     }
 };
 
@@ -193,5 +193,46 @@ int main() {
 shared_ptr의 참조 카운트가 스레드 안전하게 관리되더라도 관리 대상 객체 자체가 자동으로 스레드 안전해지는 것은 아닙니다.
 
 참고: [C++ Core Guidelines: resource management](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource)
+
+## 실무 예제: 부모와 자식이 서로 참조할 때
+
+공유 소유권만 사용하면 순환 참조로 객체가 소멸하지 않을 수 있다. 소유 방향은 부모에서 자식으로 두고 자식의 부모 참조는 약한 참조로 표현한다. 아래 예제는 부모와 자식의 destructor 호출 수를 확인한다.
+
+![순환 의존성과 소유권](/assets/images/editorial/cpp-smart-pointer-deep-dive.svg)
+
+*Parent owns Child → Child observes Parent → 소유자 종료 → 둘 다 소멸*
+
+~~~cpp
+#include <memory>
+#include <cassert>
+struct Child;
+struct Parent {
+    static int destroyed;
+    std::shared_ptr<Child> child;
+    ~Parent(){++destroyed;}
+};
+struct Child {
+    static int destroyed;
+    std::weak_ptr<Parent> parent;
+    ~Child(){++destroyed;}
+};
+int Parent::destroyed=0;
+int Child::destroyed=0;
+int main() {
+    std::weak_ptr<Child> observation;
+    {
+        auto p=std::make_shared<Parent>();
+        p->child=std::make_shared<Child>();
+        p->child->parent=p;
+        observation=p->child;
+        assert(p->child->parent.lock()==p);
+    }
+    assert(observation.expired());
+    assert(Parent::destroyed==1 && Child::destroyed==1);
+}
+~~~
+
+소유자가 단 하나라면 부모의 unique_ptr<Child>와 비소유 참조를 고려한다. weak_ptr은 shared_ptr 소유 대상에만 사용한다. 외부 콜백에서 객체 수명을 연장할 필요가 없다면 weak_ptr을 캡처하고 lock 결과가 존재할 때만 사용한다. 단순 값 배열은 std::vector나 std::array로 관리하는 편이 낫고, 원래 예제처럼 raw 배열을 소유하는 클래스를 복사 가능하게 두면 이중 delete 위험이 있다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}
