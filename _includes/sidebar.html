@@ -17,7 +17,7 @@
   {% endif %}
 
   {% if page.sidebar_main %}
-    {% include list_main %}
+    {% if page.lang == 'en' or page.lang == 'ja' %}{% include localized-sidebar.html %}{% else %}{% include list_main %}{% endif %}
   {% endif %}
 
   </div>

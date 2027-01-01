@@ -15,7 +15,7 @@
 minimal_mistakes_skin    : "dark" # "air", "aqua", "contrast", "dark", "dirt", "neon", "mint", "plum", "sunrise"
 
 # Site Settings
-locale                   : "ka-KR"
+locale                   : "ko-KR"
 title                    : "Knowledge beyond measure is man's greatest treasure"
 title_separator          : "|"
 subtitle                 : # site tagline that appears below site title in masthead
@@ -222,13 +222,9 @@ timezone: # https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
 
 
 # Plugins (previously gems:)
-languages: ["en", "ko", "ja"]
-default_lang: "ko"
-exclude_from_localization: ['javascript', 'images', 'css']
-parallel_localization: false
-
+# Localized pages use explicit permalinks and _data/localization.json.
+# No localization plugin is needed for GitHub Pages safe mode.
 plugins:
-  - jekyll-polyglot
   - jekyll-paginate
   - jekyll-gist
   - jekyll-feed

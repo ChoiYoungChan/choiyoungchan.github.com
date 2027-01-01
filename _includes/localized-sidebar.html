@@ -1,0 +1,14 @@
+{% assign localized_home = '/' | append: page.lang | append: '/' %}
+<nav class="list_main" aria-label="{% if page.lang == 'ja' %}記事カテゴリ{% else %}Article categories{% endif %}">
+  <ul class="list_main">
+    <li><a href="{{ localized_home | relative_url }}">{% if page.lang == 'ja' %}日本語版トップ{% else %}English home{% endif %}</a></li>
+    <li><a href="{{ localized_home | relative_url }}#technical">{% if page.lang == 'ja' %}開発・AI{% else %}Engineering &amp; AI{% endif %}</a></li>
+    <li><a href="{{ localized_home | relative_url }}#micro-saas">Micro SaaS</a></li>
+    <li><a href="{{ localized_home | relative_url }}#office">Tarkenil Office</a></li>
+    <li><a href="{{ '/' | relative_url }}" lang="ko">한국어 원문 블로그</a></li>
+    <li><br>
+      <a href="https://hits.sh/choiyoungchan.github.io/" rel="noopener noreferrer"><img src="https://hits.sh/choiyoungchan.github.io.svg?view=today-total&amp;label=Page%20views&amp;color=79c83d&amp;labelColor=555555" alt="{% if page.lang == 'ja' %}本日・累計ページビュー{% else %}Page views today and total{% endif %}" width="180" height="20" style="max-width:100%;height:auto" referrerpolicy="no-referrer"></a>
+      <br><small>{% if page.lang == 'ja' %}本日 / 累計 · 2026-12-31以降{% else %}Today / Total · since 2026-12-31{% endif %}</small>
+    </li>
+  </ul>
+</nav>

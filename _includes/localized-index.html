@@ -1,0 +1,13 @@
+{%- assign sections = 'technical,micro-saas,office' | split: ',' -%}
+{% for section in sections %}
+  {% assign localized_articles = site.data.localization | where: 'section', section %}
+  <h2 id="{{ section }}">{% case section %}{% when 'technical' %}{% if page.lang == 'ja' %}開発・AI{% else %}Engineering &amp; AI{% endif %}{% when 'micro-saas' %}Micro SaaS{% when 'office' %}Tarkenil Office{% endcase %}</h2>
+  <ul>
+  {% for article in localized_articles %}
+    {% if article[page.lang] %}
+      {% if page.lang == 'ja' %}{% assign localized_title = article.title_ja %}{% else %}{% assign localized_title = article.title_en %}{% endif %}
+      <li><a href="{{ article[page.lang] | relative_url }}">{{ localized_title | escape }}</a></li>
+    {% endif %}
+  {% endfor %}
+  </ul>
+{% endfor %}

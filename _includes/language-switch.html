@@ -1,0 +1,25 @@
+{%- assign selected_language = page.lang | default: 'ko' -%}
+{%- assign localized_path = page.url | replace: 'index.html', '' -%}
+{%- assign translated_group = nil -%}
+{%- for group in site.data.localization -%}
+  {%- if localized_path == group.ko or localized_path == group.en or localized_path == group.ja -%}
+    {%- assign translated_group = group -%}{%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign language_codes = 'ko,en,ja' | split: ',' -%}
+<nav class="language-switch" aria-label="{% case selected_language %}{% when 'ja' %}言語{% when 'en' %}Language{% else %}언어{% endcase %}">
+  {% for code in language_codes %}
+    {% case code %}
+      {% when 'ko' %}{% assign label = '한국어' %}{% assign landing = '/' %}
+      {% when 'en' %}{% assign label = 'English' %}{% assign landing = '/en/' %}
+      {% when 'ja' %}{% assign label = '日本語' %}{% assign landing = '/ja/' %}
+    {% endcase %}
+    {% if code == selected_language %}
+      <span lang="{{ code }}" aria-current="true">{{ label }}</span>
+    {% elsif translated_group[code] %}
+      <a href="{{ translated_group[code] | relative_url }}" hreflang="{{ code }}" lang="{{ code }}">{{ label }}</a>
+    {% else %}
+      <a href="{{ landing | relative_url }}" lang="{{ code }}">{{ label }} {% case code %}{% when 'en' %}home{% when 'ja' %}ホーム{% else %}홈{% endcase %}</a>
+    {% endif %}
+  {% endfor %}
+</nav>

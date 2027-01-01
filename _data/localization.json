@@ -1,0 +1,50 @@
+[
+  {
+    "section": "home",
+    "ko": "/",
+    "en": "/en/",
+    "ja": "/ja/",
+    "title_en": "English edition",
+    "title_ja": "日本語版"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-lru-cache-invalidation/",
+    "en": "/en/python/python-lru-cache-invalidation/",
+    "ja": "/ja/python/python-lru-cache-invalidation/",
+    "title_en": "Python functools.lru_cache: reduce repeated computation and invalidate cached results",
+    "title_ja": "Python functools.lru_cache入門：繰り返し計算の削減とキャッシュの無効化"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qr-seasonal-campaign-signage/",
+    "en": "/en/micro-saas/tarkenil-qr-seasonal-campaign-signage/",
+    "ja": "/ja/micro-saas/tarkenil-qr-seasonal-campaign-signage/",
+    "title_en": "Change your seasonal promotions without reprinting QR codes: Tarkenil QR",
+    "title_ja": "印刷済みQRコードを作り直さずに季節のキャンペーンを切り替える：Tarkenil QR"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-widgets-service-quote-calculator/",
+    "en": "/en/micro-saas/tarkenil-widgets-service-quote-calculator/",
+    "ja": "/ja/micro-saas/tarkenil-widgets-service-quote-calculator/",
+    "title_en": "Build a service quote calculator for your website with Tarkenil Widgets",
+    "title_ja": "サービスサイトに見積もり計算ツールを追加する：Tarkenil Widgets"
+  },
+  {
+    "section": "office",
+    "ko": "/tarkenil-office/tarkenil-office-lab-handover-checklist/",
+    "en": "/en/tarkenil-office/tarkenil-office-lab-handover-checklist/",
+    "ja": "/ja/tarkenil-office/tarkenil-office-lab-handover-checklist/",
+    "title_en": "A practical laboratory handover checklist: Tarkenil Office workflow",
+    "title_ja": "研究室の引き継ぎ資料を作る実践チェックリスト：Tarkenil Office"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/dl-label-smoothing-cross-entropy/",
+    "en": "/en/ai/dl-label-smoothing-cross-entropy/",
+    "ja": "/ja/ai/dl-label-smoothing-cross-entropy/",
+    "title_en": "Label smoothing in deep learning: how cross entropy changes",
+    "title_ja": "深層学習のLabel Smoothing：過信を抑えるCross Entropy"
+  }
+]

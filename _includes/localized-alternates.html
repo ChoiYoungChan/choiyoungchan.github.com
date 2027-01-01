@@ -1,0 +1,10 @@
+{%- assign localized_path = page.url | replace: 'index.html', '' -%}
+{%- for group in site.data.localization -%}
+  {%- if localized_path == group.ko or localized_path == group.en or localized_path == group.ja -%}
+    {%- if group.ko %}<link rel="alternate" hreflang="ko" href="{{ group.ko | absolute_url }}">{% endif %}
+    {%- if group.en %}<link rel="alternate" hreflang="en" href="{{ group.en | absolute_url }}">{% endif %}
+    {%- if group.ja %}<link rel="alternate" hreflang="ja" href="{{ group.ja | absolute_url }}">{% endif %}
+    {%- if group.section == 'home' %}<link rel="alternate" hreflang="x-default" href="{{ group.ko | absolute_url }}">{% endif %}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
