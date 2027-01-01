@@ -142,5 +142,37 @@
     "ja": "/ja/micro-saas/tarkenil-qc-incoming-lot-nonconformance/",
     "title_en": "Track nonconforming incoming lots and inspection records with Tarkenil QC",
     "title_ja": "受入検査で不適合品を見逃さない記録管理：Tarkenil QC"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/cpp20-jthread-cooperative-cancellation/",
+    "en": "/en/cpp/cpp20-jthread-cooperative-cancellation/",
+    "ja": "/ja/cpp/cpp20-jthread-cooperative-cancellation/",
+    "title_en": "C++20 std::jthread and stop_token: cancel background work cooperatively",
+    "title_ja": "C++20 std::jthreadとstop_token：協調的に終了できるバックグラウンド処理"
+  },
+  {
+    "section": "office",
+    "ko": "/tarkenil-office/tarkenil-office-requirement-test-traceability/",
+    "en": "/en/tarkenil-office/tarkenil-office-requirement-test-traceability/",
+    "ja": "/ja/tarkenil-office/tarkenil-office-requirement-test-traceability/",
+    "title_en": "Build a requirements-to-test traceability matrix: Tarkenil Office workflow",
+    "title_ja": "要求仕様と試験結果をつなぐトレーサビリティ表：Tarkenil Office"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/llm-kv-cache-prefill-decode-memory/",
+    "en": "/en/ai/llm-kv-cache-prefill-decode-memory/",
+    "ja": "/ja/ai/llm-kv-cache-prefill-decode-memory/",
+    "title_en": "KV cache memory estimation: inference costs in prefill and decode",
+    "title_ja": "KV Cacheのメモリ計算：PrefillとDecodeの推論コスト"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-catalog-wholesale-moq-line-sheet/",
+    "en": "/en/micro-saas/tarkenil-catalog-wholesale-moq-line-sheet/",
+    "ja": "/ja/micro-saas/tarkenil-catalog-wholesale-moq-line-sheet/",
+    "title_en": "Create wholesale line sheets with MOQ, case sizes and unit prices: Tarkenil Catalog",
+    "title_ja": "卸売用ラインシートの作り方：MOQ・梱包単位・卸価格とTarkenil Catalog"
   }
 ]
