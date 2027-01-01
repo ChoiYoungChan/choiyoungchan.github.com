@@ -966,5 +966,37 @@
     "ja": "/ja/unity-error-respond/unsupported-class-version-error/",
     "title_en": "Unity unsupported class version number: recover the Android build",
     "title_ja": "UnityのUnsupported class version numberエラーの原因と復旧"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/QuickSort/",
+    "en": "/en/algorithm/QuickSort/",
+    "ja": "/ja/algorithm/QuickSort/",
+    "title_en": "QuickSort in Unity: divide and conquer with safe partitioning",
+    "title_ja": "Unityのクイックソート：分割統治と安全な分割処理"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/HeapSort/",
+    "en": "/en/algorithm/HeapSort/",
+    "ja": "/ja/algorithm/HeapSort/",
+    "title_en": "HeapSort in Unity: build a max heap and sort in place",
+    "title_ja": "Unityのヒープソート：最大ヒープの構築と配列内整列"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/MergeSort/",
+    "en": "/en/algorithm/MergeSort/",
+    "ja": "/ja/algorithm/MergeSort/",
+    "title_en": "MergeSort in Unity: stable divide-and-conquer sorting",
+    "title_ja": "Unityのマージソート：安定な分割統治型ソート"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/SelectSort/",
+    "en": "/en/algorithm/SelectSort/",
+    "ja": "/ja/algorithm/SelectSort/",
+    "title_en": "Selection sort in Unity: minimum selection, swaps and complexity",
+    "title_ja": "Unityの選択ソート：最小値の選択・交換・計算量"
   }
 ]
