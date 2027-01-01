@@ -838,5 +838,133 @@
     "ja": "/ja/git/gitignore/",
     "title_en": "How to create and use .gitignore",
     "title_ja": ".gitignoreの作成と使い方"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/llm-causal-attention-mask-softmax/",
+    "en": "/en/ai/llm-causal-attention-mask-softmax/",
+    "ja": "/ja/ai/llm-causal-attention-mask-softmax/",
+    "title_en": "Transformer causal attention masks: prevent future-token leakage and stabilize softmax",
+    "title_ja": "TransformerのCausal Attention Mask：未来トークンの漏洩防止と安定したSoftmax"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/llm-context-window-token-budget/",
+    "en": "/en/ai/llm-context-window-token-budget/",
+    "ja": "/ja/ai/llm-context-window-token-budget/",
+    "title_en": "LLM context windows and token budgets: optimize long conversations and document inputs",
+    "title_ja": "LLMのコンテキストウィンドウとトークン予算：長い会話・文書入力の最適化"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/llm-extraction-golden-dataset-evaluation/",
+    "en": "/en/ai/llm-extraction-golden-dataset-evaluation/",
+    "ja": "/ja/ai/llm-extraction-golden-dataset-evaluation/",
+    "title_en": "Evaluate AI extraction accuracy with golden datasets, precision and recall",
+    "title_ja": "Golden Datasetによる業務AIの抽出精度評価：PrecisionとRecall"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/llm-lora-low-rank-adaptation/",
+    "en": "/en/ai/llm-lora-low-rank-adaptation/",
+    "ja": "/ja/ai/llm-lora-low-rank-adaptation/",
+    "title_en": "LoRA low-rank adaptation: parameter counts, memory and weight merging",
+    "title_ja": "LoRAの低ランク適応：パラメータ数・学習メモリ削減・重みのマージ"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/llm-tool-calling-idempotency/",
+    "en": "/en/ai/llm-tool-calling-idempotency/",
+    "ja": "/ja/ai/llm-tool-calling-idempotency/",
+    "title_en": "Reliable LLM tool calling: idempotency keys and execution state machines",
+    "title_ja": "LLM Tool Callingを安定させる：冪等性キーと実行状態マシン"
+  },
+  {
+    "section": "technical",
+    "ko": "/data-structure/fenwick-tree-prefix-sum/",
+    "en": "/en/data-structure/fenwick-tree-prefix-sum/",
+    "ja": "/ja/data-structure/fenwick-tree-prefix-sum/",
+    "title_en": "Fenwick tree: dynamic prefix sums in logarithmic time",
+    "title_ja": "Fenwick Tree：累積和の更新と検索を対数時間で処理"
+  },
+  {
+    "section": "technical",
+    "ko": "/data-structure/lru-cache-hashmap-linked-list/",
+    "en": "/en/data-structure/lru-cache-hashmap-linked-list/",
+    "ja": "/ja/data-structure/lru-cache-hashmap-linked-list/",
+    "title_en": "LRU cache design: combine a hash map and doubly linked list",
+    "title_ja": "LRUキャッシュ設計：ハッシュマップと双方向連結リスト"
+  },
+  {
+    "section": "technical",
+    "ko": "/data-structure/trie-prefix-autocomplete/",
+    "en": "/en/data-structure/trie-prefix-autocomplete/",
+    "ja": "/ja/data-structure/trie-prefix-autocomplete/",
+    "title_en": "Trie data structures: prefix search and autocomplete",
+    "title_ja": "Trieによる接頭辞検索とオートコンプリート"
+  },
+  {
+    "section": "technical",
+    "ko": "/data-structure/union-find-path-compression/",
+    "en": "/en/data-structure/union-find-path-compression/",
+    "ja": "/ja/data-structure/union-find-path-compression/",
+    "title_en": "Union-Find and path compression: dynamic connectivity with DSU",
+    "title_ja": "Union-Findと経路圧縮：DSUによる動的連結性"
+  },
+  {
+    "section": "technical",
+    "ko": "/data-structure/monotonic-queue-sliding-window-maximum/",
+    "en": "/en/data-structure/monotonic-queue-sliding-window-maximum/",
+    "ja": "/ja/data-structure/monotonic-queue-sliding-window-maximum/",
+    "title_en": "Monotonic queue: sliding-window maximum in O(n)",
+    "title_ja": "単調キュー：スライディングウィンドウの最大値をO(n)で求める"
+  },
+  {
+    "section": "technical",
+    "ko": "/data-structure/segment-tree-range-minimum/",
+    "en": "/en/data-structure/segment-tree-range-minimum/",
+    "ja": "/ja/data-structure/segment-tree-range-minimum/",
+    "title_en": "Segment tree: dynamic range minimum queries and point updates",
+    "title_ja": "Segment Treeによる動的区間最小値と点更新"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20error%20respond/admob-unsupported-class/",
+    "en": "/en/unity-error-respond/admob-unsupported-class/",
+    "ja": "/ja/unity-error-respond/admob-unsupported-class/",
+    "title_en": "AdMob on Unity: resolving unsupported Java class versions",
+    "title_ja": "UnityのAdMobでUnsupported class version numberが出たときの対処法"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20error%20respond/project-repeat-loading-error/",
+    "en": "/en/unity-error-respond/project-repeat-loading-error/",
+    "ja": "/ja/unity-error-respond/project-repeat-loading-error/",
+    "title_en": "Unity project stuck loading: a systematic recovery guide",
+    "title_ja": "Unityプロジェクトの無限ロードを原因別に復旧する"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity-error-respond/unity-error-dictionary/",
+    "en": "/en/unity-error-respond/unity-error-dictionary/",
+    "ja": "/ja/unity-error-respond/unity-error-dictionary/",
+    "title_en": "Unity troubleshooting dictionary: common editor, rendering and build errors",
+    "title_ja": "Unityのよくある小さなエラーと対処法まとめ"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20error%20respond/unity-gradle-error/",
+    "en": "/en/unity-error-respond/unity-gradle-error/",
+    "ja": "/ja/unity-error-respond/unity-gradle-error/",
+    "title_en": "Unity Android Gradle build errors: diagnosis and fixes",
+    "title_ja": "UnityのAndroid Gradleビルドエラー総合ガイド"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20error%20respond/unsupported-class-version-error/",
+    "en": "/en/unity-error-respond/unsupported-class-version-error/",
+    "ja": "/ja/unity-error-respond/unsupported-class-version-error/",
+    "title_en": "Unity unsupported class version number: recover the Android build",
+    "title_ja": "UnityのUnsupported class version numberエラーの原因と復旧"
   }
 ]
