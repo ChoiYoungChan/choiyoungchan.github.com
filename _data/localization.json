@@ -590,5 +590,53 @@
     "ja": "/ja/cpp/cpp-scoped-lock-deadlock-prevention/",
     "title_en": "C++ std::scoped_lock: prevent deadlocks when acquiring two mutexes",
     "title_ja": "C++ std::scoped_lock：二つの mutex を取得するときのデッドロックを防ぐ"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qr-vcard-business-card/",
+    "en": "/en/micro-saas/tarkenil-qr-vcard-business-card/",
+    "ja": "/ja/micro-saas/tarkenil-qr-vcard-business-card/",
+    "title_en": "Create a vCard QR business card for faster contact exchange",
+    "title_ja": "展示会で連絡先交換を効率化するvCard QR名刺の作り方"
+  },
+  {
+    "section": "office",
+    "ko": "/tarkenil-office/tarkenil-office-lab-document-workflow/",
+    "en": "/en/tarkenil-office/tarkenil-office-lab-document-workflow/",
+    "ja": "/ja/tarkenil-office/tarkenil-office-lab-document-workflow/",
+    "title_en": "A reproducible laboratory workflow for experiment data, manuscripts and PDF review",
+    "title_ja": "実験データ・論文・PDFレビューをつなぐ研究室の再現可能な文書管理"
+  },
+  {
+    "section": "office",
+    "ko": "/tarkenil-office/tarkenil-office-quotation-contract-version-review/",
+    "en": "/en/tarkenil-office/tarkenil-office-quotation-contract-version-review/",
+    "ja": "/ja/tarkenil-office/tarkenil-office-quotation-contract-version-review/",
+    "title_en": "Version control for quotations, contract reviews and final PDF delivery",
+    "title_ja": "見積書・契約文書の変更管理と最終PDFの確認方法"
+  },
+  {
+    "section": "office",
+    "ko": "/tarkenil-office/tarkenil-office-report-chart-data-consistency/",
+    "en": "/en/tarkenil-office/tarkenil-office-report-chart-data-consistency/",
+    "ja": "/ja/tarkenil-office/tarkenil-office-report-chart-data-consistency/",
+    "title_en": "Keep spreadsheet statistics, charts and final PDF reports consistent",
+    "title_ja": "表・グラフ・PDF報告書の数値整合性を保つ検証手順"
+  },
+  {
+    "section": "office",
+    "ko": "/tarkenil-office/tarkenil-office-technical-pdf-translation-review/",
+    "en": "/en/tarkenil-office/tarkenil-office-technical-pdf-translation-review/",
+    "ja": "/ja/tarkenil-office/tarkenil-office-technical-pdf-translation-review/",
+    "title_en": "Technical PDF translation review: preserve equations, units, tables and terminology",
+    "title_ja": "技術PDFの翻訳レビュー：数式・単位・表・専門用語を正確に維持する"
+  },
+  {
+    "section": "office",
+    "ko": "/tarkenil-office/tarkenil-office-markdown-technical-documentation/",
+    "en": "/en/tarkenil-office/tarkenil-office-markdown-technical-documentation/",
+    "ja": "/ja/tarkenil-office/tarkenil-office-markdown-technical-documentation/",
+    "title_en": "Markdown technical documentation: connect code, test evidence, screenshots and PDFs",
+    "title_ja": "Markdown技術文書でコード・検証結果・スクリーンショット・PDFをつなぐ"
   }
 ]
