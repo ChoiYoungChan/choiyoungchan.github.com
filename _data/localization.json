@@ -342,5 +342,45 @@
     "ja": "/ja/micro-saas/tarkenil-qr-restaurant-menu-printing/",
     "title_en": "Create restaurant QR menus: generate and test printed table codes",
     "title_ja": "飲食店のQRメニュー作成：卓上QRコードの制作と読み取り検証"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/dl-batchnorm-layernorm-normalization-axes/",
+    "en": "/en/ai/dl-batchnorm-layernorm-normalization-axes/",
+    "ja": "/ja/ai/dl-batchnorm-layernorm-normalization-axes/",
+    "title_en": "BatchNorm vs LayerNorm: normalization axes, training and inference",
+    "title_ja": "BatchNormとLayerNormの違い：正規化軸・学習時と推論時の動作"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/dl-contrastive-learning-infonce/",
+    "en": "/en/ai/dl-contrastive-learning-infonce/",
+    "ja": "/ja/ai/dl-contrastive-learning-infonce/",
+    "title_en": "Contrastive learning and InfoNCE: learn embeddings with positive and negative pairs",
+    "title_ja": "Contrastive LearningとInfoNCE：正例・負例のペアで埋め込みを学習する"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/dl-knowledge-distillation-temperature-kl/",
+    "en": "/en/ai/dl-knowledge-distillation-temperature-kl/",
+    "ja": "/ja/ai/dl-knowledge-distillation-temperature-kl/",
+    "title_en": "Knowledge distillation: train smaller models with temperature scaling and KL divergence",
+    "title_ja": "Knowledge Distillation：温度スケーリングとKLダイバージェンスで小型モデルを学習する"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/llm-perplexity-cross-entropy-token-masking/",
+    "en": "/en/ai/llm-perplexity-cross-entropy-token-masking/",
+    "ja": "/ja/ai/llm-perplexity-cross-entropy-token-masking/",
+    "title_en": "How to calculate language-model perplexity correctly: cross entropy and token masking",
+    "title_ja": "言語モデルのPerplexityを正しく計算する：交差エントロピーとトークンマスキング"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/ml-lasso-elastic-net-soft-thresholding/",
+    "en": "/en/ai/ml-lasso-elastic-net-soft-thresholding/",
+    "ja": "/ja/ai/ml-lasso-elastic-net-soft-thresholding/",
+    "title_en": "Lasso and Elastic Net: understand sparse regression through soft thresholding",
+    "title_ja": "LassoとElastic Net：Soft Thresholdingで理解する疎な回帰"
   }
 ]
