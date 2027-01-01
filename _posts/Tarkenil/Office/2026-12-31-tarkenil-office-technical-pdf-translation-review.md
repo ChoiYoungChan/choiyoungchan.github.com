@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /tarkenil-office/tarkenil-office-technical-pdf-translation-review/
 ---
 
@@ -66,6 +66,28 @@ Specification/
 
 OCR로 인식한 문서를 사용하는 경우 인식 오류가 번역 오류처럼 보일 수 있으므로 핵심 숫자는 원본 PDF 이미지와 직접 대조한다.
 
+## 5. 단위 변환 검증의 작은 사례
+
+![원본 요소 추출, 용어 검토, 수치 대조, 번역 PDF 확인](/assets/images/editorial/office-technical-pdf-review.svg)
+
+예를 들어 원문에 공칭 길이 10.00 mm, 허용 오차 ±0.05 mm가 있다고 가정합니다. 영어본에서 inch 단위를 추가할 경우 원래 mm도 표시하고, 1 inch = 25.4 mm라는 변환 계수를 적용합니다. 반올림한 표기와 실제 기술 기준을 구분합니다.
+
+~~~python
+from decimal import Decimal
+mm=Decimal("10.00")
+tolerance=Decimal("0.05")
+scale=Decimal("25.4")
+inch=mm/scale
+tol_inch=tolerance/scale
+print(inch.quantize(Decimal("0.0001")),
+      tol_inch.quantize(Decimal("0.0001")))
+assert (inch*scale).quantize(Decimal("0.01"))==mm
+~~~
+
+기대 출력은 0.3937 0.0020입니다. 변환된 허용공차의 소수점 자릿수가 달라지면 실제 허용 범위를 의도치 않게 넓히거나 좁힐 수 있으므로 제조 기준을 결정하는 원래 단위를 우선 명시하고, 변환 값의 표시 정밀도를 담당자가 검토합니다.
+
+번역 원문의 개정 번호·해당 페이지·표 번호와 검토 대상 셀을 연결합니다. PDF 출력 후 원래 그림·수식·첨자·기호가 제대로 표시되는지 직접 비교하는 과정을 포함합니다. Tarkenil Office는 개발 중이며 위 예시는 일반 도구에서도 실행 가능한 검토 절차입니다.
+
 ## Tarkenil Office의 개발 방향
 
 Tarkenil Office는 연구실과 제조업 현장의 문서, 스프레드시트 및 PDF 작업을 효율적으로 연결하는 것을 지향하는 개발 중인 데스크톱 오피스 소프트웨어다. 기술문서 번역 및 검토에서는 일반 텍스트 이외의 문서 요소도 중요하다.
@@ -75,3 +97,5 @@ Tarkenil Office는 연구실과 제조업 현장의 문서, 스프레드시트 �
 **[Tarkenil Office 제품 및 업무 사례 문의](https://tarkenil.com/pages/contact)**
 
 [공개 소프트웨어 제품 확인](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

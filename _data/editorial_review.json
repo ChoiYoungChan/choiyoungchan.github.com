@@ -1792,6 +1792,96 @@
       "path": "_posts/Code/CSharp/2025-02-20-bitwise-operator.md",
       "reviewed": "2027-01-02",
       "validation": "C# masks and shifts source reviewed with Microsoft documentation; runtime unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2024-12-25-unity-error-dictionary.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity error diagnosis rewritten; official texture API verified, code reviewed; Editor unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2025-03-05-unsupported-class-version-error.md",
+      "reviewed": "2027-01-02",
+      "validation": "Java bytecode version guide corrected, Python class header example PASS; Oracle/Gradle compatibility docs verified; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-qc-incoming-lot-nonconformance.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python lot reconciliation PASS; product use cases and directory verified; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-06-07-unity-lifetime-cycle.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity lifecycle timing corrected, old screenshot HTTP200; Editor unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/python/2027-01-01-python-cprofile-tottime-cumtime.md",
+      "reviewed": "2027-01-02",
+      "validation": "cProfile and timeit original and new samples run, observed measurements recorded; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-invoice-invoice-number-payment-tracking.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python partial payment/credit reconciliation PASS, official Invoice listing; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2026-12-31-tarkenil-office-technical-pdf-translation-review.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python decimal unit conversion PASS; Office development state retained; original explanatory SVG"
+    },
+    {
+      "path": "_posts/UE4/UE4/2023-10-05-remove-cpp-file.md",
+      "reviewed": "2027-01-02",
+      "validation": "UE C++ removal steps corrected; no deletion of project files, source/docs reviewed; Editor unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/CSharp/2027-01-01-csharp-linq-deferred-multiple-enumeration.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# LINQ single enumeration code reviewed; .NET runtime unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Cpp/2026-12-31-cpp-atomic-memory-order-acquire-release.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++20 wait/notify and both original C++17 atomic examples compile/runtime PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-10-05-enum.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# enum boundary and flags examples reviewed; .NET runtime unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2023-09-05-backtracking.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 N-Queens counts 1/2/4/8 verified; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-14-datatype.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python mutability/type conversion assertions PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-12-28-synchronous-asynchronous.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# Task examples reviewed; .NET runtime unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Cpp/2027-01-01-cpp-variant-visit-tagged-union.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 original and exhaustive variant/visit boundary tests compile/runtime PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2026-12-31-tarkenil-office-calibration-report-workflow.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python calibration error/correction sign PASS; Office development status; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2026-12-31-sliding-window-minimum-subarray.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python original 1000 and signed 500 randomized minimum-subarray tests PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2023-04-05-binary-search.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 lower bound and 300 randomized reference checks PASS; original explanatory SVG"
     }
   ]
 }

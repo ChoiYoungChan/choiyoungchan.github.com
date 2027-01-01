@@ -11,121 +11,75 @@ toc: true
 toc_sticky: true
  
 date: 2022-12-28
-last_modified_at: 2022-12-28
+last_modified_at: 2027-01-02
 ---
 
-## 동기 비동기(Synchronous and Asynchronous)의 개념
----
-동기 <br>
-일반적인 처리로 예를들어 A라는 작업이 끝난 후 B라는작업, C라는 작업 등 순차적으로 작업을 수행, 작업이 완료될 때 까지 대기해야하는 처리방식입니다. <br>
+## 동기와 비동기는 작업 완료를 기다리는 방식의 차이
 
+동기 호출은 호출 결과가 반환될 때까지 현재 실행 흐름이 기다립니다. 비동기는 완료되지 않은 작업의 결과를 Task 등으로 표현하고 기다리는 동안 호출 스레드가 다른 일을 할 수 있도록 구성합니다. 비동기가 곧 여러 스레드의 병렬 실행이라는 뜻은 아닙니다. 타이머나 I/O의 대기 시간에 스레드를 점유하지 않는 방식도 대표적입니다.
 
-비동기 <br>
-간단히 말해 병렬 처리로, A라는 작업을 요청한뒤, 결과를 기다리지 않고 다음 동작인 C작업을 하는것을 의미합니다. <br>
-요청한 작업이 완료될 때 별도로 확인을 해야 하지만 작업이 오래 걸린다 하더라도 다른 작업을 계속할 수 있기 때문에 효율적인 작업이 가능합니다. <br><br>
+![동기 대기와 비동기 Task 대기 흐름 비교](/assets/images/editorial/csharp-async-await.svg)
 
-### 사용처
----
-* 게임중 용량이 큰 파일(동영상 등등)을 로드할 때
-* SDK나 기타 필요 라이브러리 등을 처음 로드할 때
-* 순서가 확실하게 정해져 있는 작업을 할 때
+## async와 await
 
-<br>
+async는 메서드 내에서 await를 사용하고 비동기 상태 기계를 작성할 수 있게 하는 키워드입니다. await는 Task가 아직 완료되지 않았다면 현재 메서드의 실행을 중단하고 완료 후 후속 처리를 이어갑니다. Task를 await하지 않는다고 그 호출이 동기 대기가 되는 것은 아닙니다.
 
-C++에도 동기 비동기를 사용할 수 있으며, <br>
-C#과는 달리 ```std::promise``` , ```std::future``` 이 두가지를 사용하여 동기 비동기처리를 할 수 있습니다. <br>
+~~~csharp
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
-C++에서 사용하는 동기 비동기 -> [C++ 동기 비동기](https://choiyoungchan.github.io/cpp/synchronous-asynchronous/)<br><br><br>
-
-
-### 사용법
---- 
-C#에서 동기 처리를 하기위해서는 아래의 2가지 키워드를 알고 있어야합니다.<br>
-
-```c#
-async // await키워드를 Method내에서 사용 할 수 있게 만들어주는것
-await // 비동기 처리의 흐름을 제어하는 키워드로 실질적인 비동기 작업이 실행되는곳 입니다
-```
-<br>
-
-async void이렇게도 사용할 수 있으나, 이렇게 사용하면 비동기 메서드를 호출하는 쪽에서 비동기 제어할 수 없으니 가급적 사용하지 않으시기를 추천드립니다. <br>
-(다만, 종종 UI버튼 이벤트 등 이벤트 핸들러로 사용할 때 void를 사용하곤 합니다.)<br><br>
-
-사용 예시
-```c#
-public async void TestAsync()
+static class Program
 {
- 
+    static async Task<int> LoadAsync(CancellationToken ct)
+    {
+        await Task.Delay(100,ct);
+        return 42;
+    }
+
+    static async Task Main()
+    {
+        Task<int> pending=LoadAsync(CancellationToken.None);
+        Console.WriteLine("Started");
+        int answer=await pending;
+        Console.WriteLine(answer);
+    }
 }
+~~~
 
-public async Task TestAsync()
-{
-	await Task.Delay(1000);
-}
+C# 7.1 이상의 콘솔 프로젝트에서 Started와 42가 순서대로 출력됩니다. Main을 async Task로 만들어 프로그램이 Task 완료 이전에 종료되지 않도록 합니다. Task.Delay는 작업의 대기를 모사할 뿐 자체로 스레드 풀을 100ms 동안 차지하지 않습니다.
 
-public async Task<int> TestAsync()
-{
-	await Task.Delay(1000);
-	return 1;
-}
-```
-<br>
+## 동시 작업과 순차 작업
 
-전체적인 코드에서 사용법 예시 입니다. <br>
-아래에서 보시다시피 Main스레드에서는 TestAsync를 호출하고 ```await Task.Delay(5000);``` 를 실행하여 내부 타이머를 사용해 스레드 풀의 큐에 들어가게 됩니다. <br>
-메인 스레드는 약 5초뒤  ```await Task.Delay(5000);``` 작업이 끝나면 스레드 풀에 있는 잉여 스레드가 End TestAsync를 출력합니다. <br><br><br>
-
-
-비동기 처리 사용 코드
-```c#
+~~~csharp
 using System;
 using System.Threading.Tasks;
 
-public class Program
+static class Program
 {
-    public static void Main(string[] args)
-    {
-        TestAsync();
-        Console.WriteLine("End Main, Stand by TestAsync");
+    static async Task<int> FetchAsync(int n) {
+        await Task.Delay(50);
+        return n;
     }
-
-    public static async void TestAsync()
-    {
-        await Task.Delay(5000);
-        Console.WriteLine("End TestAsync");
+    static async Task Main() {
+        var first=FetchAsync(1);
+        var second=FetchAsync(2);
+        int[] values=await Task.WhenAll(first,second);
+        Console.WriteLine(string.Join(",",values)); // 1,2
     }
 }
-```
-<br>
+~~~
 
+두 작업이 독립적이면 같이 시작한 뒤 Task.WhenAll로 기다릴 수 있습니다. 반면 첫 결과가 있어야 다음 요청을 만들 수 있다면 순서대로 await합니다. 실행 시간이나 완료 순서를 타이머 숫자만으로 단정하지 않습니다.
 
+## 오류와 취소
 
-동기 처리 사용 코드
-```c#
-using System;
-using System.Threading.Tasks;
+- async Task / Task<T>를 반환하면 호출자가 예외, 결과 및 완료 상태를 await할 수 있습니다.
+- async void는 일반 메서드가 아닌 이벤트 핸들러처럼 반환 타입이 정해진 경우에만 고려합니다.
+- UI에서 .Result 또는 .Wait()로 강제 대기하면 응답성을 해치거나 교착을 만들 수 있습니다.
+- 취소 토큰과 필요한 시간 제한을 하위 작업에 전달합니다.
+- CPU 계산의 병렬화와 I/O 비동기화를 구분합니다.
 
-public class Program
-{
-    public static void Main(string[] args)
-    {
-        TestAsync();
-        Console.WriteLine("End Main, Stand by TestAsync");
-    }
+[C++ 비동기 개념](/cpp/synchronous-asynchronous/) · [Microsoft Learn: Asynchronous programming](https://learn.microsoft.com/dotnet/csharp/asynchronous-programming/)
 
-    public static void TestAsync()
-    {
-        Task.Delay(5000);
-        Console.WriteLine("End TestAsync");
-    }
-}
-```
-<br>
-
-
-여기서 5초를 기다리지 않고 End TestAsync 가 출력 된 이유는 ```Task.Delay(5000);``` 의 반환값인 5초 대리 작업을 await하지 않았기 때문입니다.
-Task를 await하지 않았기 때문에 프로그램은 5초를 기다리는 작업이 완료 되는것을 기다리지 않고 계속 실행 합니다.
-
-
-<br>
 [Top](#){: .btn .btn--primary }{: .align-right}

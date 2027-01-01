@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:53:55 +0900
-last_modified_at: 2027-01-01 00:53:55 +0900
+last_modified_at: 2027-01-02
 permalink: /micro-saas/tarkenil-invoice-invoice-number-payment-tracking/
 ---
 
@@ -59,8 +59,31 @@ Tarkenil Invoice는 Tarkenil의 청구서 관련 웹 소프트웨어 제품이�
 
 세금계산서 발행 의무 및 인보이스 요건은 거래 지역과 사업 유형에 따라 달라질 수 있으므로 실제 세무 및 회계 요구사항을 별도로 확인한다.
 
+## 5. 부분 입금과 조정 금액을 연결하는 예시
+
+![견적·청구·실입금·미수금의 관계](/assets/images/editorial/invoice-number-payment-reconcile.svg)
+
+가령 INV-2027-002의 USD 750 중 250달러만 입금되고, 합의된 조정 금액 50달러가 크레디트 노트로 처리되었다고 가정합니다. 조정 이후 청구액은 700달러, 입금액 250달러, 남은 금액은 450달러입니다.
+
+~~~python
+from decimal import Decimal
+invoice=Decimal("750.00")
+credit=Decimal("50.00")
+paid=Decimal("250.00")
+balance=invoice-credit-paid
+assert balance==Decimal("450.00")
+~~~
+
+위 계산은 가상 거래의 독립 검증입니다. 은행 입금 내역과 인보이스 번호가 일치하는지 확인하고 한 번의 지급이 여러 인보이스에 배분될 때는 각 거래의 배분 기록을 남깁니다. 결제 웹훅 수신, 송금 승인, 실제 계좌에 금액이 정산된 시점은 서로 다를 수 있습니다.
+
+Tarkenil Invoice는 공식 제품 목록에서 견적서, 인보이스, 크레디트 노트 작성 및 고객별 미수금 확인을 안내합니다. 사용 조건과 결과물의 실제 범위를 공식 제품 사이트에서 확인하세요. 자동 은행 거래 매칭 기능이 제공된다고 가정하지 않습니다.
+
+[크레디트 노트 사례](/micro-saas/tarkenil-invoice-credit-note-partial-discount/) · [미수금과 연체 현황](/micro-saas/tarkenil-invoice-overdue-balance-aging-review/)
+
 ## 청구 문서와 거래 정보를 정리해 보세요
 
 반복적으로 청구서를 작성하는 업무라면 같은 거래 데이터 구조를 바탕으로 최신 자료를 준비하고 지급 여부를 대조하는 절차를 만들어 보세요.
 
-**[Tarkenil Invoice 및 공개 소프트웨어 공식 제품 목록](https://tarkenil.com/pages/software-products)**
+**[Tarkenil Invoice 공식 사이트](https://invoice.tarkenil.com/)** · [공개 소프트웨어 공식 제품 목록](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

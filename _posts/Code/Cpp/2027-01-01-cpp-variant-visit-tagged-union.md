@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 01:37:17 +0900
-last_modified_at: 2027-01-01 01:37:17 +0900
+last_modified_at: 2027-01-02
 permalink: /cpp/cpp-variant-visit-tagged-union/
 ---
 
@@ -76,7 +76,49 @@ variant는 대안 중 가장 큰 객체를 담을 수 있는 공간과 타입 �
 
 테스트에서는 각 대안의 생성, 변경, 잘못된 get 호출과 visitor 결과를 검사한다. 타입 집합을 바꿀 때 직렬화 형식의 호환성도 확인한다.
 
+## 5. 모든 대안을 명시적으로 검사하는 visitor
+
+![variant의 활성 타입 태그와 visitor 분기](/assets/images/editorial/cpp-variant-exhaustive.svg)
+
+일반적인 generic lambda를 사용하면 새 타입이 추가되었을 때 의도치 않은 암묵 변환을 허용할 수 있습니다. 아래 C++17 예시는 constexpr if와 타입 특성을 사용해 정확한 타입마다 처리를 정의합니다.
+
+~~~cpp
+#include <cassert>
+#include <string>
+#include <type_traits>
+#include <variant>
+template<class> inline constexpr bool always_false=false;
+
+using Event=std::variant<std::monostate,int,std::string>;
+std::string describe(const Event& e) {
+    return std::visit([](const auto& x)->std::string {
+        using T=std::decay_t<decltype(x)>;
+        if constexpr (std::is_same_v<T,std::monostate>) return "empty";
+        else if constexpr (std::is_same_v<T,int>) return std::to_string(x);
+        else if constexpr (std::is_same_v<T,std::string>) return x;
+        else static_assert(always_false<T>,"unhandled Event alternative");
+    },e);
+}
+int main() {
+    Event e;
+    assert(describe(e)=="empty");
+    e=42;
+    assert(describe(e)=="42");
+    e=std::string("hello");
+    assert(describe(e)=="hello");
+    assert(std::get_if<int>(&e)==nullptr);
+    try { (void)std::get<int>(e); assert(false); }
+    catch(const std::bad_variant_access&) {}
+}
+~~~
+
+새 대안을 추가하고 visitor에 아직 처리 방식이 없다면 마지막 static_assert로 컴파일 실패를 유도합니다. std::monostate가 첫 타입인 경우 기본 생성 Event는 빈 상태를 표현합니다. 반면 valueless_by_exception은 타입의 생성/변경 과정에 예외가 발생하는 별도 상황입니다. 두 경우를 같은 값으로 취급해서는 안 됩니다.
+
+직렬화 시 variant.index()를 영구 식별자로 저장하면 타입 순서를 바꿨을 때 기존 레코드를 잘못 해석할 수 있으므로 안정적인 명시적 태그와 버전 필드를 사용하세요.
+
 ## 참고 자료
 
 - [C++ 표준 초안: variant](https://eel.is/c++draft/variant)
 - [C++ 표준 초안: variant visitation](https://eel.is/c++draft/variant.visit)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

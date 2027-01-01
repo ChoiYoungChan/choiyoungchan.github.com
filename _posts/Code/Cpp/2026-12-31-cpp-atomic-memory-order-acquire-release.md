@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /cpp/cpp-atomic-memory-order-acquire-release/
 ---
 
@@ -90,8 +90,46 @@ g++ -std=c++17 -O1 -g -fsanitize=thread main.cpp -pthread -o main
 
 ThreadSanitizer는 동적 실행에서 일부 경쟁 상태를 찾는 데 유용하다. 다만 특정 스케줄이 실행되지 않았거나 알고리즘 자체의 논리 오류인 경우에는 감지되지 않을 수 있다. busy wait를 사용하는 교육용 예제는 실무의 효율적인 대기 메커니즘을 대체하지 않는다. C++20의 atomic wait/notify나 condition_variable을 상황에 맞춰 검토한다.
 
+## 5. 메모리 순서와 대기 방식은 별개입니다
+
+![생산자의 payload 쓰기와 release store, 소비자 acquire load의 happens-before](/assets/images/editorial/cpp-acquire-release-order.svg)
+
+C++20에서는 busy wait 대신 atomic의 wait/notify를 사용할 수 있습니다. 다음 예시는 한 번의 메시지 게시를 수행하며 일반 payload를 먼저 쓰고 ready에 release로 게시합니다.
+
+~~~cpp
+#include <atomic>
+#include <cassert>
+#include <thread>
+
+int main() {
+    int payload=0;
+    std::atomic<bool> ready{false};
+    std::thread consumer([&] {
+        ready.wait(false,std::memory_order_acquire);
+        assert(payload==42);
+    });
+    std::thread producer([&] {
+        payload=42;
+        ready.store(true,std::memory_order_release);
+        ready.notify_one();
+    });
+    producer.join();
+    consumer.join();
+}
+~~~
+
+C++20을 지원하는 컴파일러에서 -pthread 옵션으로 빌드합니다. wait(false)는 ready의 값이 false와 달라질 때까지 대기하는 동작입니다. release store와 acquire load(여기서는 wait의 읽기)가 연결을 이루며 notify_one 자체가 일반 데이터의 메모리 순서를 대신 보장하는 것은 아닙니다.
+
+게시 상태가 다시 false로 돌아가는 반복 프로토콜에는 상태 변화를 놓치는 ABA 문제를 포함할 수 있으므로 카운터, 큐 또는 condition_variable 같은 구조로 별도 계약을 설계합니다.
+
+## 선택 기준
+
+독립 카운터는 relaxed, 쓰기 완료된 데이터를 다른 스레드에 게시하는 flag는 release/acquire, 여러 원자 객체의 일관된 순서가 필요하거나 확신이 없다면 seq_cst를 먼저 고려합니다. 다수 데이터의 일관된 수정이 필요한 구조에는 mutex가 더 이해하기 쉬울 수 있습니다. 복수 실행의 성공만으로 데이터 경합이 없음을 증명하지는 못하며, 정확성 규칙과 성능을 각각 검증해야 합니다.
+
 ## 참고 자료
 
 - [C++ 표준 초안: order and consistency](https://eel.is/c++draft/atomics.order)
 - [C++ 표준 초안: data races](https://eel.is/c++draft/intro.races)
 - [Clang ThreadSanitizer](https://clang.llvm.org/docs/ThreadSanitizer.html)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

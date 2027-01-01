@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:06:15 +0900
-last_modified_at: 2027-01-01 00:06:15 +0900
+last_modified_at: 2027-01-02
 permalink: /python/python-cprofile-tottime-cumtime/
 ---
 
@@ -80,7 +80,7 @@ print("new minimum:", min(new))
 
 해시맵을 구성하고 반복 조회하면 평균 O(n+m) 시간으로 줄일 수 있다. 대신 O(n) 메모리가 필요하다. SKU가 중복될 수 있는 실제 데이터라면 find가 첫 값을 반환하고 dict는 마지막 값을 선택하는 차이가 생길 수 있으므로 고유 키 조건부터 검증해야 한다.
 
-위 예제는 중복 없는 입력에서만 비교한다. 실행 시간은 하드웨어와 Python 구현에 따라 달라지므로 특정 숫자를 보장하지 않는다.
+위 예제는 중복 없는 입력에서만 비교한다. Python 3.12.16 검증 환경에서 3,000개 × 3,000개 조회를 각각 5회 측정한 최솟값은 기존 약 0.130초, 인덱스 사용 약 0.00016초였다. 정답 일치도 확인했다. 실제 속도는 하드웨어, 데이터 크기 및 Python 구현에 따라 달라지므로 이 측정값은 한 환경의 사례다.
 
 ## 4. 프로파일링을 실제 업무에 적용할 때
 
@@ -88,7 +88,43 @@ cProfile을 실행하면 계측 오버헤드가 추가된다. 병목 후보를 �
 
 작은 입력, 평균적인 입력, 큰 입력을 구분하고 동일한 조건에서 재현한다. 성능 최적화는 정답이 바뀌지 않았다는 검증과 함께 수행해야 의미가 있다.
 
+## 5. 호출 경로와 측정값 분리하기
+
+![report에서 find로 전달되는 비용과 자체 시간의 차이](/assets/images/editorial/cprofile-call-cost.svg)
+
+아래 예에서는 outer가 여러 번 inner를 호출합니다. profiler의 cumtime이 outer에 누적되지만 실제 연산은 inner에 집중되어 있습니다.
+
+~~~python
+import cProfile
+import pstats
+import io
+
+def inner():
+    return sum(i*i for i in range(1000))
+
+def outer():
+    return sum(inner() for _ in range(100))
+
+p=cProfile.Profile()
+assert p.runcall(outer)==100*sum(i*i for i in range(1000))
+s=pstats.Stats(p,stream=io.StringIO())
+entries=[(key,stats) for key,stats in s.stats.items()
+         if key[2] in ("inner","outer")]
+for key,stats in entries:
+    cc,nc,tt,ct,callers=stats
+    print(key[2],nc,round(tt,6),round(ct,6))
+assert any(key[2]=="inner" and stats[1]==100 for key,stats in entries)
+~~~
+
+고정적으로 inner 호출 수가 100개라는 사실은 재현 가능하지만 시간 수치는 실행 환경에 따라 달라집니다. outer의 누적 시간과 inner의 누적 시간을 더하면 동일한 비용이 중복 집계될 수 있습니다. 누적 시간은 호출 계층을 따라 병목 위치를 좁히는 용도로 사용하세요.
+
+### 반복 조회 개선의 추가 계약
+
+동일 SKU를 여러 값에 매핑하는 원본이라면 dict(items)가 마지막 값으로 덮어쓴다는 점을 고려합니다. 고유 SKU를 검증하거나 첫 번째 값을 유지해야 할 경우 별도 구축 규칙을 명시합니다. 데이터 전송 시간이 더 큰 프로그램에서는 CPU profiling만으로 전체 지연 원인을 결정할 수 없으므로 I/O 계측을 병행합니다.
+
 ## 참고 자료
 
 - [Python Profilers (cProfile, profile)](https://docs.python.org/3/library/profile.html)
 - [Python timeit](https://docs.python.org/3/library/timeit.html)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

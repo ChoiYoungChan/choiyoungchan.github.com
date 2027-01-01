@@ -13,7 +13,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /tarkenil-office/tarkenil-office-calibration-report-workflow/
 ---
 
@@ -62,6 +62,25 @@ CAL-001/
 
 데이터를 수정해야 한다면 원본을 덮어쓰기보다 오류 사유와 변경 내역을 기록한다. 마지막 PDF를 발행할 때 계산표의 결과와 보고서 표의 값, 단위가 일치하는지 대조한다.
 
+## 4. 오차와 보정량의 부호를 검증하는 방법
+
+![표준기·지시값·계산표·최종 교정보고서의 데이터 연결](/assets/images/editorial/office-calibration-error-sign.svg)
+
+장비 지시 오차를 지시값 - 표준값으로 정의한 앞의 예에서는 첫 측정이 +0.012 mm, 다음 측정이 -0.009 mm입니다. 반대로 표준값으로 맞추기 위한 보정량을 계산하면 부호가 바뀝니다. 보고서에 어떤 정의를 사용했는지 명시해야 합니다.
+
+~~~python
+from decimal import Decimal
+samples=[("10.000","10.012"),("20.000","19.991")]
+errors=[Decimal(reading)-Decimal(ref) for ref,reading in samples]
+assert errors == [Decimal("0.012"),Decimal("-0.009")]
+corrections=[-e for e in errors]
+assert corrections == [Decimal("-0.012"),Decimal("0.009")]
+~~~
+
+계산표에서 오차와 보정량을 이름이 다른 열로 관리한 후 원본 측정 단위·온도 조건·교정 일자와 기록이 일치하는지 확인합니다. 실제 장비를 적합/부적합으로 분류할 때는 지시 오차뿐 아니라 측정 불확도, 판정 규칙과 적용 규격을 고려합니다. 이 예시는 산술 관계 설명이며 특정 장비의 교정 적합을 판정하지 않습니다.
+
+최종 PDF의 장비 번호, 반복 측정값, 불확도 표기, 부호, 문서 개정번호를 검토하고 원본 파일로 돌아가는 근거 위치를 기록하세요. Tarkenil Office는 개발 중이며 이 절차는 일반 스프레드시트와 문서 도구로 수행 가능한 사례입니다.
+
 ## Tarkenil Office가 지향하는 문서 업무
 
 Tarkenil Office는 이런 반복적인 문서·스프레드시트·PDF 업무를 효율적으로 연결하려는 개발 중인 데스크톱 오피스 소프트웨어다. 품질 및 시험실 환경에서는 파일 호환성과 수치의 보존, 검토 과정의 명확성이 중요하다.
@@ -75,3 +94,5 @@ Tarkenil Office는 이런 반복적인 문서·스프레드시트·PDF 업무를
 **[Tarkenil Office 업무 활용 및 제품 문의](https://tarkenil.com/pages/contact)**
 
 [현재 공개된 Tarkenil 소프트웨어](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

@@ -11,101 +11,56 @@ toc: true
 toc_sticky: true
  
 date: 2023-09-05
-last_modified_at: 2023-09-05
+last_modified_at: 2027-01-02
 ---
 
-## 백 트래킹(Backtracking)개념
----
-백트래킹은 "되추적"이라고도 하며, 문제의 해를 찾기 위해 탐색 공간을 체계적으로 탐색하는 알고리즘입니다. 탐색 과정에서 현재 경로가 해답으로 이어질 가능성이 없다고 판단되면, 즉시 이전 단계로 돌아가 다른 경로를 탐색합니다. <br><br>
-이러한 방식으로 불필요한 탐색을 줄여 효율성을 향상시킵니다. 마치 미로 찾기에서 막다른 길에 다다르면 왔던 길을 되돌아가 다른 길을 찾는 것과 유사합니다.
+## 백트래킹은 불가능한 후보의 하위 탐색을 생략합니다
 
-<br><br>
+부분 해를 하나씩 확장하다가 현재 조건을 위반하면 그 경로의 자손도 유효 해가 될 수 없다는 사실을 이용합니다. 탐색 순서는 흔히 DFS를 사용하지만 핵심은 안전한 가지치기입니다. 잘못된 가지치기는 정답을 버릴 수 있으므로 해의 존재·최적성을 자동 보증하는 방식이 아닙니다.
 
-### 백 트래킹(Backtracking)동작 방식
----
-* 상태 공간 트리 (State Space Tree): 문제의 가능한 모든 상태를 트리 형태로 나타냅니다. 각 노드는 문제의 부분적인 해 또는 상태를 나타내고, 간선은 상태 변화를 나타냅니다.
-* 깊이 우선 탐색 (DFS): 상태 공간 트리를 깊이 우선 방식으로 탐색합니다. 즉, 한 경로를 끝까지 탐색해보고, 해답을 찾지 못하면 이전 단계로 돌아가 다른 경로를 탐색합니다
-* 가지치기 (Pruning): 탐색 도중 현재 경로가 해답으로 이어질 가능성이 없다고 판단되면, 해당 경로의 하위 노드들을 더 이상 탐색하지 않고 이전 단계로 돌아갑니다. 이를 가지치기라고 하며, 백트래킹의 핵심적인 부분입니다.
+![N-Queens 탐색 트리에서 충돌 후보를 가지치는 구조](/assets/images/editorial/backtracking-queens.svg)
 
-### 백 트래킹(Backtracking)의 장단점
----
-#### 장점
-* 모든 가능한 해를 탐색하기 때문에, 해가 존재한다면 반드시 찾을 수 있습니다.
-* 가지치기를 통해 불필요한 탐색을 줄여 탐색 시간을 단축할 수 있습니다.
+## N-Queens: 행마다 한 퀸만 배치
 
-#### 단점
-* 모든 경우의 수를 탐색하는 완전 탐색(Brute Force)에 비해 효율적이지만, 문제의 크기가 커지면 여전히 많은 시간이 소요될 수 있습니다.
-* 가지치기 조건을 명확하게 정의하고 구현하는 것이 어려울 수 있습니다.
+N×N 체스판에서 퀸들이 같은 열, 같은 대각선에 있지 않게 배치합니다. row와 col에 대한 두 대각선의 식별자는 row-col+N-1과 row+col입니다. 행별로 퀸을 하나씩 배치하면 같은 행 충돌은 자연스럽게 제거됩니다.
 
-<br><br>
-
-### 백 트래킹(Backtracking) 활용 예시
----
-* N-Queens 문제: N개의 퀸을 체스판에 서로 공격하지 않도록 배치하는 문제.
-* 스도쿠 (Sudoku): 9x9 격자에 숫자를 채우는 퍼즐.
-* 조합 (Combination): 주어진 집합에서 특정 개수의 원소를 선택하는 문제.
-* 부분 집합 (Subset): 주어진 집합의 모든 부분 집합을 찾는 문제.
-* 순열 (Permutation): 주어진 원소들을 나열하는 모든 경우의 수를 찾는 문제.
-* 미로 찾기 (Maze Solving): 미로에서 출구를 찾는 문제.
-
-## 예제
----
-
-[N-Queens 문제]<br>
-``` C++
-#include <iostream>
+~~~cpp
+#include <cassert>
+#include <functional>
 #include <vector>
 
-using namespace std;
-
-int n;
-vector<int> col; // col[i]는 i번째 행에 놓인 퀸의 열 위치
-
-bool isSafe(int row) {
-    for (int i = 0; i < row; i++) {
-        if (col[i] == col[row] || abs(col[i] - col[row]) == row - i) {
-            return false; // 같은 열 또는 대각선에 퀸이 있는 경우
+long long count_queens(int n) {
+    if (n<0 || n>14) return 0; // 이 예제의 실습 범위
+    std::vector<bool> cols(n),diag1(2*n+1),diag2(2*n+1);
+    long long answers=0;
+    std::function<void(int)> dfs = [&](int row) {
+        if(row==n) { ++answers; return; }
+        for(int col=0;col<n;++col) {
+            int a=row-col+n-1, b=row+col;
+            if(cols[col] || diag1[a] || diag2[b]) continue;
+            cols[col]=diag1[a]=diag2[b]=true;
+            dfs(row+1);
+            cols[col]=diag1[a]=diag2[b]=false;
         }
-    }
-    return true;
-}
-
-void nQueens(int row) {
-    if (row == n) {
-        // 모든 퀸을 배치한 경우 출력
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                if (col[i] == j) {
-                    cout << "Q ";
-                } else {
-                    cout << ". ";
-                }
-            }
-            cout << endl;
-        }
-        cout << endl;
-        return;
-    }
-
-    for (int i = 0; i < n; i++) {
-        col[row] = i;
-        if (isSafe(row)) {
-            nQueens(row + 1); // 다음 행 탐색
-        }
-    }
+    };
+    dfs(0);
+    return answers;
 }
 
 int main() {
-    cout << "N을 입력하세요: ";
-    cin >> n;
-
-    col.resize(n);
-    nQueens(0); // 0번째 행부터 시작
-
-    return 0;
+    assert(count_queens(1)==1);
+    assert(count_queens(2)==0);
+    assert(count_queens(4)==2);
+    assert(count_queens(8)==92);
 }
-```
+~~~
 
-<br>
+C++17 빌드에서 각 테스트가 통과합니다. n이 4일 때 해 2개, n이 8일 때 92개를 세며 모든 체스판을 화면에 출력하지 않아 탐색 수와 출력 비용을 분리합니다.
+
+## 왜 되돌리는 단계가 필요한가
+
+한 후보의 열·대각선 사용 여부를 표시하고 재귀 호출을 수행했으면 원상 복구해야 다음 후보가 이전에 선택되지 않았던 것처럼 탐색됩니다. 표시를 되돌리지 않으면 실제 가능한 배치가 잘못 차단됩니다. 충돌 확인을 매 행 O(n) 검사 대신 배열 조회로 수행합니다.
+
+최악의 탐색 규모는 여전히 지수 또는 팩토리얼 형태로 커질 수 있습니다. 가지치기의 실제 개선 효과는 방문 노드를 계수하여 비교합니다. 최적화 문제라면 현재 후보가 단순히 유효한가뿐 아니라 얻을 수 있는 최대 이익의 상한이 현재 최적해보다 나은지도 검토할 수 있습니다. 단, 그 상한의 타당성이 증명되어야 합니다.
 
 [Top](#){: .btn .btn--primary }{: .align-right}

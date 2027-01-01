@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /micro-saas/tarkenil-qc-incoming-lot-nonconformance/
 ---
 
@@ -63,6 +63,31 @@ Tarkenil QC는 현장 검사 결과를 스마트폰에서 기록하고 PDF 검�
 
 검사 보고서는 객관적인 상태 기록이다. 반품, 납기 변경 및 계약 책임에 관한 결정은 양측의 품질 절차와 계약을 따라 진행한다.
 
+## 5. 로트별 수량의 상태를 실제로 대조하기
+
+![입고 로트와 현장 검사 및 후속 판정 연결](/assets/images/editorial/qc-incoming-lot-reconcile.svg)
+
+같은 발주 PO-017의 납품 수량 180개 중 LOT-121A 100개는 품질 절차에 따라 적합 판정되었고, LOT-121B 80개는 3개 샘플에서 외관 이상이 발견되어 조사 대기라고 가정합니다. 부적합 샘플이 3개라는 이유로 나머지 77개를 바로 적합 처리할 수 있는 것은 아닙니다.
+
+| 로트 | 수량 | 출고 가능 | 판정 대기 |
+|---|---:|---:|---:|
+| LOT-121A | 100 | 100 | 0 |
+| LOT-121B | 80 | 0 | 80 |
+| 합계 | 180 | 100 | 80 |
+
+아래 가상 데이터는 별도 수량 검증 예시입니다. 제품의 ERP 연동이나 자동 격리 기능을 의미하지 않습니다.
+
+~~~python
+lots=[(100,100,0),(80,0,80)]
+assert all(received==released+held for received,released,held in lots)
+assert sum(r for r,_,_ in lots)==180
+assert sum(h for _,_,h in lots)==80
+~~~
+
+공급업체에 요청하는 자료에는 표준의 개정일, 샘플링 근거, 외관 사진, 조사 중 로트 및 구체 후속 조건을 넣습니다. 실제 품질 판정은 담당자가 확인한 규칙과 계약이 우선합니다. 검사 건수와 누락된 로트 식별자의 개수, 부적합 보고서 준비 시간을 기록한 뒤 적용 전후 비교하세요.
+
+[오프라인 현장 검사](/micro-saas/tarkenil-qc-offline-field-inspection/) · [불량률과 결함 빈도 분석](/micro-saas/tarkenil-qc-defect-rate-pareto-quality-review/)
+
 ## 현장 검사와 보고서 작성의 반복을 줄여보세요
 
 납품 현장에서 작성한 검사 결과를 보고서와 연결하기 위한 도구가 필요하다면 Tarkenil QC의 기능과 활용 사례를 확인해 보세요.
@@ -70,3 +95,5 @@ Tarkenil QC는 현장 검사 결과를 스마트폰에서 기록하고 PDF 검�
 **[Tarkenil QC 공식 사이트](https://qc.tarkenil.com/)**
 
 [공식 제품 목록 및 문의](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:02:41 +0900
-last_modified_at: 2027-01-01 00:02:41 +0900
+last_modified_at: 2027-01-02
 permalink: /c-sharp/csharp-linq-deferred-multiple-enumeration/
 ---
 
@@ -77,7 +77,42 @@ ToList를 너무 일찍 호출하면 서버에서 처리할 수 있는 필터가
 
 IEnumerable의 데이터 소스는 여러 번 반복할 수 있는 배열일 수도 있고 한 번 소비되는 외부 자원일 수도 있다. 소비 계약을 문서화하면 불필요한 반복과 결과 일관성 문제를 줄일 수 있다.
 
+## 5. 여러 집계를 하나의 순회에서 처리하기
+
+![지연 쿼리의 반복 열거와 한 번의 집계 흐름 비교](/assets/images/editorial/csharp-linq-enumeration.svg)
+
+데이터의 행 수와 합계가 필요하지만 해당 행을 나중에 저장할 필요가 없다면 한 번 열거하면서 필요한 숫자를 함께 계산할 수 있습니다.
+
+~~~csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public static class Program {
+    public static void Main() {
+        int calls = 0;
+        IEnumerable<int> query = Enumerable.Range(1, 10)
+            .Where(x => { calls++; return x % 2 == 0; });
+        int count = 0, sum = 0;
+        foreach (int x in query) { count++; sum += x; }
+        if (count != 5 || sum != 30 || calls != 10)
+            throw new Exception("incorrect aggregation");
+        Console.WriteLine($"{count}, {sum}, {calls}");
+    }
+}
+~~~
+
+.NET 콘솔 프로젝트에서 기대 출력은 5, 30, 10입니다. Count() 및 Sum()을 각각 호출하지 않아 predicate는 10번만 실행됩니다. 별도의 snapshot 리스트도 만들지 않습니다.
+
+## 6. 쿼리 실행 중 원본이 바뀌는 경우
+
+List 같은 컬렉션의 열거 도중 구조를 변경하면 InvalidOperationException이 발생할 수 있습니다. 쿼리의 선언 후 변경과 실제 열거 중 변경을 구분합니다. ToList를 호출한 경우 결과에 담긴 객체가 참조형이면 그 객체의 내부값까지 복제되는 깊은 복사는 아닙니다. DTO 또는 값을 복사한 스냅샷이 필요한지 결정합니다.
+
+데이터베이스에서 여러 집계를 구한다면 IQueryable로 집계식이 번역되는지 실행 로그를 확인합니다. 무조건 메모리에서 집계하는 것보다 서버가 전달할 필요가 없는 행을 줄이는 설계가 효과적일 수 있으며, 데이터 일관성이 요구되면 트랜잭션 계약을 명확히 합니다.
+
 ## 참고 자료
 
 - [Microsoft Learn: Introduction to LINQ queries](https://learn.microsoft.com/en-us/dotnet/csharp/linq/get-started/introduction-to-linq-queries)
 - [Microsoft Learn: CA1851 Possible multiple enumerations](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1851)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

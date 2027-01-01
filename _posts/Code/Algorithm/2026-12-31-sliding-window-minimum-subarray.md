@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /algorithm/sliding-window-minimum-subarray/
 ---
 
@@ -83,7 +83,52 @@ for _ in range(1000):
 
 연속 기간의 누적 이벤트량이 일정 기준을 처음 넘기는 최소 기간을 찾는 작업에 비슷한 구조를 적용할 수 있다. 거래 취소·환불처럼 음수가 있는 수량 또는 금액 데이터를 처리할 때는 단조성 조건이 실제로 만족되는지 반드시 점검한다. 알고리즘을 선택할 때 이름보다 입력 조건과 불변식이 더 중요하다.
 
+## 5. 음수를 허용하는 경우의 Prefix Sum + Monotonic Deque
+
+![누적합의 후보 인덱스를 단조 덱으로 관리하는 방식](/assets/images/editorial/sliding-minimum-prefix-deque.svg)
+
+일반적인 음수 포함 문제에서 P[j]-P[i]≥target을 만족하는 최소 j-i를 구합니다. 이전 누적합의 값이 더 작고 인덱스가 더 최근이면 기존 큰 누적합 후보는 제거할 수 있습니다.
+
+~~~python
+from collections import deque
+
+def shortest_signed(target,a):
+    if target<=0:
+        raise ValueError("positive target required")
+    prefix=[0]
+    for x in a:
+        prefix.append(prefix[-1]+x)
+    q=deque()
+    best=len(a)+1
+    for j,p in enumerate(prefix):
+        while q and p-prefix[q[0]]>=target:
+            best=min(best,j-q.popleft())
+        while q and prefix[q[-1]]>=p:
+            q.pop()
+        q.append(j)
+    return 0 if best>len(a) else best
+
+assert shortest_signed(5,[1,-1,5])==1
+assert shortest_signed(7,[2,-1,5,2])==2
+assert shortest_signed(1,[-3,-2])==0
+~~~
+
+각 prefix 인덱스가 최대 한 번 들어오고 한 번 제거되므로 시간 O(n), 공간 O(n)입니다. 앞서 제시한 단순 brute-force slow 함수를 이용해 음수 포함 무작위 입력에서도 결과를 비교할 수 있습니다.
+
+~~~python
+import random
+rng=random.Random(8)
+for _ in range(500):
+    a=[rng.randrange(-5,6) for _ in range(rng.randrange(20))]
+    target=rng.randrange(1,20)
+    assert shortest_signed(target,a)==slow(target,a)
+~~~
+
+음수가 없는 기존 투 포인터는 보조 공간 O(1)이므로 그 조건에서 더 간단합니다. 입력 계약을 확대하면 필요한 자료구조와 검증 조건도 달라집니다.
+
 ## 참고 자료
 
 - [MIT OpenCourseWare 6.006: Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/)
 - [Python 공식 문서: timeit](https://docs.python.org/3/library/timeit.html)
+
+[Top](#){: .btn .btn--primary }{: .align-right}
