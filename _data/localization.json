@@ -78,5 +78,37 @@
     "ja": "/ja/micro-saas/tarkenil-proof-print-packaging-approval/",
     "title_en": "Review and approve packaging PDFs before production with Tarkenil Proof",
     "title_ja": "製品パッケージ印刷前のPDF校正と承認記録：Tarkenil Proof"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/dl-gradient-accumulation-uneven-microbatches/",
+    "en": "/en/ai/dl-gradient-accumulation-uneven-microbatches/",
+    "ja": "/ja/ai/dl-gradient-accumulation-uneven-microbatches/",
+    "title_en": "Gradient accumulation: normalize loss for uneven microbatches",
+    "title_ja": "Gradient Accumulation：サイズの異なるMicrobatchの損失正規化"
+  },
+  {
+    "section": "office",
+    "ko": "/tarkenil-office/tarkenil-office-meeting-action-register/",
+    "en": "/en/tarkenil-office/tarkenil-office-meeting-action-register/",
+    "ja": "/ja/tarkenil-office/tarkenil-office-meeting-action-register/",
+    "title_en": "Turn meeting minutes into an actionable register: Tarkenil Office workflow",
+    "title_ja": "議事録をアクション管理表につなげる実践方法：Tarkenil Office"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/interval-scheduling-earliest-finish/",
+    "en": "/en/algorithm/interval-scheduling-earliest-finish/",
+    "ja": "/ja/algorithm/interval-scheduling-earliest-finish/",
+    "title_en": "Interval scheduling: greedy selection by earliest finish time",
+    "title_ja": "Interval Scheduling：終了時刻が早い仕事を選ぶ貪欲法"
+  },
+  {
+    "section": "office",
+    "ko": "/tarkenil-office/tarkenil-office-csv-monthly-kpi-report/",
+    "en": "/en/tarkenil-office/tarkenil-office-csv-monthly-kpi-report/",
+    "ja": "/ja/tarkenil-office/tarkenil-office-csv-monthly-kpi-report/",
+    "title_en": "Build monthly KPI reports from CSV data: Tarkenil Office workflow",
+    "title_ja": "CSVの実験・業務データから月次KPIレポートを作る：Tarkenil Office"
   }
 ]
