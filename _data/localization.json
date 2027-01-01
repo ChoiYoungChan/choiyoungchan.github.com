@@ -1582,5 +1582,133 @@
     "ja": "/ja/algorithm/dfs/",
     "title_en": "Depth-first search (DFS) in C++: recursion, reachability and graph structure",
     "title_ja": "C++の深さ優先探索（DFS）：再帰・到達性・グラフ構造"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/ifelifelse/",
+    "en": "/en/python/ifelifelse/",
+    "ja": "/ja/python/ifelifelse/",
+    "title_en": "Python if, elif and else: control program flow with conditions",
+    "title_ja": "Python if・elif・else：条件分岐でプログラムの流れを制御する"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/twothreeparam/",
+    "en": "/en/python/twothreeparam/",
+    "ja": "/ja/python/twothreeparam/",
+    "title_en": "Python function parameters: multiple inputs, *args, **kwargs and defaults",
+    "title_ja": "Python関数のパラメータ：複数引数、*args、**kwargs、デフォルト値"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/repeat/",
+    "en": "/en/python/repeat/",
+    "ja": "/ja/python/repeat/",
+    "title_en": "Python loops: for, while, itertools.repeat and list comprehensions",
+    "title_ja": "Pythonの繰り返し：for、while、itertools.repeat、リスト内包表記"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/functun/",
+    "en": "/en/python/functun/",
+    "ja": "/ja/python/functun/",
+    "title_en": "Python functions: definitions, return values, arguments and reusable code",
+    "title_ja": "Python関数：定義、戻り値、引数、コードの再利用"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/module/",
+    "en": "/en/python/module/",
+    "ja": "/ja/python/module/",
+    "title_en": "Python modules and packages: organize, import and reuse your code",
+    "title_ja": "Pythonモジュールとパッケージ：コード構成・import・再利用"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/exception-handling/",
+    "en": "/en/python/exception-handling/",
+    "ja": "/ja/python/exception-handling/",
+    "title_en": "Python exception handling: try, except, else, finally and chained errors",
+    "title_ja": "Python例外処理：try・except・else・finallyと原因の連結"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/lambda/",
+    "en": "/en/python/lambda/",
+    "ja": "/ja/python/lambda/",
+    "title_en": "Python lambda functions: concise expressions with map, filter and sorted",
+    "title_ja": "Python lambda関数：map・filter・sortedと簡潔な式"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/file/",
+    "en": "/en/python/file/",
+    "ja": "/ja/python/file/",
+    "title_en": "Python file I/O: reading, writing, CSV and binary data",
+    "title_ja": "Pythonファイル入出力：読み込み・書き込み・CSV・バイナリ"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/oop/",
+    "en": "/en/python/oop/",
+    "ja": "/ja/python/oop/",
+    "title_en": "Python object-oriented programming: classes, inheritance, polymorphism and encapsulation",
+    "title_ja": "Pythonオブジェクト指向：クラス、継承、ポリモーフィズム、カプセル化"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/text_size/",
+    "en": "/en/unity/text_size/",
+    "ja": "/ja/unity/text_size/",
+    "title_en": "Unity rich text: different font sizes in one line",
+    "title_ja": "UnityのRich Textで同じ行の文字サイズを部分的に変更する"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/profiler/",
+    "en": "/en/unity/profiler/",
+    "ja": "/ja/unity/profiler/",
+    "title_en": "How to use the Unity Profiler to diagnose performance bottlenecks",
+    "title_ja": "Unity Profilerで負荷を分析し、処理のボトルネックを特定する"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/auto-localize/",
+    "en": "/en/unity/auto-localize/",
+    "ja": "/ja/unity/auto-localize/",
+    "title_en": "Localize your Unity Android app name with language-specific resources",
+    "title_ja": "UnityのAndroidアプリ名を言語別リソースでローカライズする"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/multiselect-put-in-inspecter/",
+    "en": "/en/unity/multiselect-put-in-inspecter/",
+    "ja": "/ja/unity/multiselect-put-in-inspecter/",
+    "title_en": "Assign many Sprites or GameObjects to a Unity Inspector array at once",
+    "title_ja": "Unity Inspectorの配列へ複数のSpriteやGameObjectをまとめて登録する"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/navmesh/",
+    "en": "/en/unity/navmesh/",
+    "ja": "/ja/unity/navmesh/",
+    "title_en": "Unity NavMesh tutorial: agents, obstacles, baking and Off-Mesh Links",
+    "title_ja": "Unity NavMeshの使い方：Agent・Obstacle・Bake・Off-Mesh Link"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/scriptable_object/",
+    "en": "/en/unity/scriptable_object/",
+    "ja": "/ja/unity/scriptable_object/",
+    "title_en": "Unity ScriptableObject: reusable assets, data and prefabs",
+    "title_ja": "Unity ScriptableObject入門：再利用可能なデータとPrefabの使い分け"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity/textbestfit/",
+    "en": "/en/unity/textbestfit/",
+    "ja": "/ja/unity/textbestfit/",
+    "title_en": "Automatically fit Unity text to its UI area: Best Fit and TMP auto sizing",
+    "title_ja": "Unityの文字サイズを自動調整する：Best FitとTMP Auto Size"
   }
 ]
