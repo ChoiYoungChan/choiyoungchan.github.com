@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /micro-saas/tarkenil-qc-inspection-report/
 ---
 
@@ -63,6 +63,38 @@ PDF 보고서를 작성하여 생산 담당자, 품질관리 담당자 또는 �
 
 현장의 데이터를 보고서로 이어주는 업무 흐름을 검토해 보세요. 실제 서비스 기능과 요금은 공식 사이트에서 확인할 수 있습니다.
 
+## 5. 실제 검사 기준과 보고서 재검증
+
+![로트 식별부터 현장 검사·성적서 확인까지](/assets/images/editorial/qc-inspection-trace.svg)
+
+가령 외경 20.00 ± 0.05 mm 기준에서 20.05 mm는 가상의 양 끝 포함 판정 규칙상 적합이고 20.051 mm는 부적합입니다. 실제 판정에는 도면의 기준, 측정기 분해능, 불확도와 고객의 판정 규칙을 반영합니다.
+
+아래는 가상의 측정값을 CSV에 담고 지정된 양 끝 포함 범위와 대조하는 별도 검사 예시입니다. QC의 내보내기 API 기능을 의미하지 않습니다.
+
+~~~python
+from decimal import Decimal
+import csv
+from io import StringIO
+raw = """lot,diameter_mm
+A01,20.03
+A01,20.050
+A02,20.080
+"""
+lower, upper = Decimal("19.95"), Decimal("20.05")
+results = [(r["lot"], lower <= Decimal(r["diameter_mm"]) <= upper)
+           for r in csv.DictReader(StringIO(raw))]
+assert results == [("A01", True), ("A01", True), ("A02", False)]
+print(results)
+~~~
+
+부적합 건의 보고서를 작성할 때 최초 값과 재검 값, 검사자 및 재검 이유를 구분합니다. 보고서 사본을 승인된 저장 위치에 보관하고 고객용 자료의 제품·로트·검사 기준이 원본과 일치하는지 대조하세요.
+
+실제 적용 효과는 검사표 누락률, 원본 재입력 횟수, 성적서 작성 소요 시간을 전후 같은 검사 규모로 비교합니다. PDF 성적서 작성 자체가 규격 적합이나 품질 인증을 보증하는 것은 아닙니다.
+
+[오프라인 현장 검사 사례](/micro-saas/tarkenil-qc-offline-field-inspection/) · [결함 빈도 분석 사례](/micro-saas/tarkenil-qc-defect-rate-pareto-quality-review/)
+
 **[Tarkenil QC 공식 사이트](https://qc.tarkenil.com/)**
 
 [공식 제품 안내](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

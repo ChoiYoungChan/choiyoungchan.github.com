@@ -11,65 +11,63 @@ toc: true
 toc_sticky: true
  
 date: 2023-02-17
-last_modified_at: 2023-02-17
+last_modified_at: 2027-01-02
 ---
 
-## 개요
----
-유니티에서 개발을 하다 보면 아래와 같이 머테리얼 또는 3D오브젝트가 (아니면 전부 다) 핑크빛으로 되는 경우가 있습니다. 그래서 해당 현상에 대해 가능성이 높은 원인과 해결 방법을 적어보려고 합니다.
+## 분홍색 오브젝트는 렌더러가 셰이더를 정상 사용할 수 없는 신호입니다
 
-![Image](https://github.com/user-attachments/assets/71f6ea93-60b8-4151-bad0-31a0814e03d2)
-<br><br>
+Unity에서 자홍색(분홍색) 오브젝트가 보이는 경우 셰이더 컴파일 실패, 누락된 셰이더 또는 현재 렌더 파이프라인과 맞지 않는 셰이더일 가능성이 큽니다. 실제 텍스처의 색상 문제와 다릅니다. 프로젝트 전체가 변했는지 개별 머티리얼만 문제인지 먼저 확인합니다.
 
-![Image](https://github.com/user-attachments/assets/27609eff-6927-4b30-8981-3b2ed5eb7331)
-<br><br>
+![렌더 파이프라인·셰이더 오류의 점검 흐름](/assets/images/editorial/unity-magenta-shader-check.svg)
 
-## 원인
----
-유니티에서 오브젝트나 머테리얼이 분홍색으로 나타나는 현상은 셰이더(Shader)와 관련된 문제일 가능성이 큽니다. 셰이더는 오브젝트의 표면을 어떻게 렌더링할지 결정하는 코드인데, 다음과 같은 이유로 인해 문제가 발생할 수 있습니다.
+### 기존 오류 사례 화면
 
-1. 셰이더 누락 또는 손상:
-   * 셰이더 파일 삭제: 셰이더 파일이 실수로 삭제되었거나 프로젝트에서 누락되었을 수 있습니다.
-   * 셰이더 파일 손상: 셰이더 파일이 어떤 이유로 손상되었을 수 있습니다.
-   * 셰이더 컴파일 오류: 셰이더 코드가 문법 오류 등으로 인해 컴파일에 실패했을 수 있습니다.
+![전체 오브젝트의 분홍색 표시 예시](https://github.com/user-attachments/assets/71f6ea93-60b8-4151-bad0-31a0814e03d2)
 
-2. 셰이더 호환성 문제
-   * 렌더 파이프라인 불일치: 유니티의 렌더 파이프라인(Built-in, URP, HDRP)과 셰이더가 호환되지 않을 수 있습니다. 예를 들어, Built-in 렌더 파이프라인에서 사용하던 셰이더를 URP 환경에서 사용하면 문제가 발생할 수 있습니다.
-   * 셰이더 버전 불일치: 셰이더의 버전이 유니티 버전과 호환되지 않을 수 있습니다. 오래된 셰이더를 최신 유니티 버전에서 사용하거나, 반대로 최신 셰이더를 구 버전 유니티에서 사용하면 문제가 발생할 수 있습니다.
+![머티리얼이 분홍색으로 렌더링된 예시](https://github.com/user-attachments/assets/27609eff-6927-4b30-8981-3b2ed5eb7331)
 
-3. 머티리얼 설정 오류: 잘못된 셰이더 할당: 머티리얼에 엉뚱한 셰이더가 할당되었거나, 셰이더가 할당되지 않았을 수 있습니다.
-머티리얼 속성 오류: 머티리얼의 속성값이 셰이더와 맞지 않게 설정되었을 수 있습니다.
+## 1. Console에서 실제 원인 확인
 
-4. 기타 문제
-   * 에셋 임포트 오류: 에셋을 임포트하는 과정에서 셰이더나 머티리얼이 제대로 임포트되지 않았을 수 있습니다.
-   * 하드웨어 문제: 드물지만, 그래픽 카드 드라이버 문제나 하드웨어적인 문제로 인해 셰이더가 제대로 렌더링되지 않을 수 있습니다.
-<br><br>
+Console의 첫 shader compile 에러를 확인합니다. 에러 메시지의 shader 이름, 플랫폼, pass, 사용 불가능한 include 등을 기록합니다. 렌더 파이프라인 설정인 Project Settings의 Graphics와 Quality에서 실제 사용하는 Render Pipeline Asset이 일치하는지 확인합니다. URP 프로젝트에서 Built-in Standard 셰이더를 사용했다면 URP/Lit 등 호환 셰이더가 필요할 수 있습니다.
 
-## 해결 방법
----
-### URP Material Upgrade
----
-아래의 과정을 통해 URP Material을 업그레이드 해줍니다. (업그레이드 후 Reimport를 해서 해결되는 경우도 있습니다.)
+## 2. 변경 범위를 줄여 수정합니다
 
-```
-Edit -> Render Pipline -> Universal Render Pipline -> Upgrade Selected Material
-```
-<br>
+현재 Unity 공식 문서에서는 Window > Rendering > Render Pipeline Converter에서 Built-in to URP 및 Material Upgrade를 선택하는 경로를 안내합니다. Unity 및 URP 패키지 버전에 맞는 메뉴를 사용하고, 한 개의 머티리얼을 복제해 색상·텍스처가 유지되는지 확인합니다. 아래 기존 화면의 메뉴 명칭은 당시 Unity 버전에서 보이는 예시이며 최신 버전에서는 달라질 수 있습니다.
 
-![Image](https://github.com/user-attachments/assets/adbbcdb5-03cd-4f71-9013-5311807b9de7)
-<br>
+![기존 URP 머티리얼 업그레이드 메뉴](https://github.com/user-attachments/assets/adbbcdb5-03cd-4f71-9013-5311807b9de7)
 
-### Material Reimport
----
+임포트 문제로 의심되면 해당 셰이더 또는 에셋만 Reimport를 먼저 시도합니다.
 
-![Image](https://github.com/user-attachments/assets/1cde58a3-fa46-4ba0-b829-e9f30c79033a)
-<br>
+![기존 Reimport 메뉴](https://github.com/user-attachments/assets/1cde58a3-fa46-4ba0-b829-e9f30c79033a)
 
-### Material 설정 수정
----
-아무 값을 변경해서 설정을 살짝 건드려 주면 어이없게도 해결되는 경우도 있습니다. -_-
-![Image](https://github.com/user-attachments/assets/d39a899c-b7ac-4f6e-b816-5509c020a049)
+텍스처 또는 파라미터를 바꿔서 해결되기도 하지만 이는 근본 원인이 확인된 것과는 별개입니다.
 
-<br> 
+![기존 머티리얼 설정 화면](https://github.com/user-attachments/assets/d39a899c-b7ac-4f6e-b816-5509c020a049)
+
+## 3. 현재 문제 머티리얼 로그 출력
+
+~~~csharp
+using UnityEngine;
+public sealed class ShaderCheck : MonoBehaviour
+{
+    [SerializeField] private Renderer target;
+    private void Start()
+    {
+        if (!target) return;
+        foreach (Material material in target.sharedMaterials)
+        {
+            if (!material || !material.shader) {
+                Debug.LogWarning("Missing material or shader", target);
+                continue;
+            }
+            Debug.Log($"{material.name}: {material.shader.name}, supported={material.shader.isSupported}");
+        }
+    }
+}
+~~~
+
+Renderer를 Inspector에서 연결한 뒤 실제 Console 로그와 프로젝트의 파이프라인을 비교하세요. isSupported가 true라도 색상·기능이 정확하거나 모든 pass가 의도대로 렌더링된다는 의미는 아닙니다. 플레이 모드뿐 아니라 실제 대상 플랫폼 빌드에서 확인합니다. 프로젝트 전체 에셋을 일괄 업그레이드하기 전에는 변경 사항을 VCS에 보존하세요.
+
+[Unity 공식 머티리얼 업그레이드 문서](https://docs.unity3d.com/kr/current/Manual/upgrade-material.html) · [Render Pipeline Converter](https://docs.unity3d.com/kr/current/Manual/urp/features/rp-converter.html)
 
 [Top](#){: .btn .btn--primary }{: .align-right}

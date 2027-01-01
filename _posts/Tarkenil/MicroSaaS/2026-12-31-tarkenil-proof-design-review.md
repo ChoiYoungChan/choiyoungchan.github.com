@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /micro-saas/tarkenil-proof-design-review/
 ---
 
@@ -62,6 +62,28 @@ Tarkenil Proof는 디자인 이미지, PDF, 웹페이지를 공유하고 특정 
 
 디자인, 웹 개발, 콘텐츠 제작처럼 고객 검토가 반복되는 업무라면 시안 공유 과정부터 피드백과 승인을 한 흐름으로 연결해 보세요.
 
+## 5. 변경 요청을 실행 가능한 단위로 만들기
+
+![피드백 위치와 버전, 수정·재검토의 관계](/assets/images/editorial/proof-design-review-loop.svg)
+
+가령 카페 홈페이지 V1에서 세 가지 요청을 받았지만 고객 A와 B의 색상 선호가 서로 다를 수 있습니다. 요청에서 버전, 페이지 및 위치, 실제 목적, 완료 기준을 구분하면 단순 선택과 구현 오류를 분리하기 쉽습니다.
+
+| 요청 ID | 버전/위치 | 목적 | 완료 기준 |
+|---|---|---|---|
+| R-01 | V1/홈 상단 | 메뉴 인지 | 작은 화면에서도 텍스트 잘림 없음 |
+| R-02 | V1/주소 | 찾아오기 | 실제 주소와 링크 일치 |
+| R-03 | V1/예약 버튼 | 쉽게 찾기 | 링크 이동 및 모바일 표시 확인 |
+
+Proof 내에서 해당 위치의 피드백을 받고, 수정된 V2를 다시 공유합니다. 요청 ID와 완료 기준은 별도의 관리 기록 예시이며 실제 제품 UI의 필드 명칭을 단정하지 않습니다. 색상·레이아웃 등 디자인 결정은 고객과 합의하고 실제 버튼·폼·결제 등의 동작은 배포 사이트에서 별도로 검증합니다.
+
+## 6. 개선 효과를 측정하는 작은 사례
+
+총 수정 요청 16건 중 동일 건을 재문의한 4건이라면 중복률은 25%입니다. 다음 프로젝트에서는 요청 위치와 버전의 기록을 일관되게 유지하고 최초 요청부터 승인까지 걸린 시간을 비교합니다. 승인 후 추가 작업은 기존 범위에 포함되는지 별도 검토합니다. 실제 효과는 프로젝트 종류와 요구사항에 따라 달라집니다.
+
+[웹 시안 고객 검토 활용 사례](/micro-saas/tarkenil-proof-agency-website-client-approval/) · [다국어 PDF 브로슈어 검토](/micro-saas/tarkenil-proof-multilingual-brochure-review/)
+
 **[Tarkenil Proof 공식 사이트에서 시작하기](https://proof.tarkenil.com/)**
 
 [공식 제품 안내 및 지원](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

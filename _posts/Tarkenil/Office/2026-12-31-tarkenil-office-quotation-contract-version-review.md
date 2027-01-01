@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /tarkenil-office/tarkenil-office-quotation-contract-version-review/
 ---
 
@@ -57,6 +57,35 @@ Quote-Q2027-001/
 
 전자서명이나 계약 성립 여부에 관한 법적 효력은 거래 지역과 문서 유형에 따르며, 파일 버전 관리만으로 모든 법적 요구를 충족한다고 보아서는 안 된다.
 
+## 5. 수량과 가격 변경이 동시에 발생한 사례
+
+![초안, 변경 목록, 검토 승인과 배포본의 관계](/assets/images/editorial/office-quote-approval.svg)
+
+예를 들어 초기 수량 100개에서 120개로 증가하고 단가가 25,000원에서 그대로 유지되는 상황을 가정합니다. 추가 작업 비용이 150,000원 발생한다면 변경 전후의 차이는 650,000원입니다. 실제 가격, 세금 및 할인 정책은 협의 조건에 맞게 별도 확인해야 합니다.
+
+| 값 | V1 초기 | V2 요청 |
+|---|---:|---:|
+| 수량 | 100 | 120 |
+| 단가 | 25,000원 | 25,000원 |
+| 추가 작업 | 0원 | 150,000원 |
+| 세금 제외 합계 | 2,500,000원 | 3,150,000원 |
+
+### 숫자 검증 예제
+
+엑셀 등 표의 계산 규칙을 먼저 정하고 아래처럼 별도 코드로 확인할 수도 있습니다.
+
+~~~python
+from decimal import Decimal
+def subtotal(quantity, unit_price, extra=0):
+    return Decimal(quantity) * Decimal(unit_price) + Decimal(extra)
+assert subtotal(100,25000) == Decimal("2500000")
+assert subtotal(120,25000,150000) == Decimal("3150000")
+~~~
+
+승인된 PDF 금액과 계산표의 금액이 같더라도 납품 범위나 기한이 다른 경우에는 배포하지 않고 확인합니다. 파일 해시로 같은 PDF인지 구분할 수 있지만 해시가 곧 계약 승인이라는 의미는 아닙니다.
+
+Tarkenil Office는 개발 중입니다. 위 예시는 기존 문서 도구를 사용하는 팀도 적용할 수 있는 일반 실무 절차이며 출시된 기능으로 단정하지 않습니다.
+
 ## Tarkenil Office가 지향하는 문서 활용
 
 Tarkenil Office는 개발 중인 데스크톱 오피스 소프트웨어로서 문서 편집, 스프레드시트, PDF 등 서로 연결된 업무에서 수작업을 줄이는 것을 목표로 한다. 위 내용은 현재 이용 가능한 일반 문서 도구로도 실행 가능한 업무 흐름이며 제품의 특정 기능 출시를 보장하지는 않는다.
@@ -64,3 +93,5 @@ Tarkenil Office는 개발 중인 데스크톱 오피스 소프트웨어로서 �
 **[Tarkenil Office 업무 환경 및 제품 문의](https://tarkenil.com/pages/contact)**
 
 [현재 공개된 Tarkenil 소프트웨어](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

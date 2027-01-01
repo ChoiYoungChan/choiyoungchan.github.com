@@ -1612,6 +1612,96 @@
       "path": "_posts/Code/Cpp/2024-10-08-wrapper-class.md",
       "reviewed": "2027-01-02",
       "validation": "C++17 wrapper validity and overflow assertions PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-16-ifelifelse.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python branching and boundary tests PASS (3 examples); original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2027-01-01-monotonic-queue-sliding-window-maximum.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python sliding-window existing 1000 random cases and min/max span PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-08-08-atoi-function.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 checked prefix parser boundary assertions PASS; 2 screenshots HTTP200; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Unity/coding/2022-08-15-unity-decorator-pattern.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity plain C# decorator source reviewed, Editor not available; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/CSharp/2024-12-27-class-type-change.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# is/as pattern source reviewed, runtime unavailable; original diagram HTTP200; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-27-heap.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python heap/priority queue/heap sort samples PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/AI/2024-03-25-ai-model-performance-evaluation.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python confusion matrix metrics assertions PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-12-10-interface.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# interface dependency injection source reviewed, runtime unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-01-29-iterator.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 iterator snapshot and negative-value assertions PASS; original UML HTTP200; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/AI/2024-04-21-ml-dl-diff.md",
+      "reviewed": "2027-01-02",
+      "validation": "scikit-learn 1.8.0 ML/MLP comparison ran, scores recorded; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-qc-inspection-report.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python decimal inspection calculation PASS; official product directory verified; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2026-12-31-tarkenil-office-quotation-contract-version-review.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python quote arithmetic PASS; Office development status preserved; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2027-01-01-interval-scheduling-earliest-finish.md",
+      "reviewed": "2027-01-02",
+      "validation": "200 brute-force randomized interval tests PASS incl iterable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-markdown-technical-documentation.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python sample CSV validation PASS; Office development status preserved; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2023-02-17-material-urp-issue.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity official converter documentation reviewed; 5 original screenshots HTTP200; Editor unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Cpp/2027-01-01-cpp20-concepts-requires-contract.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++20 concepts original and new examples compile/runtime PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-proof-design-review.md",
+      "reviewed": "2027-01-02",
+      "validation": "Official Proof product directory, versioned workflow reviewed; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/python/2027-01-01-python-sqlite-wal-snapshot-checkpoint.md",
+      "reviewed": "2027-01-02",
+      "validation": "SQLite WAL original and new snapshot/checkpoint examples ran successfully; original explanatory SVG"
     }
   ]
 }

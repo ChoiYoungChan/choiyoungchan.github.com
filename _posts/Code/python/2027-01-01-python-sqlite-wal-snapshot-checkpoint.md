@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 12:00:10 +0900
-last_modified_at: 2027-01-01 12:00:10 +0900
+last_modified_at: 2027-01-02
 permalink: /python/python-sqlite-wal-snapshot-checkpoint/
 ---
 
@@ -69,3 +69,43 @@ with TemporaryDirectory() as tmp:
 busy timeout을 늘리는 것만으로 잠금 원인을 없앨 수 없다. 필요한 작업을 짧은 트랜잭션으로 묶고, 여러 서버가 같은 네트워크 파일시스템의 SQLite 파일을 공유하도록 구성하지 않는다. 실행 중인 DB만 단순 복사하면 WAL에 남은 커밋이 누락될 수 있으므로 일관된 백업은 SQLite backup API 등을 사용한다.
 
 [SQLite WAL 공식 문서](https://www.sqlite.org/wal.html) · [Python sqlite3 문서](https://docs.python.org/3/library/sqlite3.html)
+
+## 4. 장기 스냅샷이 체크포인트에 미치는 영향 실습
+
+![작성된 WAL과 오래된 읽기 스냅샷의 관계](/assets/images/editorial/sqlite-wal-checkpoint.svg)
+
+다음 예제는 자동 체크포인트를 잠시 끄고, 읽기 연결이 기존 스냅샷을 유지하는 동안 쓰기 연결에서 반복 커밋합니다. PASSIVE 체크포인트 결과를 확인한 후 읽기 트랜잭션을 끝내고 TRUNCATE를 시도합니다. 실제 운영 DB에 적용하는 설정 변경 예제가 아니라 임시 DB를 활용한 실험입니다.
+
+~~~python
+import sqlite3
+from tempfile import TemporaryDirectory
+from pathlib import Path
+
+with TemporaryDirectory() as tmp:
+    path = Path(tmp)/"test.db"
+    w=sqlite3.connect(path,isolation_level=None)
+    r=sqlite3.connect(path,isolation_level=None)
+    try:
+        w.execute("PRAGMA journal_mode=WAL")
+        w.execute("PRAGMA wal_autocheckpoint=0")
+        w.execute("CREATE TABLE t(x)")
+        w.execute("INSERT INTO t VALUES (0)")
+        r.execute("BEGIN")
+        assert r.execute("SELECT count(*) FROM t").fetchone()[0]==1
+        for i in range(1,21):
+            w.execute("INSERT INTO t VALUES (?)",(i,))
+        status,frames,copied=w.execute(
+            "PRAGMA wal_checkpoint(PASSIVE)").fetchone()
+        print("during read:",status,frames,copied)
+        assert r.execute("SELECT count(*) FROM t").fetchone()[0]==1
+        r.execute("COMMIT")
+        assert r.execute("SELECT count(*) FROM t").fetchone()[0]==21
+        print("after read:",w.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone())
+    finally:
+        r.close()
+        w.close()
+~~~
+
+PASSIVE는 기다리지 않고 가능한 프레임을 복사하며 읽기 때문에 일부만 반영될 수 있습니다. 프레임 수의 정확한 값은 페이지 크기와 DB 동작에 따라 다릅니다. TRUNCATE는 조건이 충족되면 WAL 파일을 0바이트로 줄이지만 실제로는 장기 읽기·쓰기 트랜잭션과 경합할 수 있습니다. 요청마다 체크포인트를 강제하지 말고 처리량, 지연, 로그 크기를 측정한 후 정책을 결정합니다.
+
+[Top](#){: .btn .btn--primary }{: .align-right}

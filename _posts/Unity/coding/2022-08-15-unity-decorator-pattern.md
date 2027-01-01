@@ -11,124 +11,84 @@ toc: true
 toc_sticky: true
  
 date: 2022-01-15
-last_modified_at: 2022-01-15
+last_modified_at: 2027-01-02
 ---
 
-## 장식자 패턴(Decorator Pattern)이란?
----
-장식자 패턴은 객체에 기능을 동적으로 추가하는 디자인 패턴입니다. 기존 객체의 기능을 변경하거나 새로운 기능을 추가할 때 서브클래스를 만들어 상속하는 대신, 기존 객체를 감싸서 기능을 확장하는 방식입니다. <br>
-이를 통해 유연하고 확장 가능한 코드를 구현할 수 있습니다.<br>
+## 장식자 패턴을 선택할 때
 
-자세한 사용 이유와 개념은 이쪽 포스팅을 참조 -> [Decorator Pattern](https://choiyoungchan.github.io/design%20pattern/decorator/)
+아이템의 기본 공격에 일시적인 피해 증가, 속성 변경, 효과 기록 등이 조합될 때 조합별 서브클래스를 만들면 경우의 수가 크게 늘어납니다. Decorator는 같은 인터페이스를 구현하며 다른 객체를 감싸 동작을 확장합니다. Unity에서는 일반 C# 객체로 장식자를 만들고 MonoBehaviour가 그 객체를 조립하는 방식이 적합합니다. MonoBehaviour를 new 하거나 의존성 전달 생성자로 직접 만들지 않습니다.
 
-<br><br>
+![기본 공격을 감싸는 두 장식자의 실행 순서](/assets/images/editorial/unity-decorator-composition.svg)
 
-### 유니티 이벤트 시스템과의 비교
----
-유니티는 자체적인 이벤트 시스템을 제공합니다. <br>
-관찰자 패턴은 더욱 유연하고 확장성이 뛰어나지만, 간단한 이벤트 처리에는 유니티 이벤트 시스템을 사용하는 것이 더 간편할 수 있습니다.
+## 예제: 공격 값 조합
 
-<br>
+~~~csharp
+using UnityEngine;
 
-### 장점
----
-* 유연성: 런타임에 동적으로 기능을 추가하거나 제거할 수 있습니다.
-* 확장성: 새로운 기능을 추가하기 위해 기존 코드를 수정할 필요가 없습니다.
-* 재사용성: 다양한 객체에 동일한 장식자를 적용할 수 있습니다.
-
-<br>
-
-### 단점
----
-* 복잡성: 코드가 다소 복잡해질 수 있습니다.
-* 성능 오버헤드: 여러 개의 장식자가 겹쳐질 경우 성능이 저하될 수 있습니다.
-
-<br>
-
-### 활용 예시
----
-* 게임 오브젝트에 다양한 효과 추가: 무기에 데미지 증가, 범위 공격 등의 효과를 추가할 수 있습니다.
-* 네트워크 통신: 패킷 암호화, 압축 등의 기능을 추가할 수 있습니다.
-* 로그 기록: 메서드 실행 시간 측정, 로그 기록 등을 추가할 수 있습니다.
-
-<br>
-
-
-## 사용법
----
-
-1. 컴포넌트 인터페이스 정의:
-
-```C#
-public interface IComponent
+public interface IDamage
 {
-    void DoSomething();
-}
-```
-<br>
-
-2. 기본 컴포넌트 구현:
-
-```C#
-public class BaseComponent : MonoBehaviour, IComponent
-{
-    public virtual void DoSomething()
-    {
-        Debug.Log("BaseComponent: DoSomething");
-    }
-}
-```
-<br>
-
-3. 장식자 클래스 구현:
-```C#
-public class Decorator : MonoBehaviour, IComponent
-{
-    private IComponent component;
-
-    public Decorator(IComponent component)
-    {
-        this.component = component;
-    }
-
-    public virtual void DoSomething()
-    {
-        component.DoSomething();
-        // 추가 기능
-        Debug.Log("Decorator: Additional functionality");
-    }
-}
-```
-
-4. 다양한 장식자 클래스 생성:
-```C#
-public class LoggingDecorator : Decorator
-{
-    public LoggingDecorator(IComponent component) : base(component) {}
-
-    public override void DoSomething()
-    {
-        Debug.Log("Logging before");
-        base.DoSomething();
-        Debug.Log("Logging after");
-    }
+    int Calculate();
 }
 
-public class TimingDecorator : Decorator
+public sealed class BasicDamage : IDamage
 {
-    public TimingDecorator(IComponent component) : base(component) {}
+    public int Calculate() => 10;
+}
 
-    public override void DoSomething()
+public sealed class AddDamage : IDamage
+{
+    private readonly IDamage inner;
+    private readonly int bonus;
+    public AddDamage(IDamage inner, int bonus)
     {
-        Stopwatch stopwatch = new Stopwatch();
-        stopwatch.Start();
-        base.DoSomething();
-        stopwatch.Stop();
-        Debug.Log($"Elapsed time: {stopwatch.ElapsedMilliseconds}ms");
+        this.inner = inner;
+        this.bonus = bonus;
+    }
+    public int Calculate() => inner.Calculate() + bonus;
+}
+
+public sealed class MultiplyDamage : IDamage
+{
+    private readonly IDamage inner;
+    private readonly int factor;
+    public MultiplyDamage(IDamage inner, int factor)
+    {
+        this.inner = inner;
+        this.factor = factor;
+    }
+    public int Calculate() => inner.Calculate() * factor;
+}
+
+// DamageDemo.cs
+public sealed class DamageDemo : MonoBehaviour
+{
+    private void Start()
+    {
+        IDamage damage = new MultiplyDamage(
+            new AddDamage(new BasicDamage(), 5), 2);
+        Debug.Log(damage.Calculate()); // 30
+        IDamage reversed = new AddDamage(
+            new MultiplyDamage(new BasicDamage(), 2), 5);
+        Debug.Log(reversed.Calculate()); // 25
     }
 }
-```
+~~~
 
-<br><br>
+빈 GameObject에 DamageDemo를 붙이고 Play 모드의 콘솔에서 30과 25를 확인합니다. 이 예시의 장식자는 일반 클래스이므로 MonoBehaviour의 생성 규칙과 충돌하지 않습니다. 작성 환경에서는 Unity Editor 실행을 확인하지 않았으므로 실제 프로젝트의 Play 모드에서 검증합니다.
+
+## 순서와 수명 정책
+
+장식 순서는 연산 결과를 바꿀 수 있으므로 고정 규칙을 정합니다. 예를 들어 기본 피해에 덧셈 효과를 먼저 적용하고 곱셈 효과를 나중에 적용할지 결정합니다. 버프 종료 시 체인에서 해당 효과를 제거해야 하는 시스템이라면 현재 장식자 연결을 재구성하거나 효과 목록으로부터 체인을 다시 빌드합니다.
+
+| 패턴 | 차이 |
+|---|---|
+| Decorator | 같은 인터페이스를 유지하며 기능을 감쌈 |
+| Strategy | 알고리즘을 교체 |
+| Observer / UnityEvent | 사건을 여러 구독자에게 알림 |
+| Component | Unity 오브젝트에 행동 모듈을 부착 |
+
+복잡한 조합이 없는 기능에는 독립 Component가 더 단순할 수 있습니다. Unity의 Update에서 매 프레임 장식자 객체를 만들면 GC 할당이 발생하므로 상태 변화 시에만 재구성합니다.
+
+[Decorator Pattern의 일반 구조](/design%20pattern/decorator/)
 
 [Top](#){: .btn .btn--primary }{: .align-right}

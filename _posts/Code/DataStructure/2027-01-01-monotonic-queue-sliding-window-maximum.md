@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 01:18:50 +0900
-last_modified_at: 2027-01-01 01:18:50 +0900
+last_modified_at: 2027-01-02
 permalink: /data-structure/monotonic-queue-sliding-window-maximum/
 ---
 
@@ -76,7 +76,50 @@ for _ in range(1000):
 
 최댓값 외에 최솟값은 비교 방향을 바꾸어 구현할 수 있다. 실시간 센서의 최근 k개 측정값 최대/최소를 추적할 수 있지만 시간 기반 창은 고정 개수 창과 다르므로 timestamp 기준 만료 정책을 구성해야 한다. 중앙값이나 임의 순위 통계에는 단조 큐만으로 충분하지 않다.
 
+## 5. 인덱스별 덱 상태를 따라가 보기
+
+![길이 3의 창에서 오래된 후보와 작은 후보를 제거하는 과정](/assets/images/editorial/monotonic-window-trace.svg)
+
+입력 [4, 2, 2, 6, 1]의 길이 3 창을 예로 들면 다음과 같습니다. 덱의 원소는 값이 아니라 인덱스입니다.
+
+| i | 입력 값 | 후보 인덱스 | 완성된 창 최댓값 |
+|---|---:|---|---:|
+| 0 | 4 | [0] | - |
+| 1 | 2 | [0,1] | - |
+| 2 | 2 | [0,2] | 4 |
+| 3 | 6 | [3] | 6 |
+| 4 | 1 | [3,4] | 6 |
+
+i=3에서 인덱스 0은 만료되고 인덱스 2는 더 큰 6에 밀려 사라집니다. 매 순간 덱의 인덱스가 증가하고 값은 엄격히 감소함을 확인할 수 있습니다.
+
+## 6. 최솟값과 최댓값으로 최근 변동 폭 구하기
+
+~~~python
+from collections import deque
+
+def sliding_span(a, k):
+    if not 1 <= k <= len(a):
+        raise ValueError("invalid window")
+    hi, lo, out = deque(), deque(), []
+    for i, x in enumerate(a):
+        while hi and hi[0] <= i-k: hi.popleft()
+        while lo and lo[0] <= i-k: lo.popleft()
+        while hi and a[hi[-1]] <= x: hi.pop()
+        while lo and a[lo[-1]] >= x: lo.pop()
+        hi.append(i)
+        lo.append(i)
+        if i >= k-1:
+            out.append(a[hi[0]] - a[lo[0]])
+    return out
+
+assert sliding_span([4,2,2,6,1], 3) == [2,4,5]
+~~~
+
+센서 노이즈, 최근 가격 변동 폭 등에서 사용할 수 있습니다. 최댓값 및 최솟값의 두 덱은 각각 O(k)만 저장하므로 전체 복잡도는 여전히 O(n) 시간과 O(k) 보조 공간입니다. 입력값의 순서가 일관된 비교를 지원해야 하며 NaN처럼 비교가 부분적으로만 정의되는 값을 사전에 처리해야 합니다.
+
 ## 참고 자료
 
 - [Python collections.deque](https://docs.python.org/3/library/collections.html#collections.deque)
 - [Lemire, Streaming Maximum-Minimum Filter Using No More than Three Comparisons per Element (2006)](https://arxiv.org/abs/cs/0610046)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

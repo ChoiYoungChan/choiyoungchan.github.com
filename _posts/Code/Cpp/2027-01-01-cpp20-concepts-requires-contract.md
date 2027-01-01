@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:31:06 +0900
-last_modified_at: 2027-01-01 00:31:06 +0900
+last_modified_at: 2027-01-02
 permalink: /cpp/cpp20-concepts-requires-contract/
 ---
 
@@ -89,7 +89,54 @@ HasSize를 만족하는 타입에는 더 제약된 오버로드가 선택될 수
 
 Concept은 정적 인터페이스 계약을 명확히 표현하지만 동작의 정확성을 증명하지는 않는다. 정렬 비교자가 strict weak ordering을 실제로 만족하는지처럼 의미적 요구사항은 별도 테스트와 설계가 필요하다.
 
+## 5. 복합 요구사항과 정상·실패 타입 테스트
+
+![제약 조건 검사에서 오버로드 선택으로 이어지는 과정](/assets/images/editorial/cpp-concepts-contract.svg)
+
+HasSize처럼 표현식의 유효성을 보는 Concept을 조합해 읽기 전용 크기 조회 인터페이스를 표현할 수 있습니다. 배열과 다른 범위를 함께 지원하려면 std::ranges::sized_range 같은 표준 계약을 검토합니다.
+
+~~~cpp
+#include <concepts>
+#include <type_traits>
+#include <cassert>
+#include <string>
+
+template<class T>
+concept Number = std::integral<T> && !std::same_as<std::remove_cv_t<T>,bool>;
+
+template<Number T>
+constexpr T zero() { return T{0}; }
+
+template<class T>
+concept HasEmpty = requires(const T& x) {
+    { x.empty() } -> std::convertible_to<bool>;
+};
+
+template<class T>
+const char* kind(const T&) { return "other"; }
+
+template<HasEmpty T>
+const char* kind(const T&) { return "container"; }
+
+int main() {
+    static_assert(Number<int>);
+    static_assert(!Number<bool>);
+    static_assert(!Number<const bool>);
+    static_assert(zero<long>() == 0);
+    static_assert(HasEmpty<std::string>);
+    static_assert(!HasEmpty<int>);
+    assert(std::string(kind(std::string("a"))) == "container");
+    assert(std::string(kind(42)) == "other");
+}
+~~~
+
+기존의 제약 대상만 검사하는 requires 표현식은 오버로드 선택에서 유용합니다. C++20 빌드 옵션으로 컴파일합니다. 제약을 만족하는데도 함수 본문에서 추가 연산을 요구하면 오류는 다시 본문에서 발생하므로 실제 구현에서 필요로 하는 연산과 Concept을 함께 검토합니다.
+
+주의: Number는 std::remove_cv_t<T>로 const/volatile을 제거하여 bool 계열을 제외합니다. 참조 타입까지 정규화할 필요가 있는 인터페이스에서는 std::remove_cvref_t<T>를 고려합니다.
+
 ## 참고 자료
 
 - [C++ 표준 초안: Template constraints](https://eel.is/c++draft/temp.constr)
 - [C++ 표준 초안: Requires expressions](https://eel.is/c++draft/expr.prim.req)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:25:16 +0900
-last_modified_at: 2027-01-01 00:25:16 +0900
+last_modified_at: 2027-01-02
 permalink: /tarkenil-office/tarkenil-office-markdown-technical-documentation/
 ---
 
@@ -66,6 +66,37 @@ Markdown 문서에 포함된 이미지가 로컬 상대 경로를 사용한다�
 
 문서 업데이트 시 변경된 항목이 원본 Markdown과 배포 PDF에 일관되게 반영됐는지 확인한다. 여러 언어로 번역할 경우 코드, 명령어 및 경로는 문법이 유지되도록 별도로 검증한다.
 
+## 4. 기술 문서의 재현 가능한 산출물 확인
+
+![Markdown 원본, 입력 및 테스트, PDF 배포본 연결](/assets/images/editorial/office-markdown-validation.svg)
+
+가상의 CSV Import 문서에서 정상 입력과 누락된 SKU 입력을 실제로 구분하는 간단한 예제입니다. 코드 파일과 테스트 결과를 원본 Markdown과 함께 버전 관리합니다.
+
+~~~python
+from io import StringIO
+import csv
+
+def import_rows(text):
+    rows = list(csv.DictReader(StringIO(text)))
+    if any(not row.get("SKU") for row in rows):
+        raise ValueError("SKU required")
+    return [row["SKU"] for row in rows]
+
+assert import_rows("SKU,Quantity\nP01,2\n") == ["P01"]
+try:
+    import_rows("SKU,Quantity\n,2\n")
+except ValueError as e:
+    print("Expected:", e)
+else:
+    raise AssertionError("Missing SKU should fail")
+~~~
+
+이 코드의 실행 결과로 검증할 것은 정상 입력의 반환값과 예외 처리입니다. 제품의 실제 가져오기 구현이나 성능 평가 결과는 아닙니다. 실행한 Python 버전, 코드 커밋, 입력 파일의 버전과 예상 출력 등 근거를 함께 남깁니다.
+
+배포 PDF를 만든 후 화면에서 제목 계층, 긴 코드 줄, 표의 나뉨, 이미지 표시 및 클릭 링크를 확인합니다. 원본이 변경됐는데 과거 PDF 링크를 전달하고 있지는 않은지 체크리스트에 넣으면 재작업을 줄일 수 있습니다.
+
+Tarkenil Office의 구체적인 Markdown·PDF 기능은 개발 상태이며 공식 공개된 기능을 별도로 확인해야 합니다.
+
 ## Tarkenil Office의 개발 방향
 
 Tarkenil Office는 Markdown, 문서, 데이터 정리 및 PDF 활용 사이의 전환을 효율화하는 것을 지향하는 개발 중인 데스크톱 오피스 소프트웨어다. 개발자와 비개발자가 서로 다른 파일 형식을 사용하더라도 내용과 수치가 일관되어야 한다.
@@ -75,3 +106,5 @@ Tarkenil Office는 Markdown, 문서, 데이터 정리 및 PDF 활용 사이의 �
 **[Tarkenil Office 관련 문의](https://tarkenil.com/pages/contact)**
 
 [공개 제품 목록](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

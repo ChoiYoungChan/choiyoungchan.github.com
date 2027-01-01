@@ -11,109 +11,81 @@ toc: true
 toc_sticky: true
  
 date: 2024-09-07
-last_modified_at: 2024-09-07
+last_modified_at: 2027-01-02
 ---
 
-# 파이썬 조건문 if, elif, else 완벽 가이드: 프로그램 흐름 제어의 핵심, 초보자도 쉽게 이해하는 방법
+## 조건문은 프로그램의 분기점입니다
 
-파이썬의 `if`, `elif`, `else`는 조건문으로, 프로그램의 흐름을 제어하는 데 사용됩니다. 특정 조건이 참(True)인지 거짓(False)인지에 따라 실행되는 코드를 결정하여 다양한 상황에 유연하게 대처할 수 있도록 도와줍니다. 이 글에서는 `if`, `elif`, `else` 조건문의 개념, 사용법, 다양한 활용법을 예제 코드와 함께 자세히 설명합니다.
+파이썬의 if, elif, else는 조건을 위에서 아래로 검사하고 처음 참이 된 블록 하나를 실행합니다. 모든 조건이 거짓이면 else가 실행됩니다. else는 선택 사항입니다. 독립된 if 여러 개는 각 조건을 모두 검사한다는 점이 다릅니다.
 
-## 1. if 문: 기본 조건 판단
+![조건식의 평가와 분기](/assets/images/editorial/python-if-elif-else.svg)
 
-`if` 문은 가장 기본적인 조건문으로, 주어진 조건이 참(True)일 때 특정 코드를 실행합니다.
+## 1. 조건을 선택하는 순서
 
-```python
-score = 80
+~~~python
+def grade(score):
+    if not 0 <= score <= 100:
+        raise ValueError("score must be between 0 and 100")
+    if score >= 90:
+        return "A"
+    elif score >= 80:
+        return "B"
+    elif score >= 70:
+        return "C"
+    elif score >= 60:
+        return "D"
+    else:
+        return "F"
 
-if score >= 60:
-    print("합격입니다.")
-```
+assert grade(90) == "A"
+assert grade(80) == "B"
+assert grade(79) == "C"
+assert grade(0) == "F"
+~~~
 
-위 예제에서 `score`가 60 이상이면 "합격입니다."가 출력됩니다.
+경계값 90은 A에 포함되고 89는 B입니다. 만약 score >= 60을 첫 조건에 배치한다면 90도 D가 됩니다. 넓은 조건이 좁은 조건보다 먼저 실행되지 않도록 순서를 점검합니다.
 
-## 2. else 문: if 조건이 거짓일 때 실행
+## 2. if 두 개와 elif의 차이
 
-`else` 문은 `if` 문의 조건이 거짓(False)일 때 실행되는 코드를 정의합니다.
+~~~python
+n = 12
+labels = []
+if n % 2 == 0:
+    labels.append("even")
+if n % 3 == 0:
+    labels.append("multiple of 3")
+assert labels == ["even", "multiple of 3"]
+~~~
 
-```python
-score = 40
+두 속성을 모두 확인해야 하므로 독립 if가 맞습니다. 서로 배타적인 상태(등급, 배송 요금 구간)는 elif를 사용합니다. and와 or는 단락 평가를 하므로 오른쪽 표현식이 평가되지 않을 수 있습니다.
 
-if score >= 60:
-    print("합격입니다.")
-else:
-    print("불합격입니다.")
-```
+## 3. 실무에서 만나는 입력 검증
 
-위 예제에서 `score`가 60 미만이므로 "불합격입니다."가 출력됩니다.
+~~~python
+def shipping_fee(text):
+    try:
+        amount = int(text)
+    except ValueError:
+        return "금액 형식 오류"
+    if amount < 0:
+        return "음수 금액 오류"
+    elif amount >= 50000:
+        return 0
+    else:
+        return 3000
 
-## 3. elif 문: 여러 조건 판단
+assert shipping_fee("50000") == 0
+assert shipping_fee("49999") == 3000
+assert shipping_fee("abc") == "금액 형식 오류"
+assert shipping_fee("-1") == "음수 금액 오류"
+~~~
 
-`elif` 문은 여러 개의 조건을 순차적으로 판단해야 할 때 사용됩니다. `elif`는 "else if"의 줄임말로, 앞선 `if` 또는 `elif` 조건이 거짓일 때 다음 조건을 검사합니다.
+정수 변환과 사업 규칙을 구분하여 예외를 처리합니다. 예제는 가상의 배송 정책이며 실제 결제 시스템은 통화·세금·할인·주문 상태를 확인해야 합니다.
 
-```python
-score = 75
+## 4. Truthiness와 None
 
-if score >= 90:
-    print("A학점")
-elif score >= 80:
-    print("B학점")
-elif score >= 70:
-    print("C학점")
-else:
-    print("D학점")
-```
+Python 조건은 bool 타입만 허용하지 않습니다. 빈 문자열, 빈 컨테이너, 숫자 0, None은 거짓으로 평가될 수 있습니다. 예를 들어 주문 수량 0이 의미 있는 값이라면 if not quantity만으로 누락을 판단하지 않고 quantity is None인지 구분합니다. 비교 연산 ==과 할당 =을 혼동하지 않으며 들여쓰기는 동일한 규칙으로 유지합니다.
 
-위 예제에서 `score`가 70 이상 80 미만이므로 "C학점"이 출력됩니다.
-
-## 4. if, elif, else 문 활용 예시
-
-### 4.1. 홀수/짝수 판별
-
-```python
-num = int(input("정수를 입력하세요: "))
-
-if num % 2 == 0:
-    print("짝수입니다.")
-else:
-    print("홀수입니다.")
-```
-
-### 4.2. 온도에 따른 메시지 출력
-
-```python
-temperature = float(input("온도를 입력하세요: "))
-
-if temperature >= 30:
-    print("너무 더워요!")
-elif temperature >= 20:
-    print("적당한 날씨네요.")
-else:
-    print("조금 춥네요.")
-```
-
-### 4.3. 로그인 프로그램
-
-```python
-username = input("사용자 이름을 입력하세요: ")
-password = input("비밀번호를 입력하세요: ")
-
-if username == "admin" and password == "1234":
-    print("로그인 성공!")
-elif username == "admin":
-    print("비밀번호가 틀렸습니다.")
-else:
-    print("등록되지 않은 사용자입니다.")
-```
-
-## 5. 주의사항
-
-* `if`, `elif`, `else` 문은 들여쓰기를 사용하여 코드 블록을 구분합니다. 들여쓰기가 잘못되면 오류가 발생할 수 있습니다.
-* `elif` 문은 `if` 문 뒤에만 사용할 수 있으며, `else` 문은 마지막에 한 번만 사용할 수 있습니다.
-* 조건식은 참(True) 또는 거짓(False)을 반환하는 표현식이어야 합니다.
-
-## 6. 결론
-
-`if`, `elif`, `else` 조건문은 프로그램의 흐름을 제어하는 데 필수적인 요소입니다.
-<br><br>
+[Python 공식 튜토리얼: 제어 흐름 도구](https://docs.python.org/3/tutorial/controlflow.html)
 
 [Top](#){: .btn .btn--primary }{: .align-right}
