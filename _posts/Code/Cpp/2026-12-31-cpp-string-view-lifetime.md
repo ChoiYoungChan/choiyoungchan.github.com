@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /cpp/cpp-string-view-lifetime/
 ---
 
@@ -108,7 +108,45 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -g \
 - 원본의 변경과 함께 제공하는 view라면 무효화 규칙을 문서화.
 - 복사 최적화보다 소유권과 수명 계약을 먼저 정한다.
 
+
+## API 경계에서 view와 소유 문자열 선택
+
+![API 경계에서 view와 소유 문자열 선택](/assets/images/editorial/cpp-cpp-string-view-lifetime-deep-dive.svg)
+
+예를 들어 CSV에 가까운 간단한 쉼표 구분 문자열을 파싱한 뒤 값들을 작업 큐에 저장한다고 가정합니다. 입력 버퍼는 함수 호출 동안만 유효할 수 있으므로 내부 토큰 탐색은 view, 반환 결과는 string으로 선택합니다. 따옴표와 줄바꿈을 허용하는 CSV에는 이 방식 대신 정식 CSV 파서를 사용해야 합니다.
+
+~~~cpp
+#include <cassert>
+#include <string>
+#include <string_view>
+#include <vector>
+std::vector<std::string> split_owned(std::string_view s) {
+    std::vector<std::string> out;
+    while (true) {
+        auto i=s.find(',');
+        out.emplace_back(s.substr(0,i));
+        if(i==std::string_view::npos) break;
+        s.remove_prefix(i+1);
+    }
+    return out;
+}
+int main() {
+    auto fields=split_owned(std::string("alpha,,beta,"));
+    assert(fields.size()==4 && fields[1].empty() && fields[3].empty());
+    std::string input="ABC:DEF";
+    std::string_view part(input.data(),3);
+    assert(part=="ABC" && part.size()==3);
+    assert(part.data()[3]==':'); // not a C string of length 3
+    std::string owned(part);
+    assert(owned.c_str()[3]=='\0');
+}
+~~~
+
+빈 필드와 뒤쪽 구분자까지 보존하고 임시 string을 전달해도 반환된 문자열의 수명이 유지됩니다. data() 포인터로 C API에 넘기면 ABC 뒤의 ':'까지 읽을 수 있는 이유는 view 길이 3과 원본 널 종료 위치가 다르기 때문입니다. 길이를 받는 API에만 포인터와 size를 함께 전달하고 널 종료가 필요한 경우 string으로 변환합니다. 블록 메모리 위의 view는 원본 free/realloc 이후 사용해서는 안 됩니다. 속도 비교는 같은 입력·같은 소유권 계약끼리 비교해야 하며, 소유 결과가 필요한 시스템에서 view 반환만 비교하면 불공정합니다.
+
 ## 참고 자료
 
 - [C++ 표준 초안: basic_string_view](https://eel.is/c++draft/string.view)
 - [Clang AddressSanitizer 문서](https://clang.llvm.org/docs/AddressSanitizer.html)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

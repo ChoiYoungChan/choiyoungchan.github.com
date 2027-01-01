@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /ai/llm-tool-calling-idempotency/
 ---
 
@@ -117,7 +117,41 @@ PENDING → RUNNING → SUCCEEDED
 
 모델의 도구 선택 능력과 애플리케이션이 중복 없이 정확히 실행하는 능력은 별개입니다. 안정적인 AI 에이전트를 개발하려면 실행 단계에 상태 관리와 결과 검증 구조를 두어야 합니다.
 
+
+## 영속 작업 ID와 UNKNOWN 상태 재조정
+
+![영속 작업 ID와 UNKNOWN 상태 재조정](/assets/images/editorial/ai-llm-tool-calling-idempotency-deep-dive.svg)
+
+작업 ID는 모델이 매번 새로 만드는 임의 ID보다 애플리케이션이 논리적 업무 요청에 연결해 보존하는 것이 중요합니다. 같은 고객의 서로 다른 두 주문을 입력 텍스트가 같다는 이유로 하나로 합치면 안 됩니다. SQLite의 유일 키와 입력 해시로 중복 예약을 막는 학습용 예제입니다.
+
+~~~python
+import sqlite3, json, hashlib
+db=sqlite3.connect(":memory:")
+db.executescript("CREATE TABLE jobs(key TEXT PRIMARY KEY, hash TEXT, state TEXT, result TEXT);")
+def claim(key, args):
+    fingerprint=hashlib.sha256(json.dumps(args,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    with db:
+        inserted=db.execute("INSERT OR IGNORE INTO jobs VALUES(?,?,?,NULL)",(key,fingerprint,"RUNNING")).rowcount
+        h,state,result=db.execute("SELECT hash,state,result FROM jobs WHERE key=?",(key,)).fetchone()
+        if h!=fingerprint: raise ValueError("key reused")
+        return (bool(inserted),state,result)
+assert claim("tenant1/job1",{"title":"A"})==(True,"RUNNING",None)
+assert claim("tenant1/job1",{"title":"A"})==(False,"RUNNING",None)
+with db: db.execute("UPDATE jobs SET state='UNKNOWN' WHERE key=? AND state='RUNNING'",("tenant1/job1",))
+assert claim("tenant1/job1",{"title":"A"})==(False,"UNKNOWN",None)
+# reconciliation found external report ID, never blindly repeat creation
+with db: db.execute("UPDATE jobs SET state='SUCCEEDED',result=? WHERE key=? AND state='UNKNOWN'",("R42","tenant1/job1"))
+assert claim("tenant1/job1",{"title":"A"})==(False,"SUCCEEDED","R42")
+try: claim("tenant1/job1",{"title":"different"})
+except ValueError: pass
+else: raise AssertionError("input conflict")
+~~~
+
+첫 호출만 실행 권한을 얻고 동일 키 두 번째 호출은 기존 RUNNING을 받습니다. 외부 결과를 잃으면 UNKNOWN에 머물며 확인 후 R42를 기록합니다. 다른 입력으로 같은 ID를 재사용하면 오류입니다. 실제 운영은 여러 연결과 worker를 다루므로 트랜잭션 격리, 임대 만료, fencing generation, tenant별 고유 키를 적용합니다. 외부 생성 성공과 DB 기록 사이의 원자성은 유일 키만으로 보장되지 않으므로 downstream 멱등 키 또는 결과 조회가 필요합니다. 개인정보가 포함된 요청의 해시·로그는 접근과 보존 범위를 제한합니다.
+
 ## 참고 자료
 
 - [OpenAI API: Function calling](https://developers.openai.com/api/docs/guides/function-calling)
 - [Python SQLite 트랜잭션과 롤백](/python/python-sqlite3-transaction-rollback/)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

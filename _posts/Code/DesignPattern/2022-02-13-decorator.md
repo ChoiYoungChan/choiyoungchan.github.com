@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2022-02-13
-last_modified_at: 2022-02-13
+last_modified_at: 2027-01-02
 ---
 
 ## 데코레이터 패턴이란?
@@ -137,5 +137,48 @@ int main() {
 ```
 
 <br><br>
+
+[Top](#){: .btn .btn--primary }{: .align-right}
+
+## 컴포넌트 소유권과 데코레이터 순서
+
+![컴포넌트 소유권과 데코레이터 순서](/assets/images/editorial/designpattern-decorator-deep-dive.svg)
+
+원래 코드는 세 개의 raw pointer를 각각 삭제하므로 래퍼가 가리키는 객체의 수명에 신경 써야 합니다. 래퍼가 내부 객체를 소유한다는 규칙을 명확히 하고 unique_ptr로 표현할 수 있습니다. 커피 가격은 부동소수점 달러 대신 정수 cents로 계산합니다.
+
+~~~cpp
+#include <cassert>
+#include <memory>
+#include <string>
+#include <utility>
+struct Coffee {
+    virtual int cents() const=0;
+    virtual std::string description() const=0;
+    virtual ~Coffee()=default;
+};
+struct Base:Coffee {
+    int cents() const override{return 100;}
+    std::string description() const override{return "coffee";}
+};
+class AddOn:public Coffee {
+    std::unique_ptr<Coffee> inner;
+    int extra;
+    std::string name;
+public:
+    AddOn(std::unique_ptr<Coffee> c,int e,std::string n):
+        inner(std::move(c)),extra(e),name(std::move(n)) {}
+    int cents() const override{return inner->cents()+extra;}
+    std::string description() const override{return inner->description()+", "+name;}
+};
+int main(){
+    std::unique_ptr<Coffee> c=std::make_unique<Base>();
+    c=std::make_unique<AddOn>(std::move(c),50,"milk");
+    c=std::make_unique<AddOn>(std::move(c),20,"sugar");
+    assert(c->cents()==170 && c->description()=="coffee, milk, sugar");
+}
+~~~
+
+최종 170 cents이며 바깥쪽 객체가 안쪽 객체를 연쇄적으로 폐기합니다. 위 코드는 null이 아닌 구성 요소만 전달한다는 전제가 있고 외부 입력에 따라 생성한다면 생성자에서 null 및 금액 범위를 검사합니다. 순서가 중요한 예로 Write stream의 압축→암호화는 암호화→압축과 결과가 다릅니다. mock을 이용해 호출 직전/직후 순서를 기록하고 실패가 발생해도 자원 정리가 되는지 확인합니다. Proxy는 보통 접근 제어/지연 초기화가 목적이고 Decorator는 동일 인터페이스로 기능을 조합하는 것이 목적입니다. 단순한 데이터 변환이라면 함수 composition도 고려합니다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

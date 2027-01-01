@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /ai/ai-json-output-validation/
 ---
 
@@ -117,3 +117,43 @@ AI의 생성 역할과 애플리케이션의 검증·저장 역할을 분리하�
 
 - [Python 공식 문서: json](https://docs.python.org/3/library/json.html)
 - [AI가 작성한 코드 검증: Git diff와 단위 테스트](/ai/ai-coding-git-diff-test/)
+
+## 중복 키와 비표준 JSON 상수까지 거부하기
+
+![중복 키와 비표준 JSON 상수까지 거부하기](/assets/images/editorial/ai-ai-json-output-validation-deep-dive.svg)
+
+일반 json.loads는 중복 키가 있을 때 뒤 값을 남기고, 기본 설정에서는 NaN이나 Infinity 같은 표준 JSON이 아닌 상수도 파싱합니다. 위 validate_reply는 최종 구조를 확인하지만 중복 키 자체는 알아채지 못합니다. 아래 보강 코드는 원문에서 중복과 비표준 상수를 검출한 뒤 계약 검증기를 재사용합니다.
+
+~~~python
+def unique_pairs(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result: raise ValueError("duplicate key: "+key)
+        result[key]=value
+    return result
+def reject_constant(value):
+    raise ValueError("non-JSON constant: "+value)
+def strict_reply(raw):
+    if len(raw.encode("utf-8"))>10000: raise ValueError("too large")
+    try:
+        data=json.loads(raw,object_pairs_hook=unique_pairs,parse_constant=reject_constant)
+    except RecursionError as e:
+        raise ValueError("nesting too deep") from e
+    return validate_reply(json.dumps(data,ensure_ascii=False))
+assert strict_reply('{"category":"billing","priority":2,"summary":"invoice"}')["priority"]==2
+for raw in [
+    '{"category":"billing","priority":1,"priority":5,"summary":"x"}',
+    '{"category":"billing","priority":NaN,"summary":"x"}',
+    '{"category":"billing","priority":true,"summary":"x"}',
+    '{"category":"billing","priority":2,"summary":" "}'
+]:
+    try: strict_reply(raw)
+    except ValueError: pass
+    else: raise AssertionError(raw)
+print("strict structural checks passed")
+~~~
+
+정상 1건과 오류 4건을 검사합니다. 이 방법은 예제를 간결하게 유지하기 위해 재직렬화 후 재파싱합니다. 실제 처리 경로에서는 파싱과 객체 검증을 별개 함수로 분리하여 한 번만 파싱하는 편이 효율적입니다. 바이트 제한은 HTTP 응답을 읽는 단계에서도 적용하고 깊이·시간 제한은 파서·런타임 정책으로 설계합니다. summary가 실제 문의 내용을 반영하는지는 JSON Schema만으로 검증할 수 없습니다. 샘플 원문과 근거를 대조하여 사실 오류와 계약 오류를 구분하고, 실패 횟수·수정 요청 비용·수동 검토 비율을 따로 관리합니다.
+
+
+[Top](#){: .btn .btn--primary }{: .align-right}

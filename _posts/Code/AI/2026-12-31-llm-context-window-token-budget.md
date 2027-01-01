@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /ai/llm-context-window-token-budget/
 ---
 
@@ -108,8 +108,43 @@ print(len(encoding.encode(text)))
 
 요약에만 의존하면 예외 조건이나 숫자가 누락될 수 있습니다. 원문과 실제 실행 결과에 다시 접근할 수 있는 구조가 필요합니다. 컨텍스트 최적화의 목적은 정보를 무조건 줄이는 것이 아니라 정확도에 필요한 정보를 유지하며 불필요한 반복 입력을 줄이는 것입니다.
 
+
+## 토큰 예산을 제약 조건 최적화로 표현하기
+
+![토큰 예산을 제약 조건 최적화로 표현하기](/assets/images/editorial/ai-llm-context-window-token-budget-deep-dive.svg)
+
+문서별 관련성 점수가 독립적으로 더해진다는 가정 아래 0/1 knapsack 문제로 모델링할 수 있습니다. 4개 문서에서는 모든 조합을 비교해 탐욕 선택과 차이를 확인합니다.
+
+~~~python
+from itertools import combinations
+docs=[("A",800,.95),("B",1700,.90),("C",900,.80),("D",400,.60)]
+limit=2500
+def choose_exact(items,limit):
+    best=(0,0,[])
+    for n in range(len(items)+1):
+        for subset in combinations(items,n):
+            length=sum(x[1] for x in subset)
+            score=sum(x[2] for x in subset)
+            if length<=limit and (score,-length)>(best[0],-best[1]):
+                best=(score,length,[x[0] for x in subset])
+    return best
+score,length,ids=choose_exact(docs,limit)
+assert ids==["A","C","D"] and length==2100
+print(ids,length,round(score,2))
+# Example rates only, not actual provider pricing
+rate_in,rate_out=2,8
+cost=(6000*rate_in+1000*rate_out)/1_000_000
+assert cost==.02
+~~~
+
+A+B는 2,500토큰, 점수 1.85인 반면 A+C+D는 2,100토큰, 점수 2.35입니다. 다만 검색 점수의 합이 실제 답변 품질을 보장하지 않습니다. 비슷한 내용의 중복 문서를 선택하면 실제 정보량이 적으므로 다변화, 근거 커버리지, 필요한 문서 우선순위를 고려합니다. 후보가 많으면 정확 열거는 O(2^n)이므로 토큰 용량을 적절한 단위로 구간화한 DP 또는 휴리스틱을 사용합니다.
+
+비용은 입력 토큰×입력 단가 + 출력 토큰×출력 단가에 캐시/도구 등의 별도 요금을 추가합니다. 위 코드는 백만 토큰당 가상 $2/$8을 사용한 예시로 총 $0.02이며 실제 모델 가격이 아닙니다. 요청을 압축하더라도 출력 예약량과 도구 명세, 시스템 메시지 등 모델 공급자별 제한을 확인합니다. 긴 문서에서 근거가 누락되지 않도록 골든 테스트에서 정답률·인용 정확도·비용을 함께 비교하세요.
+
 ## 참고 자료
 
 - [OpenAI API: Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
 - [OpenAI tiktoken](https://github.com/openai/tiktoken)
 - [RAG 문서 분할과 출처 관리](/ai/rag-chunking-source-attribution/)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

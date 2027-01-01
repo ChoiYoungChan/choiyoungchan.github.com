@@ -11,12 +11,12 @@ toc: true
 toc_sticky: true
  
 date: 2024-11-12
-last_modified_at: 2024-11-12
+last_modified_at: 2027-01-02
 ---
 
 ## 병렬 분산 처리(Parallel Distributed Processing)의 개념
 ---
-PDP는 여러 개의 프로세서를 사용하여 하나의 작업을 동시에 처리하는 것을 의미합니다. 마치 여러 명의 요리사가 함께 요리하는 것처럼, PDP는 여러 개의 프로세서가 협력하여 작업을 빠르게 완료합니다. PDP는 슈퍼컴퓨터, 클라우드 컴퓨팅 등 다양한 분야에서 활용되는 핵심 기술입니다.
+컴퓨터의 병렬·분산 처리는 여러 처리 단위에서 하나의 작업을 나누어 수행하는 방식입니다. 인지과학의 PDP와 용어를 구분해야 합니다. 마치 여러 명의 요리사가 함께 요리하는 것처럼, PDP는 여러 개의 프로세서가 협력하여 작업을 빠르게 완료합니다. PDP는 슈퍼컴퓨터, 클라우드 컴퓨팅 등 다양한 분야에서 활용되는 핵심 기술입니다.
 <br><br>
 
 ![Image](https://github.com/user-attachments/assets/bac5f1a9-533e-4667-81d1-9ba4d0b0b2e8)
@@ -115,5 +115,38 @@ if rank == 0:
 ```
 
 <br> 
+
+[Top](#){: .btn .btn--primary }{: .align-right}
+
+## 병렬화 비용과 Amdahl의 법칙
+
+![병렬화 비용과 Amdahl의 법칙](/assets/images/editorial/ai-parallel-distributed-processing-deep-dive.svg)
+
+먼저 용어를 구분합니다. 인지과학의 PDP는 연결주의 신경망에서 여러 처리 단위가 병렬로 활성화되며 표현이 분산된다는 개념입니다. 기존 그림은 이 의미를 보여줍니다. 아래의 multiprocessing과 MPI는 컴퓨터 시스템의 병렬·분산 계산 기법이며 동일한 개념은 아닙니다. AI 학습에서는 데이터 병렬, 모델 병렬, 파이프라인 병렬로 계산을 나누지만 gradient 동기화 및 통신이 추가됩니다.
+
+순차 비율 s인 작업을 p개 처리 단위로 실행하면 이상적 가속비는 1/(s+(1-s)/p)입니다. 순차 10%, 4 workers라면 약 3.08배이며 무한 workers의 한계는 10배입니다. 실제에는 프로세스 시작과 직렬화, 네트워크 전송 비용이 추가됩니다.
+
+~~~python
+from concurrent.futures import ProcessPoolExecutor
+from time import perf_counter
+
+def squares(bounds):
+    lo, hi = bounds
+    return sum(i*i for i in range(lo,hi))
+
+if __name__ == "__main__":
+    n=600_000
+    expected=(n-1)*n*(2*n-1)//6
+    for workers in (1,2,4):
+        chunks=[(n*i//workers,n*(i+1)//workers) for i in range(workers)]
+        t=perf_counter()
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            actual=sum(pool.map(squares,chunks))
+        assert actual==expected
+        print(workers,actual,round(perf_counter()-t,4))
+~~~
+
+실행 예시(동일 VM): 1 worker 0.0641초, 2 workers 0.0394초, 4 workers 0.0381초, 총합 71,999,820,000,100,000으로 일치했습니다. 반복 측정의 중앙값으로 판단하는 것이 더 적절합니다. 짧은 작업에서는 프로세스 생성 비용이 더 클 수 있어 벤치마크 시간은 환경마다 다릅니다. MPI 예시 실행 시 mpi4py와 호환 MPI 런타임이 필요하고 rank별 부분합은 reduce(MPI.SUM)로 바로 합칠 수 있습니다. 통신량을 줄이려면 전체 데이터를 매번 전달하지 말고 각 worker가 자기 chunk를 읽도록 구성하며 큰 작업에는 장애 복구와 재시도 중복 처리도 필요합니다. [Python concurrent.futures](https://docs.python.org/3/library/concurrent.futures.html).
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

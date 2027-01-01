@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /python/python-streaming-jsonl-generator/
 ---
 
@@ -106,8 +106,51 @@ tracemalloc.stop()
 
 데이터셋 처리는 모든 객체를 메모리에 보유해야 하는지 먼저 판단하고, 필요하지 않다면 읽기와 변환을 연결한 스트리밍 파이프라인을 선택하는 것이 좋다.
 
+
+## 최대 행 길이 제한과 메모리 측정
+
+![최대 행 길이 제한과 메모리 측정](/assets/images/editorial/python-python-streaming-jsonl-generator-deep-dive.svg)
+
+한 레코드 자체가 매우 크면 파일을 줄 단위로 읽어도 메모리 폭증이 발생할 수 있습니다. 바이너리 readline(size)를 사용해 행 단위 크기 제한을 걸고 초과 행은 다음 줄바꿈까지 작은 조각으로 읽어 버립니다. 이 예제에서는 줄바꿈 포함 128바이트 제한을 사용합니다.
+
+~~~python
+import json, tempfile, tracemalloc
+from pathlib import Path
+def bounded_lines(path,limit=128):
+    with path.open("rb") as f:
+        while True:
+            raw=f.readline(limit+1)
+            if not raw: break
+            if len(raw)>limit:
+                while raw and not raw.endswith(b"\n"):
+                    raw=f.readline(limit+1)
+                yield None
+                continue
+            try: yield json.loads(raw.decode("utf-8"))
+            except (ValueError,UnicodeError): yield None
+with tempfile.TemporaryDirectory() as td:
+    p=Path(td)/"x.jsonl"
+    p.write_bytes(b'{"amount":1}\n'+b'x'*1024+b'\n'+b'{"amount":2}\n')
+    assert list(bounded_lines(p))==[{"amount":1},None,{"amount":2}]
+    p.write_text('{"amount":1}\n'*50000)
+    def peak(fn):
+        tracemalloc.start()
+        result=fn()
+        _,m=tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+        return result,m
+    a,x=peak(lambda:sum(row["amount"] for row in bounded_lines(p)))
+    b,y=peak(lambda:sum(row["amount"] for row in list(bounded_lines(p))))
+    assert a==b==50000 and x<y
+    print("stream peak",x,"list peak",y)
+~~~
+
+큰 오류 행 다음의 정상 레코드가 보존되는지 검증합니다. 이후 50,000개 행에서 streaming sum과 list 누적의 peak Python heap을 잽니다. 실제 한 번의 Python 실행에서 합계는 모두 50,000이었고 스트리밍 peak 6,440바이트, 리스트 peak 11,992,114바이트를 기록했습니다. 환경에 따라 달라집니다. tracemalloc 측정에는 추적 비용이 있고 OS RSS는 별도로 관찰합니다. 실제 로그는 오류 위치와 유형을 기록하고 불량 행 원본을 보존할지 데이터 보호 규칙을 선택해야 합니다. 압축 입력 또한 압축 해제된 바이트 기준 상한을 적용하고, 파싱한 객체의 중첩 깊이와 부정확한 수치 입력을 별도로 검사합니다.
+
 ## 참고 자료
 
 - [Python 언어 레퍼런스: yield expressions](https://docs.python.org/3/reference/expressions.html#yield-expressions)
 - [Python json 모듈](https://docs.python.org/3/library/json.html)
 - [Python tracemalloc](https://docs.python.org/3/library/tracemalloc.html)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

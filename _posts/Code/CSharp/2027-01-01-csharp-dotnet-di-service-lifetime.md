@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 01:08:57 +0900
-last_modified_at: 2027-01-01 01:08:57 +0900
+last_modified_at: 2027-01-02
 permalink: /c-sharp/csharp-dotnet-di-service-lifetime/
 ---
 
@@ -94,7 +94,53 @@ DI 컨테이너가 생성한 IDisposable 객체는 일반적으로 컨테이너 
 
 서로 다른 요청에서 상태가 분리되는지, 공급자 종료 후 자원이 정상 정리되는지, Singleton의 동시 호출이 thread-safe한지 테스트한다. 개발 환경의 scope validation이 꺼졌더라도 수명 계약은 그대로 유지되어야 한다.
 
+
+## 백그라운드 작업마다 스코프를 만들고 정리하기
+
+![백그라운드 작업마다 스코프를 만들고 정리하기](/assets/images/editorial/csharp-csharp-dotnet-di-service-lifetime-deep-dive.svg)
+
+Singleton으로 등록한 작업 실행기가 DB 또는 요청 단위 서비스를 사용할 때 업무마다 Scope를 만드는 방법입니다. 아래는 .NET 6 이상 콘솔 프로젝트에서 Microsoft.Extensions.DependencyInjection 패키지를 사용하는 실습입니다.
+
+~~~csharp
+using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Threading.Tasks;
+
+var services = new ServiceCollection();
+services.AddScoped<Unit>();
+services.AddSingleton<JobRunner>();
+await using var provider = services.BuildServiceProvider(
+    new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+var runner = provider.GetRequiredService<JobRunner>();
+var first = await runner.Run();
+var second = await runner.Run();
+if (first == second) throw new Exception("scope reused");
+if (Unit.Disposed != 2) throw new Exception("scope not disposed");
+
+sealed class Unit : IAsyncDisposable {
+    public Guid Id { get; } = Guid.NewGuid();
+    public static int Disposed;
+    public ValueTask DisposeAsync() {
+        System.Threading.Interlocked.Increment(ref Disposed);
+        return ValueTask.CompletedTask;
+    }
+}
+sealed class JobRunner {
+    readonly IServiceScopeFactory scopes;
+    public JobRunner(IServiceScopeFactory scopes) => this.scopes = scopes;
+    public async Task<Guid> Run() {
+        await using var scope = scopes.CreateAsyncScope();
+        var unit = scope.ServiceProvider.GetRequiredService<Unit>();
+        return await Task.FromResult(unit.Id);
+    }
+}
+~~~
+
+두 작업은 서로 다른 Guid를 얻고 두 scope가 폐기됩니다. await using은 작업이 예외로 끝나도 비동기 DisposeAsync를 호출합니다. Singleton은 thread-safe해야 하고 Scoped가 자동으로 thread-safe해지는 것은 아닙니다. 실제 EF Core DbContext를 하나의 scope에 보관하고 동시에 여러 작업에서 쓰는 설계는 피하며 각 동시 업무의 scope를 분리합니다. ValidateOnBuild와 ValidateScopes는 잘못된 수명 조합을 조기에 발견하는 데 유용하지만 서비스 locator나 factory 내부의 모든 실행 경로를 검사하지는 못합니다. 외부에서 생성하여 등록한 객체는 컨테이너가 자동 폐기하지 않는다는 문서 규칙을 확인하세요. 예제는 .NET 런타임이 없는 환경에서 정적으로 검토했습니다.
+
 ## 참고 자료
 
 - [Microsoft Learn: Dependency injection in .NET, service lifetimes](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection#service-lifetimes)
 - [Microsoft Learn: Dependency injection guidelines](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection-guidelines)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

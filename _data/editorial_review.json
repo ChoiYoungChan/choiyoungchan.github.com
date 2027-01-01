@@ -2362,6 +2362,81 @@
       "path": "_posts/Code/DesignPattern/2024-12-04-stratigy.md",
       "reviewed": "2027-01-02",
       "validation": "C++17 빈/단일/중복 및 내림차순 정책 컴파일/실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/AI/2024-12-10-parallel-distributed-processing.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python ProcessPool 1/2/4 worker 결과 검증; MPI 미실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/Cpp/2026-12-31-cpp-string-view-lifetime.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 임시 입력·빈 필드·널 종료 조건 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2022-08-10-duplicate-tenjinSDK.md",
+      "reviewed": "2027-01-02",
+      "validation": "Tenjin 공식 설치·Gradle 진단 절차 검토(프로젝트 미실행); 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-ai-json-output-validation.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 정상/중복/NaN/bool/공백 5건 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Git/2022-01-05-git-merge.md",
+      "reviewed": "2027-01-02",
+      "validation": "격리 Git 충돌·stage·부모 2개 실습 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/CSharp/2027-01-01-csharp-dotnet-di-service-lifetime.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# ServiceProvider/CreateAsyncScope 수명 정적 검토(.NET 미실행); 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-02-13-decorator.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 RAII 데코레이터 금액/설명 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/UE4/coding/2023-10-26-bindaxis.md",
+      "reviewed": "2027-01-02",
+      "validation": "UE4.27 공식 API와 입력 예제 정적 검토(엔진 미실행); 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-12-24-command.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 Undo/Redo RAII 예제 컴파일·실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-llm-tool-calling-idempotency.md",
+      "reviewed": "2027-01-02",
+      "validation": "SQLite 예약·중복·UNKNOWN·충돌 검증 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-llm-context-window-token-budget.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 조합 최적화 및 가상 토큰 비용 계산 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/Cpp/2024-11-26-stl.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 erase-remove·누적·해시·lower_bound 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/python/2026-12-31-python-streaming-jsonl-generator.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 초과 행 복구 및 50,000행 tracemalloc 비교 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/CSharp/2023-09-05-dynamic_programming.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# 정적 검토; 동일 0/1 DP Python 완전탐색 300건 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Git/2026-12-31-git-bisect-regression-debugging.md",
+      "reviewed": "2027-01-02",
+      "validation": "격리 Git 자동 bisect 최초 bad 해시·reset 검증; 개별 설명 보강 및 SVG XML 검증"
     }
   ]
 }

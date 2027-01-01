@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /git/git-bisect-regression-debugging/
 ---
 
@@ -84,7 +84,39 @@ git bisect reset
 
 Git bisect는 문제의 최초 발생 지점을 좁히는 도구이지 수정 자체를 수행하는 도구는 아닙니다. 결과를 바탕으로 해당 커밋의 diff를 읽고, 실패를 재현하는 회귀 테스트를 추가한 뒤 수정하는 순서가 좋습니다. 어떤 커밋이 문제인지 근거 없이 추측하는 시간을 줄일 수 있습니다.
 
+
+## 재현 테스트를 고정하고 탐색 결과를 증명하기
+
+![재현 테스트를 고정하고 탐색 결과를 증명하기](/assets/images/editorial/git-git-bisect-regression-debugging-deep-dive.svg)
+
+같은 회귀를 판별하도록 테스트를 구성하고, 근본 원인으로 알려진 커밋 해시와 bisect 결과를 대조하는 독립 실습입니다. 새 빈 임시 디렉터리에서 실행합니다.
+
+~~~bash
+git init -q -b main
+git config user.name Demo
+git config user.email demo@example.test
+printf '4\n' > result.txt
+git add result.txt && git commit -qm good
+good=$(git rev-parse HEAD)
+printf 'note\n' > other.txt
+git add other.txt && git commit -qm note
+printf '5\n' > result.txt
+git commit -qam regression
+bad=$(git rev-parse HEAD)
+printf 'later\n' >> other.txt
+git commit -qam later
+git bisect start HEAD "$good"
+git bisect run sh -c 'test -f result.txt || exit 125; test "$(cat result.txt)" = 4'
+test "$(git rev-parse refs/bisect/bad)" = "$bad"
+git bisect reset
+test "$(git branch --show-current)" = main
+~~~
+
+refs/bisect/bad가 regression 커밋과 같고 reset 이후 main으로 돌아오는지 검사합니다. 실제 저장소에서는 탐색 스크립트를 작업 트리 밖에 놓아 checkout 과정에서 바뀌지 않게 합니다. 의존성 설치 실패와 기능 회귀를 구분하는 계약을 정의하고, flaky test는 같은 commit을 고정한 상태에서 반복 검증합니다. git bisect skip이 연속으로 발생하면 최초 bad가 유일하게 결정되지 않을 수 있습니다. merge DAG에서 결과는 항상 시간상 가장 오래된 커밋을 뜻하지 않으므로 git show와 부모 커밋에서도 같은 재현 조건을 확인합니다. git bisect log는 판별 이력 저장에, git bisect replay는 해당 이력 복원에 유용합니다.
+
 ### 참고 자료
 
 - [Git 공식 문서: git bisect](https://git-scm.com/docs/git-bisect)
 - [Git worktree 병렬 개발](/git/git-worktree-parallel-development/)
+
+[Top](#){: .btn .btn--primary }{: .align-right}
