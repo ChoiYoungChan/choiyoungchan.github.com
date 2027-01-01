@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 04:10:00 +0900
 permalink: /ai/ml-class-imbalance-precision-recall/
 ---
 
@@ -88,6 +88,31 @@ print(best)
 ## 4. 검증할 때
 
 훈련, 임계값 선택, 최종 테스트 데이터를 분리하고 불균형 비율을 기록한다. Oversampling은 훈련 split에만 적용한다. 반복 샘플이 검증셋에도 들어가면 일반화 성능을 과대평가한다. 모델 비교 보고서에는 양성 수, confusion matrix, AP, precision-recall 곡선, 업무 임계값에서의 오차를 함께 제공한다.
+
+
+![확률 순위와 운영 분류 임계값을 구분하여 평가한다.](/assets/images/editorial/ai-ml-class-imbalance-precision-recall-deep-dive.svg)
+
+*확률 순위와 운영 분류 임계값을 구분하여 평가한다.*
+
+## 5. 동일한 점수에서 임계값을 바꾸면 무엇이 달라지는가?
+
+10개 불량 중 8개 검출, 정상 990개 중 40개를 오탐했다고 가정한다. Recall은 80%, precision은 8/48=16.7%이며 사람은 48건을 확인해야 한다. 임계값을 낮춰 recall 100%, FP 120건이면 검토량은 130건으로 증가한다. 업무 비용에 따라 선택은 달라진다.
+
+~~~python
+from sklearn.metrics import precision_score, recall_score
+import numpy as np
+y=np.array([1]*10+[0]*990)
+pred1=np.array([1]*8+[0]*2+[1]*40+[0]*950)
+pred2=np.array([1]*10+[1]*120+[0]*870)
+assert np.isclose(precision_score(y,pred1),8/48)
+assert np.isclose(recall_score(y,pred1),.8)
+assert recall_score(y,pred2)==1
+for fn_cost in [10,100]:
+    costs=[40+2*fn_cost,120]
+    print(fn_cost,costs)
+~~~
+
+FP 1단위, FN 10단위이면 첫 모델의 비용이 60이고 두 번째는 120이다. FN 100단위이면 각각 240과 120으로 순위가 뒤집힌다. 이는 비용 추정치에 대한 민감도 분석이며 실제 작업 비용이나 오류 위험이 선형이라는 보장은 없다. 검증 데이터에서 최소 recall, 최대 일일 검토량 등을 추가 제약으로 정하고 독립 테스트 데이터에서 최종 지표를 계산한다. test prevalence가 운영과 다르면 precision은 운영에서 달라질 수 있다.
 
 ## 참고 자료
 

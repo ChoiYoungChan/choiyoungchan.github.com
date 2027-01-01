@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2023-02-20
-last_modified_at: 2023-02-20
+last_modified_at: 2027-01-02 04:10:00 +0900
 ---
 
 ## 개요
@@ -25,13 +25,12 @@ Unity의 직렬화 시스템은 기본적으로 public 필드와 [SerializeField
   * Unity가 직렬화할 필요 없는 데이터를 명시적으로 제외합니다.<br>
     예를 들어, 런타임에만 사용되는 캐시 데이터나 참조값 등은 직렬화가 필요하지 않습니다.
 
-* 데이터 보호
+* Inspector 표시 및 저장 제외
   * 인스펙터에 표시되지 않도록 하고, Unity 장면 또는 Prefab에 데이터를 저장하지 않습니다.
 
 * 사용 범위
   * 직렬화 가능 필드에만 적용됩니다.
-  * private 필드에는 필요하지 않습니다. Unity는 기본적으로 private 필드를 직렬화하지 않습니다
-    (단, [SerializeField]가 없는 경우).
+  * 일반 씬·Prefab 저장에서는 private 필드가 보통 제외되지만 hot reload에서는 직렬화 가능한 private 필드도 복원될 수 있습니다. 의도적인 제외에 NonSerialized가 유용합니다.
 
 * 런타임 전용 데이터 관리
   * 런타임 동안에만 필요한 값을 저장하거나 초기화해야 하는 경우 유용합니다.
@@ -45,7 +44,7 @@ Unity의 직렬화 시스템은 기본적으로 public 필드와 [SerializeField
 * 직렬화 오류 방지: Unity 직렬화 시스템이 처리할 수 없는 타입에 사용하면 경고 또는 오류를 피할 수 있습니다.
 
 #### 단점
-* 값 초기화 불가: 직렬화되지 않으므로, Unity가 장면이나 Prefab을 저장/로드할 때 값을 유지하지 않습니다.
+* 저장된 값 복원 불가: 코드 초기화는 가능하지만 Unity가 장면이나 Prefab을 저장/로드할 때 값을 유지하지 않습니다.
 * 유지보수 어려움: 잘못된 사용은 나중에 직렬화가 필요할 때 혼란을 초래할 수 있습니다.
 
 <br><br>
@@ -129,5 +128,43 @@ public class NonSerializedExample : MonoBehaviour
 ![NonserializeField](https://github.com/user-attachments/assets/85ef6926-582d-4f1d-ac13-819c50971d81)
 
 <br><br>
+
+![저장된 설정과 런타임 캐시는 독립적으로 관리한다.](/assets/images/editorial/coding-nonserializefield-deep-dive.svg)
+
+*저장된 설정과 런타임 캐시는 독립적으로 관리한다.*
+
+## Hot reload와 실행 모드의 차이
+
+Inspector에서 숨기는 HideInInspector는 직렬화를 막지 않는다. NonSerialized는 저장 경로 자체에서 제외한다. 스크립트 재컴파일 시 Unity가 가능한 인스턴스 필드 상태를 복구할 수 있으므로, 런타임 캐시에는 private이더라도 명시적으로 NonSerialized를 사용할 수 있다.
+
+~~~csharp
+using System;
+using UnityEngine;
+public class EnemyState : MonoBehaviour
+{
+    [SerializeField] private int maxHp = 100;
+    [NonSerialized] private int currentHp;
+    [NonSerialized] private bool initialized;
+    void Awake() => ResetRuntime();
+    public void ResetRuntime()
+    {
+        currentHp = maxHp;
+        initialized = true;
+    }
+    public void Hit(int damage)
+    {
+        if (!initialized) ResetRuntime();
+        currentHp = Mathf.Max(0, currentHp - Mathf.Max(0, damage));
+    }
+}
+~~~
+
+Inspector에서 maxHp를 150으로 설정한 씬을 다시 열면 150이 복구된다. currentHp는 런타임 값을 보관하고 씬 저장에는 포함하지 않는다. Enter Play Mode Options에서 Domain Reload/Scene Reload를 끄면 초기화 호출과 상태 유지 방식이 달라질 수 있으므로 새 게임 시작 시 명시적 리셋을 정의한다. 실제 저장이 필요한 HP라면 별도 save data 모델에 넣고 저장 버전을 관리해야 한다.
+
+NonSerialized는 비밀값 보호나 메모리 차단 수단이 아니다. 코드, 디버거, 다른 직렬화 프레임워크에 의해서 접근될 수 있다.
+
+- [Unity NonSerialized](https://docs.unity3d.com/ScriptReference/NonSerialized.html)
+- [Unity serialization lifecycle](https://docs.unity3d.com/Manual/script-serialization-how-unity-uses.html)
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-04-22
-last_modified_at: 2024-04-22
+last_modified_at: 2027-01-02 04:10:00 +0900
 ---
 
 ## AI 모델을 개발하는 순서에 관하여
@@ -85,6 +85,40 @@ AI 모델 학습에 필요한 데이터를 다양한 출처에서 모으는 단�
 * 모델 평가: 검증 데이터를 이용하여 모델의 성능을 평가합니다.
 
 
-<br> 
+<br>
+
+![모델 학습만이 아니라 문제 정의와 배포 후 성능까지 연결한다.](/assets/images/editorial/ai-ai-model_dev_sequence-deep-dive.svg)
+
+*모델 학습만이 아니라 문제 정의와 배포 후 성능까지 연결한다.*
+
+## 추가 단계: 문제 정의에서 운영까지
+
+학습 전에 목표와 성공 기준을 결정한다. 예를 들어 공장 불량 검사에서는 99% Accuracy가 아니라 불량 recall과 false reject 비용을 기준으로 삼을 수 있다. 데이터 수집 전에 목표 레이블, 수집 단위, 모델이 실제 예측할 시점에 사용할 수 있는 피처를 정한다.
+
+일관된 평가를 위해 훈련, 검증, 테스트를 분리하고 전처리도 훈련 데이터에서만 fit한다. 아래는 sklearn 내장 데이터로 최소 재현 실험을 수행한다.
+
+~~~python
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import balanced_accuracy_score
+X,y=load_breast_cancer(return_X_y=True)
+Xtr,Xte,ytr,yte=train_test_split(X,y,test_size=.25,
+                                  stratify=y,random_state=42)
+model=make_pipeline(StandardScaler(),LogisticRegression(max_iter=1000))
+model.fit(Xtr,ytr)
+score=balanced_accuracy_score(yte,model.predict(Xte))
+assert 0<=score<=1
+print(round(score,3))
+~~~
+
+이 예제는 Python 3.12와 scikit-learn 환경에서 balanced accuracy 0.985를 기록했다. 환경 및 데이터 분할에 따라 수치가 달라질 수 있다. 이 교육용 실험은 고정된 모델 하나의 테스트 성능을 보는 예다. 임계값이나 하이퍼파라미터를 고르는 실제 연구라면 훈련 내부 교차검증을 사용하고 Xte는 최종 평가 때 한 번만 사용한다. 모델의 예측을 실제 의료적 판단에 활용할 근거는 아니다. 시계열이나 환자·설비 단위 데이터는 무작위 행 분할 대신 시간 또는 개체별 분할을 해야 한다.
+
+배포 후에는 데이터 분포 변화, 실제 레이블이 돌아오는 지연, 오류율, 비용과 성능을 모니터링한다. 모델 버전·데이터 해시·실험 설정·지표를 남기며 기존 모델보다 개선되지 않는다면 롤백한다.
+
+- [scikit-learn common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html)
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

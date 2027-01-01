@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2025-02-25
-last_modified_at: 2025-02-25
+last_modified_at: 2027-01-02 04:10:00 +0900
 ---
 
 ## 어댑터 패턴(Adapter Pattern)이란?
@@ -139,5 +139,46 @@ int main() {
 }
 ```
 <br>
+
+![인터페이스의 이름뿐 아니라 단위와 오류 계약도 변환한다.](/assets/images/editorial/designpattern-adapter-pattern-deep-dive.svg)
+
+*인터페이스의 이름뿐 아니라 단위와 오류 계약도 변환한다.*
+
+## 실전 예제: 센서 단위와 객체 수명
+
+기존 센서가 cm를 반환하고 새로운 인터페이스는 m를 기대한다고 하자. 이름만 바꾸면 100배 오차가 발생한다. 어댑터는 단위·오류·반환값의 의미까지 맞춰야 한다.
+
+~~~cpp
+#include <cassert>
+#include <cmath>
+struct LegacySensor { int centimeters() const { return 250; } };
+struct Distance {
+    virtual double meters() const = 0;
+    virtual ~Distance() = default;
+};
+class MetricAdapter final : public Distance {
+    const LegacySensor& sensor;
+public:
+    explicit MetricAdapter(const LegacySensor& s) : sensor(s) {}
+    double meters() const override { return sensor.centimeters()/100.0; }
+};
+int main() {
+    LegacySensor old;
+    MetricAdapter adapter(old);
+    const Distance& api=adapter;
+    assert(std::abs(api.meters()-2.5)<1e-9);
+}
+~~~
+
+참조를 이용했으므로 null을 전달할 수 없지만 old가 adapter보다 오래 살아야 한다. 어댑터가 객체를 소유해야 한다면 unique_ptr로 소유권을 표현한다. 원래 예제의 raw pointer는 비소유 포인터라 lifetime을 호출자가 보장해야 한다. 정적 타입 변환의 성능은 인라이닝 여부에 따라 달라지며, I/O 호출에서 간단한 어댑터 자체가 병목인 경우는 드물다.
+
+| 패턴 | 역할 |
+|---|---|
+| Adapter | 서로 다른 인터페이스를 맞춘다 |
+| Facade | 복잡한 하위 시스템에 간단한 진입점을 제공한다 |
+| Decorator | 같은 인터페이스를 유지하며 동작을 확장한다 |
+
+결제 API처럼 외부 호출이 실패할 수 있는 경우 공급업체의 timeout, 인증 실패, 중복 처리 오류를 하나의 불명확한 false로 변환하지 않는다. 원래 정보를 보존하면서 내부 오류 계약에 매핑하고, 멱등성 키를 전달하도록 테스트한다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 04:10:00 +0900
 permalink: /ai/llm-causal-attention-mask-softmax/
 ---
 
@@ -85,6 +85,35 @@ Softmax를 직접 계산하는 경우 exp(logit)이 overflow될 수 있다. 각 
 훈련에서는 토큰 위치별 QKᵀ를 병렬로 계산할 수 있다. 단순 attention 행렬의 공간은 O(T²), 계산량은 head당 대략 O(T²d)이다. 실제 언어 모델 추론은 토큰을 한 개씩 생성하므로 이전 K와 V를 KV cache에 보관하여 재계산을 줄인다. cache 역시 시퀀스 길이와 레이어·head 수에 따라 메모리 소비가 증가한다.
 
 PyTorch scaled_dot_product_attention은 입력 및 환경에 따라 최적화된 커널을 사용할 수 있다. 참조 구현과 출력 오차를 비교하고, 임의로 마스크의 의미를 바꾸지 않는 것이 중요하다.
+
+
+![미래 위치 확률을 0으로 만들고 허용 위치의 확률을 정규화한다.](/assets/images/editorial/ai-llm-causal-attention-mask-softmax-deep-dive.svg)
+
+*미래 위치 확률을 0으로 만들고 허용 위치의 확률을 정규화한다.*
+
+## 5. 마스크 모양과 수치 안정성 직접 확인
+
+다음 NumPy 참조는 Q/K가 모두 동일할 때 과거 위치가 균등한 가중치를 받는 경우와, 미래 데이터 변경의 불변성을 검사한다.
+
+~~~python
+import numpy as np
+def attention(q,k,v):
+    scores=q@k.T/np.sqrt(q.shape[-1])
+    future=np.triu(np.ones(scores.shape,dtype=bool),1)
+    scores=np.where(future,-np.inf,scores)
+    weights=np.exp(scores-scores.max(axis=-1,keepdims=True))
+    weights/=weights.sum(axis=-1,keepdims=True)
+    return weights@v,weights
+q=k=np.ones((4,2))
+v=np.arange(4,dtype=float).reshape(-1,1)
+y,w=attention(q,k,v)
+np.testing.assert_allclose(y[:,0],[0,.5,1,1.5])
+assert (w[np.triu_indices(4,1)]==0).all()
+v2=v.copy();v2[3]=1e6
+np.testing.assert_allclose(attention(q,k,v2)[0][:3],y[:3])
+~~~
+
+T=4096일 경우 단일 head의 T² attention score를 FP16으로 물질화하면 32MiB이다. batch 4, head 16이면 score만 약 2GiB이며 gradient와 다른 버퍼는 별도다. FlashAttention류 구현은 블록 단위로 계산하여 전체 score 행렬을 저장하지 않는 방식으로 메모리를 줄인다. KV cache가 존재하는 추론에서 query 길이와 key 길이가 다른 경우 현재 위치 offset을 고려해야 한다. 단순 정사각형 삼각 마스크를 재사용하면 과거 문맥을 잘못 차단할 수 있다.
 
 ## 참고 자료
 

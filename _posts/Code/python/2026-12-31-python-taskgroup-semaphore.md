@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 04:10:00 +0900
 permalink: /python/python-taskgroup-semaphore/
 ---
 
@@ -90,6 +90,50 @@ Semaphore(4)는 동시에 네 개의 호출만 허용하지만, 요청이 10ms�
 - 재시도 정책을 추가할 경우 전체 요청 시간 예산과 멱등성을 별도로 검토한다.
 
 병렬 요청의 성공 기준에는 응답 속도뿐 아니라 할당량, 오류율, 대기시간과 종료 시 남은 작업이 없는지도 포함되어야 한다.
+
+
+![작업 수와 대기 열 자체를 제한하여 백프레셔를 만든다.](/assets/images/editorial/python-python-taskgroup-semaphore-deep-dive.svg)
+
+*작업 수와 대기 열 자체를 제한하여 백프레셔를 만든다.*
+
+## 5. 수십만 작업에서 대기 태스크의 메모리 제한
+
+Semaphore는 실행 구간을 제한할 뿐 생성된 Task 수를 제한하지 않는다. 고정된 worker 수와 queue를 함께 사용하면 입력이 생산되는 속도가 소비 속도를 초과할 때 producer가 기다린다.
+
+~~~python
+import asyncio
+async def process():
+    q=asyncio.Queue(maxsize=8)
+    out={}
+    active=peak=0
+    async def worker():
+        nonlocal active,peak
+        while True:
+            i=await q.get()
+            if i is None: return
+            active+=1
+            peak=max(peak,active)
+            try:
+                await asyncio.sleep(.002)
+                out[i]=i*i
+            finally:
+                active-=1
+    async with asyncio.TaskGroup() as tg:
+        for _ in range(4):
+            tg.create_task(worker())
+        for i in range(50):
+            await q.put(i)
+        for _ in range(4):
+            await q.put(None)
+    assert out=={i:i*i for i in range(50)}
+    assert peak<=4
+    print("peak",peak)
+asyncio.run(process())
+~~~
+
+이 예제는 결과 전체를 dict에 저장하므로 입력이 정말 크다면 결과도 스트리밍 저장으로 전환해야 한다. sentinel은 실제 데이터 None과 충돌하지 않는 별도 객체로 만드는 것이 일반적이다. 작업 중 예외가 발생하면 TaskGroup이 producer와 다른 worker의 범위를 정리한다.
+
+시간 제한의 시작 위치도 계약이다. queue 대기 시간을 포함한 응답 deadline이 필요한 경우 각 요청의 절대 마감 시각을 기록하고 실제 시작 시 남은 시간을 계산한다. 429 오류에 대해 서버가 Retry-After를 제공하면 그 시간을 존중하고, 재시도 최대 횟수와 전체 deadline을 동시에 제한한다.
 
 ## 참고 자료
 

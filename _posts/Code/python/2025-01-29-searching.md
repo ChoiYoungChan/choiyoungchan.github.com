@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-09-07
-last_modified_at: 2024-09-07
+last_modified_at: 2027-01-02 04:10:00 +0900
 ---
 
 # 파이썬 검색(Searching) 완벽 가이드: 데이터 탐색의 모든 것, 초보자도 쉽게 이해하는 방법
@@ -121,5 +121,41 @@ print(even_numbers)  # 출력: [2, 4, 6]
 
 파이썬 검색은 데이터를 효율적으로 탐색하고 활용하는 데 필수적인 기술입니다. 내장 함수와 다양한 검색 알고리즘을 익히고, 필요에 따라 적절한 방법을 선택하여 사용하면 더욱 효율적인 파이썬 코드를 작성할 수 있습니다.
 <br><br>
+
+![탐색 요구사항과 전처리 비용에 맞는 자료구조를 선택한다.](/assets/images/editorial/python-searching-deep-dive.svg)
+
+*탐색 요구사항과 전처리 비용에 맞는 자료구조를 선택한다.*
+
+## 6. 중복값과 범위 검색
+
+이진 검색은 같은 값이 여러 번 나올 때 첫 위치를 보장하지 않는다. 정렬된 배열에서 bisect_left와 bisect_right를 사용하면 같은 값의 전체 범위와 삽입 위치를 얻는다.
+
+~~~python
+from bisect import bisect_left,bisect_right
+a=[1,2,2,2,4,9]
+l,r=bisect_left(a,2),bisect_right(a,2)
+assert (l,r)==(1,4)
+assert a[l:r]==[2,2,2]
+assert bisect_left(a,3)==4
+import random
+rng=random.Random(27)
+for _ in range(1000):
+    a=sorted(rng.choices(range(100),k=50))
+    target=rng.randrange(101)
+    loc=binary_search(a,target)
+    assert (loc!=-1)==(target in a)
+    if loc!=-1: assert a[loc]==target
+~~~
+
+| 방식 | 전처리 | 조회 | 주의점 |
+|---|---|---|---|
+| list 선형 | 없음 | O(n) | 조회 적을 때 단순 |
+| 이진 검색 | 정렬 O(n log n) | O(log n) | 삽입은 리스트 이동 O(n) |
+| set/dict | 평균 O(n) | 평균 O(1) | 순위·범위 검색에는 부적합 |
+
+예를 들어 로그 100만 건에서 키 존재 여부를 1만 번 묻는다면 set을 만드는 초기 시간과 추가 메모리를 감수할 가치가 있다. 반대로 정렬 순서와 구간 검색이 필요하면 bisect가 적합할 수 있다. dict.get(key)가 None인 경우 저장된 값 None과 키의 부재가 혼동될 수 있으므로 key in d 또는 별도 sentinel을 사용한다.
+
+- [Python bisect](https://docs.python.org/3/library/bisect.html)
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

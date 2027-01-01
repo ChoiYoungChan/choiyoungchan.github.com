@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 04:10:00 +0900
 permalink: /data-structure/fenwick-tree-prefix-sum/
 ---
 
@@ -104,6 +104,39 @@ for _ in range(1000):
 ```
 
 나이브 구현과 무작위 비교하면 인덱스 경계와 음수 갱신 오류를 찾기 쉽다. 성능 측정은 테스트용 나이브 검증을 제외하고 서로 같은 연산 목록을 처리하는 시간을 비교한다.
+
+
+![prefix(13)은 겹치지 않는 세 저장 구간을 더한다.](/assets/images/editorial/datastructure-fenwick-tree-prefix-sum-deep-dive.svg)
+
+*prefix(13)은 겹치지 않는 세 저장 구간을 더한다.*
+
+## 5. O(n) 초기 구축과 범위 검증
+
+원소를 tree에 담은 뒤 작은 인덱스부터 상위 노드에 전파하면 매번 log n번 add를 호출할 필요가 없다.
+
+~~~python
+class FastFenwick(Fenwick):
+    def __init__(self, values):
+        self.n=len(values)
+        self.tree=[0]+list(values)
+        for i in range(1,self.n+1):
+            parent=i+(i & -i)
+            if parent<=self.n:
+                self.tree[parent]+=self.tree[i]
+
+import random
+rng=random.Random(11)
+for n in [0,1,3,17,100]:
+    a=[rng.randrange(-100,101) for _ in range(n)]
+    bit=FastFenwick(a)
+    assert bit.tree==Fenwick(a).tree
+    for i in range(n+1):
+        assert bit.prefix(i)==sum(a[:i])
+~~~
+
+원본 배열의 길이가 n이라면 저장 슬롯은 n+1개이며 index 0은 사용하지 않는다. 1,000,000개 데이터의 prefix 연산은 20비트 이내의 set bit를 제거하므로 최대 약 20개 구간을 더한다. 정적 조회가 전부라면 누적 배열의 O(1) 질의가 더 빠르다. Fenwick Tree의 장점은 변화하는 데이터에서도 빠른 질의가 가능하다는 것이다.
+
+분포의 누적 빈도를 저장할 때 이진 lifting으로 k번째 값을 찾을 수도 있지만 이때는 prefix가 단조 증가해야 하므로 빈도는 음수가 될 수 없다. 일반 음수 가중치 합에는 이 검색을 적용하면 안 된다.
 
 ## 참고 자료
 

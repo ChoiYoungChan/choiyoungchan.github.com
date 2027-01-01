@@ -11,7 +11,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 04:10:00 +0900
 permalink: /git/git-worktree-parallel-development/
 ---
 
@@ -100,3 +100,32 @@ AI 코딩 도구도 독립적인 기능을 별도 worktree에서 진행하고, �
 - [Git 공식 문서: git worktree](https://git-scm.com/docs/git-worktree)
 - [GitHub Desktop 사용 방법](/git/github-desktop/)
 - [AI 코딩 결과 검증 방법](/ai/ai-coding-git-diff-test/)
+
+![커밋과 브랜치 참조는 공유하지만 체크아웃과 인덱스는 독립적이다.](/assets/images/editorial/git-git-worktree-parallel-development-deep-dive.svg)
+
+*커밋과 브랜치 참조는 공유하지만 체크아웃과 인덱스는 독립적이다.*
+
+## 5. 폐기 가능한 테스트 저장소에서 작업 분리 확인
+
+다음 스크립트는 실서비스 저장소가 아닌 임시 디렉터리에서 worktree의 핵심 특성을 검증한다. Git 2.28 이상과 POSIX 셸을 가정한다.
+
+~~~bash
+root=$(mktemp -d)
+git init -q -b main "$root/repo"
+git -C "$root/repo" config user.name "Demo"
+git -C "$root/repo" config user.email "demo@example.invalid"
+echo base > "$root/repo/a.txt"
+git -C "$root/repo" add a.txt
+git -C "$root/repo" commit -qm "base"
+git -C "$root/repo" switch -qc feature
+echo feature > "$root/repo/a.txt"
+git -C "$root/repo" worktree add -qb fix "$root/fix" main
+test "$(cat "$root/repo/a.txt")" = feature
+test "$(cat "$root/fix/a.txt")" = base
+git -C "$root/repo" worktree remove "$root/fix"
+git -C "$root/repo" worktree list
+~~~
+
+여기선 feature의 미커밋 변경이 남아 있어도 fix 디렉터리는 main의 base 데이터를 확인한다. 테스트 디렉터리를 삭제하기 전에 git status로 내용을 확인한다. worktree를 직접 파일 관리자에서 옮기면 등록 경로가 달라질 수 있으므로 git worktree move를 사용하거나 공식 repair 절차를 따른다. 등록 정보를 git worktree prune으로 정리할 때 이동된 작업물이 없어진 것인지 먼저 확인한다.
+
+같은 작업 공간을 자동화 도구 여러 개가 사용한다면 worktree별 빌드 출력·캐시·포트·환경 구성도 분리한다. 데이터베이스 마이그레이션을 동일 운영 DB에 동시에 수행하는 것은 git 수준의 작업 분리로 해결되지 않는다.

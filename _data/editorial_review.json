@@ -2137,6 +2137,81 @@
       "path": "_posts/Code/CSharp/2023-04-05-readonly.md",
       "reviewed": "2027-01-02",
       "validation": "C# readonly/defensive copy statically reviewed (runtime unavailable); original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2025-02-25-adapter-pattern.md",
+      "reviewed": "2027-01-02",
+      "validation": "old and new C++17 compile/run passed; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2026-12-31-topological-sort-kahn-cycle.md",
+      "reviewed": "2027-01-02",
+      "validation": "500 randomized DAG tests passed; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2026-12-31-fenwick-tree-prefix-sum.md",
+      "reviewed": "2027-01-02",
+      "validation": "linear construction and prefix equivalence passed; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-llm-causal-attention-mask-softmax.md",
+      "reviewed": "2027-01-02",
+      "validation": "NumPy causal mask perturbation passed, Torch unavailable; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Unity/coding/2023-02-20-nonserializefield.md",
+      "reviewed": "2027-01-02",
+      "validation": "official Unity serialization docs checked; runtime unavailable; original image HTTP200; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-30-asynchronous.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python measured 0.253s vs 0.051s; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-29-searching.md",
+      "reviewed": "2027-01-02",
+      "validation": "1000 randomized binary search checks passed; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2024-03-21-admob-unsupported-class.md",
+      "reviewed": "2027-01-02",
+      "validation": "official Google and Android compatibility guidance; header parser passed, Unity not run; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/AI/2024-04-22-ai-model_dev_sequence.md",
+      "reviewed": "2027-01-02",
+      "validation": "scikit-learn balanced accuracy 0.985 on fixed split; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/python/2026-12-31-python-taskgroup-semaphore.md",
+      "reviewed": "2027-01-02",
+      "validation": "queue peak 4 and result assertions passed; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-ml-class-imbalance-precision-recall.md",
+      "reviewed": "2027-01-02",
+      "validation": "cost sensitivity and metrics verified; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-23-file.md",
+      "reviewed": "2027-01-02",
+      "validation": "CSV UTF-8 quoted multiline roundtrip passed; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/Cpp/2023-01-28-synchronous-asynchronous.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 async exception test passed; original image HTTP200; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Git/2026-12-31-git-worktree-parallel-development.md",
+      "reviewed": "2027-01-02",
+      "validation": "isolated Git worktree with uncommitted changes passed; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-26-graph.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python BFS paths and Dijkstra weighted test passed; original URL preserved; SVG XML validated; EN/JA sync deferred"
     }
   ]
 }
