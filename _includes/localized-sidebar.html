@@ -1,14 +1,24 @@
 {% assign localized_home = '/' | append: page.lang | append: '/' %}
+{% assign localized_total = site.data.localization | size | minus: 1 %}
 <nav class="list_main" aria-label="{% if page.lang == 'ja' %}記事カテゴリ{% else %}Article categories{% endif %}">
-  <ul class="list_main">
-    <li><a href="{{ localized_home | relative_url }}">{% if page.lang == 'ja' %}日本語版トップ{% else %}English home{% endif %}</a></li>
-    <li><a href="{{ localized_home | relative_url }}#technical">{% if page.lang == 'ja' %}開発・AI{% else %}Engineering &amp; AI{% endif %}</a></li>
-    <li><a href="{{ localized_home | relative_url }}#micro-saas">Micro SaaS</a></li>
-    <li><a href="{{ localized_home | relative_url }}#office">Tarkenil Office</a></li>
-    <li><a href="{{ '/' | relative_url }}" lang="ko">한국어 원문 블로그</a></li>
-    <li><br>
-      <a href="https://hits.sh/choiyoungchan.github.io/" rel="noopener noreferrer"><img src="https://hits.sh/choiyoungchan.github.io.svg?view=today-total&amp;label=Page%20views&amp;color=79c83d&amp;labelColor=555555" alt="{% if page.lang == 'ja' %}本日・累計ページビュー{% else %}Page views today and total{% endif %}" width="180" height="20" style="max-width:100%;height:auto" referrerpolicy="no-referrer"></a>
-      <br><small>{% if page.lang == 'ja' %}本日 / 累計 · 2026-12-31以降{% else %}Today / Total · since 2026-12-31{% endif %}</small>
+  <label for="ac-toc">{% if page.lang == 'ja' %}メニュー{% else %}Menu{% endif %}</label>
+  <ul class="list_main" id="category_tag_menu">
+    <li><span style="font-family:'Cafe24Oneprettynight';">{% if page.lang == 'ja' %}翻訳済み記事{% else %}Total translated posts{% endif %}</span> <span style="font-family:'Coming Soon';">{{ localized_total }}</span></li>
+    <li>
+      {% assign category_groups = 'Unity~Unity:unity,Code:unity-code,Error Respond:unity-error-respond|UE4~UE4:ue4,Code:ue4-code,UE4 Error Respond:ue4-error-respond|Code~AI:ai,C ++:cpp,C #:c-sharp,Python:python,Algorithm:algorithm,Data Structure:data-structure,Design Pattern:design-pattern|Tarkenil~Micro SaaS:micro-saas,Tarkenil Office:tarkenil-office|ETC~Git Blog:blog,Git:git' | split: '|' %}
+      {% for category_group in category_groups %}{% assign parts = category_group | split: '~' %}{% assign items = parts[1] | split: ',' %}
+      <span class="nav__sub-title">{{ parts[0] }}</span>
+        {% for item in items %}{% assign fields = item | split: ':' %}{% assign slug = fields[1] %}
+        {% assign localized_count = 0 %}
+        {% for group in site.data.localization %}
+          {% assign group_category = group.ko | remove_first: '/' | split: '/' | first | downcase %}{% if group_category == 'csharp' %}{% assign group_category = 'c-sharp' %}{% endif %}
+          {% if group_category == slug and group[page.lang] %}{% assign localized_count = localized_count | plus: 1 %}{% endif %}
+        {% endfor %}
+        <ul><li><a href="{{ localized_home | relative_url }}#{{ slug }}">{{ fields[0] }} ({{ localized_count }})</a></li></ul>
+        {% endfor %}
+      {% endfor %}
     </li>
+    <li><a href="{{ '/' | relative_url }}" lang="ko">한국어 원문 블로그</a></li>
+    <li><br><a href="https://hits.sh/choiyoungchan.github.io/" rel="noopener noreferrer"><img src="https://hits.sh/choiyoungchan.github.io.svg?view=today-total&amp;label=Page%20views&amp;color=79c83d&amp;labelColor=555555" alt="{% if page.lang == 'ja' %}本日・累計ページビュー{% else %}Page views today and total{% endif %}" width="180" height="20" style="max-width:100%;height:auto" referrerpolicy="no-referrer"></a><br><small>{% if page.lang == 'ja' %}本日 / 累計 · 2026-12-31以降{% else %}Today / Total · since 2026-12-31{% endif %}</small></li>
   </ul>
 </nav>

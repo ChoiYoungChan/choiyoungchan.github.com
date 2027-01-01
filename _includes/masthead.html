@@ -17,7 +17,7 @@
         <ul class="visible-links">
           {% if page.lang == 'en' or page.lang == 'ja' %}
             <li class="masthead__menu-item"><a href="{{ masthead_home | relative_url }}">{% if page.lang == 'ja' %}ホーム{% else %}Home{% endif %}</a></li>
-            <li class="masthead__menu-item"><a href="{{ masthead_home | relative_url }}#technical">{% if page.lang == 'ja' %}記事一覧{% else %}Articles{% endif %}</a></li>
+            <li class="masthead__menu-item"><a href="{{ masthead_home | relative_url }}#categories">{% if page.lang == 'ja' %}カテゴリ{% else %}Category{% endif %}</a></li>
           {% else %}
           {%- for link in site.data.navigation.main -%}
             <li class="masthead__menu-item">

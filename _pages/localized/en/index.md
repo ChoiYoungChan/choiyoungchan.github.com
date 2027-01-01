@@ -1,5 +1,5 @@
 ---
-layout: single
+layout: archive
 lang: en
 locale: en-US
 title: "Engineering, AI & Tarkenil | English edition"

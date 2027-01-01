@@ -1,5 +1,5 @@
 ---
-layout: single
+layout: archive
 lang: ja
 locale: ja-JP
 title: "技術ブログ・日本語版"

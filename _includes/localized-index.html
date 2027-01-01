@@ -1,13 +1,33 @@
-{%- assign sections = 'technical,micro-saas,office' | split: ',' -%}
-{% for section in sections %}
-  {% assign localized_articles = site.data.localization | where: 'section', section %}
-  <h2 id="{{ section }}">{% case section %}{% when 'technical' %}{% if page.lang == 'ja' %}開発・AI{% else %}Engineering &amp; AI{% endif %}{% when 'micro-saas' %}Micro SaaS{% when 'office' %}Tarkenil Office{% endcase %}</h2>
-  <ul>
-  {% for article in localized_articles %}
-    {% if article[page.lang] %}
-      {% if page.lang == 'ja' %}{% assign localized_title = article.title_ja %}{% else %}{% assign localized_title = article.title_en %}{% endif %}
-      <li><a href="{{ article[page.lang] | relative_url }}">{{ localized_title | escape }}</a></li>
+{% assign local_groups = site.data.localization | reverse %}
+<h3 class="archive__subtitle">{% if page.lang == 'ja' %}最近の記事{% else %}Recent Posts{% endif %}</h3>
+{% assign shown = 0 %}
+{% for group in local_groups %}
+  {% if group.section != 'home' and group[page.lang] and shown < 5 %}
+    {% assign local_url = group[page.lang] %}
+    {% assign post = site.pages | where: 'url', local_url | first %}
+    {% if post %}{% include archive-single.html %}{% assign shown = shown | plus: 1 %}{% endif %}
+  {% endif %}
+{% endfor %}
+<h3 class="archive__subtitle" id="categories">{% if page.lang == 'ja' %}カテゴリ別記事{% else %}Categories{% endif %}</h3>
+{% assign category_groups = 'Unity~Unity:unity,Code:unity-code,Error Respond:unity-error-respond|UE4~UE4:ue4,Code:ue4-code,UE4 Error Respond:ue4-error-respond|Code~AI:ai,C ++:cpp,C #:c-sharp,Python:python,Algorithm:algorithm,Data Structure:data-structure,Design Pattern:design-pattern|Tarkenil~Micro SaaS:micro-saas,Tarkenil Office:tarkenil-office|ETC~Git Blog:blog,Git:git' | split: '|' %}
+{% for category_group in category_groups %}{% assign parts = category_group | split: '~' %}{% assign items = parts[1] | split: ',' %}
+<h2 class="archive__subtitle">{{ parts[0] }}</h2>
+{% for item in items %}{% assign fields = item | split: ':' %}{% assign slug = fields[1] %}
+<section id="{{ slug }}" class="taxonomy__section">
+  <h3 class="archive__subtitle">{{ fields[0] }}</h3>
+  {% assign category_count = 0 %}
+  {% for group in local_groups %}
+    {% assign group_category = group.ko | remove_first: '/' | split: '/' | first | downcase %}{% if group_category == 'csharp' %}{% assign group_category = 'c-sharp' %}{% endif %}
+    {% if group_category == slug and group[page.lang] %}
+      {% assign local_url = group[page.lang] %}
+      {% assign post = site.pages | where: 'url', local_url | first %}
+      {% if post %}{% include archive-single.html %}{% assign category_count = category_count | plus: 1 %}{% endif %}
     {% endif %}
   {% endfor %}
-  </ul>
+  {% if category_count == 0 %}
+    <p>{% if page.lang == 'ja' %}このカテゴリは翻訳準備中です。{% else %}Translations for this category are not available yet.{% endif %} <a href="{{ '/categories/' | relative_url }}" lang="ko">{% if page.lang == 'ja' %}韓国語のカテゴリ一覧{% else %}Korean categories{% endif %}</a></p>
+  {% endif %}
+  <a href="#page-title" class="back-to-top">{% if page.lang == 'ja' %}ページ上部へ{% else %}Back to Top{% endif %} &uarr;</a>
+</section>
+{% endfor %}
 {% endfor %}

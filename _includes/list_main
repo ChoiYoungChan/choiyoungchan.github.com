@@ -5,7 +5,7 @@
   <ul class="list_main" id="category_tag_menu">
       
       <li>
-            <span style="font-family:'Cafe24Oneprettynight';">Total Posts</style> <span style="font-family:'Coming Soon';">{{sum}}</style> <span style="font-family:'Cafe24Oneprettynight';">개</style>
+            <span style="font-family:'Cafe24Oneprettynight';">Total Posts</span> <span style="font-family:'Coming Soon';">{{sum}}</span> <span style="font-family:'Cafe24Oneprettynight';">개</span>
       </li>
       <li>
         <span class="nav__sub-title">Unity</span>
@@ -75,13 +75,7 @@
                     {% endif %}
                 {% endfor %}
             </ul>
-            <ul>
-                {% for category in site.categories %}
-                    {% if category[0] == "Python" %}
-                        <li><a href="/categories/python" class="">Python ({{category[1].size}})</a></li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
+            <ul>{% assign python_posts = site.categories['Python'] | concat: site.categories['python'] | uniq %}<li><a href="/categories/python">Python ({{ python_posts | size }})</a></li></ul>
             <ul>
                 {% for category in site.categories %}
                     {% if category[0] == "Algorithm" %}
