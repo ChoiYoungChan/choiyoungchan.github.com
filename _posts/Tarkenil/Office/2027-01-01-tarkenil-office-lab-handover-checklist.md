@@ -11,7 +11,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 10:11:01 +0900
-last_modified_at: 2027-01-01 10:11:01 +0900
+last_modified_at: 2027-01-02
 permalink: /tarkenil-office/tarkenil-office-lab-handover-checklist/
 ---
 
@@ -42,6 +42,41 @@ permalink: /tarkenil-office/tarkenil-office-lab-handover-checklist/
 - 확인받아야 하는 실험 또는 이슈가 목록에 있습니다.
 - 인수자가 임의로 선택한 작업 한 건을 독립적으로 재현할 수 있습니다.
 
+## 실제 인계 사례: 실험 분석 재현하기
+
+가상의 연구실에서 3개월간 장비의 온도 센서 보정 데이터를 수집했습니다. 인수자가 결과 PDF만 받으면 실험 조건, 제외 데이터, 버전 차이를 알 수 없습니다. 원본은 변경하지 않고 다음과 같이 인계용 인덱스를 작성합니다.
+
+![실험 인수인계 문서와 데이터의 연결](/assets/images/editorial/office-lab-handover.svg)
+
+| ID | 입력 파일 | 실행 환경 | 산출물 | 담당·기한 |
+|---|---|---|---|---|
+| EXP-014 | raw/exp014-v1.csv | Python 3.x, requirements.txt | results/exp014-summary.csv | 분석 담당, 1/10 |
+| EQ-001 | calibration/eq001.pdf | 실험실 승인된 보관 위치 | 교정 확인 기록 | 장비 담당, 1/12 |
+| BUG-003 | notes/issue-003.md | 재현 절차 포함 | 해결/보류 여부 | 연구 책임자 확인 |
+
+### 작은 검증 스크립트
+
+인계 문서에 적은 파일이 실제로 존재하는지 검사하는 예제입니다. 경로는 가상 예시이며 아래 스크립트를 프로젝트 루트에서 실행합니다.
+
+~~~python
+from pathlib import Path
+import csv
+
+index = Path("handover.csv")
+with index.open(encoding="utf-8-sig", newline="") as f:
+    rows = list(csv.DictReader(f))
+
+missing = [r["id"] for r in rows if not Path(r["path"]).is_file()]
+print("Missing:", missing)
+raise SystemExit(1 if missing else 0)
+~~~
+
+handover.csv에 id,path 열을 두고 존재하는 기존 파일을 가리키면 Missing: []가 출력됩니다. 파일 존재 여부만 확인하며 권한·데이터 무결성·정확한 분석 결과는 별도 검토가 필요합니다. 인계 테스트로 임의 한 건을 선택하고 동일한 입력 버전으로 결과를 재생성한 후 허용 오차와 결과를 기록하세요.
+
+## 확인 기준과 활용 방향
+
+인수자 관점에서 첫 작업까지 걸린 시간, 누락 파일 수, 재현 성공률을 기록하면 양식 개선 효과를 비교할 수 있습니다. 개인 비밀번호나 토큰은 파일에 넣지 않습니다. Tarkenil Office는 개발 중이며 이 절차는 현재 보유한 문서 편집기 및 스프레드시트에서도 실행할 수 있는 사례입니다.
+
 ## Tarkenil Office를 개발하는 방향
 
 Tarkenil Office는 문서와 표 중심의 연구·업무 흐름을 지원하는 방향으로 개발 중입니다. 위 워크플로는 현재 사용하는 문서 편집기와 스프레드시트로 먼저 적용할 수 있는 활용 예시이며, 미출시 제품 기능을 확정적으로 소개하는 것은 아닙니다.
@@ -49,3 +84,5 @@ Tarkenil Office는 문서와 표 중심의 연구·업무 흐름을 지원하는
 특정 실험실 문서 양식, 기존 파일 호환성, 필요한 분석 및 보고서 기능이 있다면 도입 검토 시 실제 문서의 비식별 예시를 함께 준비하면 좋습니다.
 
 **[Tarkenil Office 및 소프트웨어 제품 문의](https://tarkenil.com/pages/contact)**
+
+[Top](#){: .btn .btn--primary }{: .align-right}

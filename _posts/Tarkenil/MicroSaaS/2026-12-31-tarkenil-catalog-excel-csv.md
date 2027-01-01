@@ -13,7 +13,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /micro-saas/tarkenil-catalog-excel-csv/
 ---
 
@@ -65,6 +65,48 @@ Excel이나 CSV로 정리한 정보를 Tarkenil Catalog에서 사용하여 상�
 
 카탈로그를 단순히 디자인 파일로만 관리하지 않고 제품의 원본 정보를 표 형태로 유지하는 것이 핵심입니다. 상품 정보를 한 곳에서 관리하면 안내서, PDF, 가격표 등 여러 자료에 활용하기 수월합니다.
 
+## 예시: 도매 카탈로그의 가격 오류 줄이기
+
+![상품 원본에서 검증과 PDF/공유 링크까지](/assets/images/editorial/catalog-excel-workflow.svg)
+
+10개 제품 가운데 한 품목은 박스 단위, 나머지는 낱개 단위로 판매한다고 가정합니다. 가격표에는 SKU뿐 아니라 거래 단위를 두는 것이 중요합니다. 별도의 내부 관리 표에 currency, unit, min_order, effective_date 컬럼을 두면 서로 다른 조건을 섞는 실수를 줄일 수 있습니다.
+
+아래 Python 예시는 서비스 업로드 전 CSV의 SKU 중복 및 음수 가격을 검사합니다. Tarkenil Catalog의 API가 아니라 자체 검증 스크립트입니다.
+
+~~~python
+import csv
+from decimal import Decimal, InvalidOperation
+from io import StringIO
+
+data = """SKU,name,price
+A001,Small box,12000
+A002,Medium box,18000
+A001,Large box,-500
+"""
+seen = set()
+for row in csv.DictReader(StringIO(data)):
+    sku = row["SKU"].strip()
+    if not sku or sku in seen:
+        print("Invalid or duplicate SKU:", sku)
+    seen.add(sku)
+    try:
+        price = Decimal(row["price"])
+        if not price.is_finite() or price < 0:
+            print("Invalid price:", sku)
+    except InvalidOperation:
+        print("Non-numeric price:", sku)
+~~~
+
+예상 출력은 A001의 중복과 잘못된 가격입니다. 실제 CSV에서는 UTF-8 인코딩, 쉼표를 포함하는 상품명, SKU 앞자리 0 보존, 통화와 소수 자리수도 확인합니다. 엑셀에서 SKU를 숫자로 변환해 버리면 앞자리 0이 사라질 수 있습니다.
+
+## 배포 전 확인표
+
+하나의 PDF를 만들고 표의 3개 SKU를 임의로 선택합니다. 원본 단위, 가격, 이미지와 일치하는지 확인 후 공유 링크를 로그아웃 상태에서 열어 봅니다. 고객별 비공개 공급가는 공개 링크에 포함하지 않습니다. 정기 단가 변경이 있는 경우 버전과 적용일을 기록한 후 기존 자료의 교체도 챙겨야 합니다.
+
+정량 검증: 상품 수, 중복 SKU 수, 표시 오류 수, 변경 작업 시간을 기록해 다음 카탈로그 생성에 활용하세요.
+
 **[Tarkenil Catalog 공식 사이트에서 시작하기](https://catalog.tarkenil.com/)**
 
 [공식 소프트웨어 제품 목록](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

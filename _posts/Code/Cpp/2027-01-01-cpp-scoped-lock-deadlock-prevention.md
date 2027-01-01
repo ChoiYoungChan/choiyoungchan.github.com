@@ -11,7 +11,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 10:11:01 +0900
-last_modified_at: 2027-01-01 10:11:01 +0900
+last_modified_at: 2027-01-02
 permalink: /cpp/cpp-scoped-lock-deadlock-prevention/
 ---
 
@@ -71,3 +71,36 @@ int main() {
 
 - [C++ Core Guidelines: concurrency](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-concurrency)
 - [RAII로 자원 해제 관리](/cpp/cpp-raii-resource-cleanup/)
+
+## 순환 대기와 잠금 규약
+
+![두 스레드의 순환 대기와 복수 잠금 획득](/assets/images/editorial/cpp-scoped-lock.svg)
+
+A→B와 B→A가 동시에 대기하는 구조에서 서로의 잠금을 보유한 채 기다리면 순환 대기가 생깁니다. 대안은 전역 잠금 정렬 규약 또는 scoped_lock처럼 한 호출에 복수 mutex를 넘기는 방식입니다. 두 방법을 섞을 때도 다른 잠금과의 관계를 검토해야 합니다.
+
+### 다중 작업에서의 불변 조건 테스트
+
+기존 예제의 이체 함수에 대해 다음 테스트를 추가합니다.
+
+~~~cpp
+void stress() {
+    Account a(10000), b(10000);
+    std::thread t1([&]{
+        for (int i=0; i<1000; ++i) transfer(a,b,1);
+    });
+    std::thread t2([&]{
+        for (int i=0; i<1000; ++i) transfer(b,a,1);
+    });
+    t1.join(); t2.join();
+    assert(a.balance == 10000);
+    assert(b.balance == 10000);
+    assert(!transfer(a,a,1));
+    assert(!transfer(a,b,0));
+}
+~~~
+
+반복 실행 시 두 계좌 합계가 항상 유지되는지 확인합니다. 작업 스레드가 끝나기 전 잔액을 읽는다면 독자도 동일한 잠금 규약이 필요합니다. 예제 int 타입은 설명용입니다. 실제 금융 시스템은 정수 최소 단위, 오버플로 체크, DB 트랜잭션, 영속성, 재시도 시 중복 반영 방지까지 고려해야 합니다.
+
+단일 스트레스 테스트 성공만으로 교착이 불가능하다고 증명하지는 못합니다. 순환 대기를 만드는 잠금 관계, 시간 초과, ThreadSanitizer가 지원되는 환경의 데이터 경합 탐지를 함께 사용하세요.
+
+[Top](#){: .btn .btn--primary }{: .align-right}

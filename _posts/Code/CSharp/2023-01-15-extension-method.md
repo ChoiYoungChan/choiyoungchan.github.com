@@ -11,48 +11,26 @@ toc: true
 toc_sticky: true
  
 date: 2023-01-15
-last_modified_at: 2023-01-15
+last_modified_at: 2027-01-02
 ---
 
-## 확장 Method(Extension Method) 개념
---- 
-기존 클래스를 수정하지 않고 새로운 매소드를 추가하는 기능입니다. <br>
-일반적으로 확장 메소드는 기존 클래스를 확장하는 Static 메소드 이며, 기존 객체를 사용하여 호출할 수 있지만 Static클래스에 정의됩니다.<br> 
+## 확장 메서드의 핵심
 
-간단하게 설명하자면….스마트폰에 폰케이스나 필름 등 악세사리를 추가하는것과 비슷합니다. 스마트폰을 분해하지 않고도 좋은 기능을 추가할 수 있습니다. <br>
+기존 타입을 수정하거나 상속하지 않고 인스턴스 메서드처럼 새 함수를 호출할 수 있게 하는 C# 문법입니다. 컴파일러는 호출을 정적 메서드로 바꿉니다. 원래 클래스의 멤버가 실제로 추가되는 것은 아니며 private 필드에도 접근하지 못합니다.
 
-주로 기존 코드를 수정하지 않고 기능을 확장할때, 예를들어 이미 정의된 클래스 또는 라이브러리에 새로운 기능을 추가할 때 사용됩니다.(당연하게도…)
+![확장 메서드 호출이 정적 메서드로 변환되는 과정](/assets/images/editorial/csharp-extension-method.svg)
 
-<br><br>
+## 문자열의 첫 글자 변환
 
-### 예제
---- 
-
-[샘플 코드]
-```c#
-public static class Extension
-{
-  public static string MakeFirstLetterUpperCase(string input)
-  {
-    if(string.IsNullOrEmpty(input)) return input;
-
-    return char.ToUpper(input[0] + input.Substring(1));
-  }
-}
-```
-<br>
-
-[전체 코드]
-```c#
+~~~csharp
 using System;
 
-public static class StringExtension
+public static class StringExtensions
 {
-    public static string MakeFirstLetterUpperCase(this string input)
+    public static string? UpperFirst(this string? value)
     {
-        if (string.IsNullOrEmpty(input)) return input;
-
-        return char.ToUpper(input[0]) + input.Substring(1);
+        if (string.IsNullOrEmpty(value)) return value;
+        return char.ToUpperInvariant(value[0]) + value.Substring(1);
     }
 }
 
@@ -60,37 +38,36 @@ public class Program
 {
     public static void Main()
     {
-        string input = "hello, world!";
-        string output = input.MakeFirstLetterUpperCase();
-        Console.WriteLine(output); // Output: "Hello, world!"
+        string? name = "hello";
+        Console.WriteLine(name.UpperFirst()); // Hello
+        Console.WriteLine(StringExtensions.UpperFirst(name)); // Hello
+        Console.WriteLine(((string?)null).UpperFirst() is null); // True
     }
 }
+~~~
 
-```
-<br>
+.NET 콘솔 프로젝트에서 Nullable을 활성화한 예시입니다. 두 호출 형태 모두 유효합니다. 첫 인자를 this로 표시하면 확장 호출이 가능할 뿐 정적 호출이 금지되지는 않습니다. null 수신도 실제로는 정적 함수에 null을 전달하는 것이므로 직접 처리할 수 있습니다.
 
-### 잘못된 사용법
-확장 메소드를 잘못 사용하는 경우도 있습니다.<br>
-아래와 같이 Static메소드처럼 호출 하는것이 잘못 사용하는것이며, 상기처럼 인스턴스 메소드 처럼 호출되어야 합니다.<br>
+## 선택 우선순위와 범위
 
-```c#
-public static void Main()
+- 적용 가능한 일반 인스턴스 멤버가 있으면 확장 메서드보다 우선합니다.
+- 확장 메서드의 namespace가 범위 내에 있어야 합니다.
+- 동일 이름의 확장 메서드 여러 개가 적용되면 오버로드 선택이 모호해질 수 있습니다.
+- char 기반 예제는 UTF-16 코드 단위 하나를 변환하는 단순 예제입니다. 모든 언어의 문자·결합문자 처리나 단어의 제목 대문자 변환을 보장하지 않습니다.
+
+## 실무: 반복되는 상태 판정
+
+~~~csharp
+public static class OrderExtensions
 {
-  string input = "hello, world!";
-  string output = StringExtension.MakeFirstLetterUpperCase(example, "Hello, "); // 정적 메서드로 호출했음.
-  Console.WriteLine(output); // Output: "Hello, world!"
+    public static bool CanShip(this OrderStatus status)
+        => status == OrderStatus.Paid;
 }
-```
-<br>
+public enum OrderStatus { Draft, Paid, Shipped }
+~~~
 
+여러 화면에서 주문 상태를 확인할 때 일관된 읽기 전용 규칙으로 활용할 수 있습니다. 다만 주문을 실제로 변경하는 복잡한 도메인 규칙은 도메인 객체의 메서드나 전용 서비스로 구현하는 편이 책임을 명확하게 합니다.
 
-## 주의 사항
-* Extension Method는 정적 클래스에 정의되어야 합니다.
-* 메서드의 첫 번째 매개 변수는 this 키워드와 함께 사용되어야 합니다.
-* 확장 메서드를 사용하는 것은 해당 클래스를 직접 수정하는 것보다 선호되지 않을 수 있습니다. 
-  이는 클래스가 개방형으로 설계되어 있지 않고, 확장 메서드를 사용하면 코드의 가독성이 떨어질 수 있기 때문입니다.
-
-
-<br>
+[Microsoft Learn: Extension members](https://learn.microsoft.com/dotnet/csharp/programming-guide/classes-and-structs/extension-methods)
 
 [Top](#){: .btn .btn--primary }{: .align-right}

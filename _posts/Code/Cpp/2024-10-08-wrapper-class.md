@@ -11,118 +11,79 @@ toc: true
 toc_sticky: true
  
 date: 2024-10-08
-last_modified_at: 2024-10-08
+last_modified_at: 2027-01-02
 ---
 
-## Wrapper의 개념
----
-Wrapper 클래스는 원시 데이터 타입 또는 기존 클래스를 감싸(encapsulate)서 더 높은 수준의 추상화를 제공하거나 특정 기능을 확장하기 위한 클래스입니다. 일반적으로 다음과 같은 목적으로 사용됩니다
-<br><br>
+## Wrapper 클래스: 잘못된 값이 객체 안에 들어오지 않도록
 
-### Wrapper 클래스의 주요 목적과 사용처
----
+기본 타입을 감싼다는 것은 단순한 getter/setter 이상입니다. 객체의 불변 조건, 즉 언제나 참이어야 하는 규칙을 생성·수정·입력 연산에서 동일하게 유지할 수 있습니다. 예를 들어 수량은 음수가 될 수 없고 덧셈 오버플로도 허용하지 않는다고 가정합니다.
 
-* 추상화
-  * 기본 데이터 타입이나 복잡한 데이터를 더 쉽게 다룰 수 있도록 인터페이스를 제공합니다.
+![Wrapper의 검증 경계와 불변 조건](/assets/images/editorial/cpp-wrapper-class.svg)
 
-* 기능 확장
-  * 기존 데이터나 클래스에 새로운 기능을 추가하거나, 특정 제한을 두는 역할을 수행합니다.
+## 생성자와 연산자를 모두 검증하는 예제
 
-* 메모리 관리
-  * 동적 메모리 할당/해제를 관리하거나 스마트 포인터처럼 자원 관리 역할을 수행합니다.
-
-* 유효성 검사
-  * 데이터를 안전하게 다루기 위해 유효성 검사를 수행합니다.
-
-* 호환성
-  * 레거시 코드나 특정 API와의 통합을 위해 데이터를 적절히 변환하거나 처리합니다.
-<br><br>
-
-### 특징
----
-* 은닉성: 내부 데이터를 외부로부터 숨기고, 메서드를 통해 데이터에 접근하도록 설계합니다.
-* 확장 가능성: 기존 데이터 타입에 새로운 연산자 오버로딩, 기능 등을 추가할 수 있습니다.
-* 유연성: 다양한 데이터 타입을 다룰 수 있도록 템플릿을 사용한 Wrapper 클래스를 작성할 수 있습니다.
-<br><br>
-
-
-## 코드 및 설명
----
-
-```c++
+~~~cpp
+#include <cassert>
 #include <iostream>
+#include <limits>
+#include <sstream>
 #include <stdexcept>
 
-// Wrapper 클래스 정의
-class IntWrapper {
-private:
-    int value; // 감싸는 기본 데이터 타입
-
+class Quantity {
+    int value_;
 public:
-    // 생성자
-    IntWrapper(int val = 0) : value(val) {}
-
-    // 값을 설정하는 함수 (유효성 검사 포함)
-    void setValue(int val) {
-        if (val < 0) {
-            throw std::invalid_argument("Value cannot be negative!");
-        }
-        value = val;
+    explicit Quantity(int value=0) : value_(value) {
+        if (value < 0) throw std::invalid_argument("negative");
     }
-
-    // 값을 가져오는 함수
-    int getValue() const {
-        return value;
+    int get() const { return value_; }
+    Quantity operator+(const Quantity& other) const {
+        if (other.value_ > std::numeric_limits<int>::max() - value_)
+            throw std::overflow_error("quantity overflow");
+        return Quantity(value_ + other.value_);
     }
-
-    // 연산자 오버로딩: 덧셈
-    IntWrapper operator+(const IntWrapper& other) const {
-        return IntWrapper(value + other.value);
+    friend std::ostream& operator<<(std::ostream& os,const Quantity& q) {
+        return os << q.value_;
     }
-
-    // 연산자 오버로딩: 출력 (<<)
-    friend std::ostream& operator<<(std::ostream& os, const IntWrapper& obj) {
-        os << obj.value;
-        return os;
-    }
-
-    // 연산자 오버로딩: 입력 (>>)
-    friend std::istream& operator>>(std::istream& is, IntWrapper& obj) {
-        is >> obj.value;
-        if (obj.value < 0) {
-            throw std::invalid_argument("Value cannot be negative!");
+    friend std::istream& operator>>(std::istream& is,Quantity& q) {
+        int candidate;
+        if (is >> candidate) {
+            if (candidate < 0) is.setstate(std::ios::failbit);
+            else q.value_ = candidate;
         }
         return is;
     }
 };
 
-// 사용 예제
 int main() {
+    Quantity a(10), b(20);
+    assert((a+b).get()==30);
+    std::istringstream invalid("-5");
+    invalid >> a;
+    assert(invalid.fail() && a.get()==10);
     try {
-        IntWrapper a(10);  // 초기화
-        IntWrapper b;      // 기본값 0
-        b.setValue(20);    // 값 설정
-
-        // 덧셈 연산
-        IntWrapper c = a + b;
-
-        // 결과 출력
-        std::cout << "a: " << a << ", b: " << b << ", c: " << c << std::endl;
-
-        // 사용자로부터 입력받기
-        IntWrapper d;
-        std::cout << "Enter a value for d: ";
-        std::cin >> d;
-        std::cout << "d: " << d << std::endl;
-
-    } catch (const std::exception& ex) {
-        std::cerr << "Error: " << ex.what() << std::endl;
-    }
-
-    return 0;
+        Quantity bad(-1);
+        assert(false);
+    } catch (const std::invalid_argument&) {}
+    try {
+        Quantity max(std::numeric_limits<int>::max());
+        auto bad=max+Quantity(1);
+        (void)bad;
+        assert(false);
+    } catch(const std::overflow_error&) {}
 }
-```
-<br><br>
+~~~
+
+유효하지 않은 값은 생성 시 거부하고 입력 실패 시 기존 객체를 보존합니다. 덧셈 전에 범위를 검사하므로 signed overflow의 정의되지 않은 동작도 피합니다. explicit은 정수를 암묵적으로 Quantity로 변환하지 못하게 합니다.
+
+## Wrapper와 Adapter, RAII의 차이
+
+| 용도 | 핵심 |
+|---|---|
+| 값 Wrapper | 타입·단위·값의 제약을 표현 |
+| Adapter | 기존 API를 필요한 인터페이스로 변환 |
+| RAII Wrapper | 자원 획득 및 해제 수명을 객체로 관리 |
+| Decorator | 기존 동작을 감싸 추가 기능 제공 |
+
+프로젝트에서 정수로 처리하는 재고 수량과 가격을 별도 타입으로 만들면 두 값을 실수로 섞는 문제를 컴파일 단계에서 줄일 수 있습니다. 모든 값에 무조건 wrapper를 만들 필요는 없지만, 단위 혼동이나 유효성 위반이 큰 비용으로 이어지는 경계에서 효과적입니다.
 
 [Top](#){: .btn .btn--primary }{: .align-right}
-

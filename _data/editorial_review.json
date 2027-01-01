@@ -1522,6 +1522,96 @@
       "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-qr-seasonal-campaign-signage.md",
       "reviewed": "2027-01-02",
       "validation": "Article-specific example and concept reviewed; C#/Unity runtime or product workflow not executed; official product directory confirmed relevant product claims"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-22-nested-class.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 compile/runtime PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/CSharp/2023-01-15-extension-method.md",
+      "reviewed": "2027-01-02",
+      "validation": ".NET sample reviewed; runtime unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/UE4/coding/2023-10-23-uproperty_and_ufunction_setting.md",
+      "reviewed": "2027-01-02",
+      "validation": "UE4 reflection declarations reviewed; engine project unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-lab-handover-checklist.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python file-index example ran successfully; Office development status retained; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-12-22-nested-class.md",
+      "reviewed": "2027-01-02",
+      "validation": ".NET sample reviewed; runtime unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Cpp/2027-01-01-cpp20-jthread-cooperative-cancellation.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++20 worker examples compile/runtime PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-08-13-lambda.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 lambda capture assertions PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Git/2022-12-10-git-submodule.md",
+      "reviewed": "2027-01-02",
+      "validation": "isolated Git submodule pinned revision and remote update PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/CSharp/2027-01-01-csharp-nullable-reference-types-flow.md",
+      "reviewed": "2027-01-02",
+      "validation": ".NET nullable examples reviewed; runtime unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Unity/coding/2022-12-14-dont-destroy.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity source reviewed; existing 2 screenshots HTTP200; engine unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Cpp/2027-01-01-cpp-scoped-lock-deadlock-prevention.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 stress and balance assertions PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Cpp/2024-12-05-bits-stdc.md",
+      "reviewed": "2027-01-02",
+      "validation": "both GCC and standard-header examples compile/runtime PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-catalog-excel-csv.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python duplicate SKU and invalid price checks PASS; official product directory HTTP200, catalog direct HTTP403; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-08-11-strlen_strlcpy_strlcat.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 bounded buffer assertions PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Git/2022-01-10-git-bfg.md",
+      "reviewed": "2027-01-02",
+      "validation": "official BFG documentation HTTP200; command example reviewed, no production history rewrite; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-10-02-scope.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 scope assertions PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Unity/coding/2022-08-13-unity-observer-pattern.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity lifecycle example reviewed; engine unavailable; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/Cpp/2024-10-08-wrapper-class.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 wrapper validity and overflow assertions PASS; original explanatory SVG"
     }
   ]
 }

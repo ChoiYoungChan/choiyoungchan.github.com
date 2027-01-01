@@ -11,101 +11,69 @@ toc: true
 toc_sticky: true
  
 date: 2022-08-27
-last_modified_at: 2022-08-27
+last_modified_at: 2027-01-02
 ---
 
-## 관찰자 패턴(Observer Pattern)이란?
----
-옵저버 패턴은 한 객체(주체, Subject)의 상태가 변경될 때, 그 객체에 의존하는 다른 객체들(관찰자, Observer)에게 자동으로 통지하도록 하는 디자인 패턴입니다. <br>
-주체는 관찰자 목록을 유지하고, 상태가 변경될 때마다 이 목록을 순회하며 각 관찰자에게 업데이트를 알립니다.<br>
+## 이벤트 중심의 UI 업데이트
 
-자세한 사용 이유와 개념은 이쪽 포스팅을 참조 -> [Observer Pattern](https://choiyoungchan.github.io/design%20pattern/observer/)
+옵저버 패턴은 상태 변경을 발행자에게서 구독자로 전달하는 방식입니다. UI가 매 프레임 체력을 polling하지 않고 체력이 바뀔 때만 갱신되면 서로의 책임이 명확합니다. 이벤트 자체의 참조 순환보다 이벤트 재진입과 구독 해제 누락이 흔한 문제입니다.
 
-<br><br>
+![체력 발행자와 UI 및 사운드 구독자](/assets/images/editorial/unity-observer.svg)
 
-### 유니티 이벤트 시스템과의 비교
----
-유니티는 자체적인 이벤트 시스템을 제공합니다. <br>
-관찰자 패턴은 더욱 유연하고 확장성이 뛰어나지만, 간단한 이벤트 처리에는 유니티 이벤트 시스템을 사용하는 것이 더 간편할 수 있습니다.
+## 예제: 활성 상태와 구독 수명 맞추기
 
-<br>
+~~~csharp
+using System;
+using UnityEngine;
 
-### 장점
----
-* 느슨한 결합: 객체 간의 의존성을 줄여 코드 유지보수가 용이합니다.
-* 확장성: 새로운 관찰자를 쉽게 추가하거나 제거할 수 있습니다.
-* 재사용성: 다양한 상황에 적용할 수 있는 유연한 패턴입니다.
-
-<br>
-
-### 활용 예시
----
-* UI 업데이트: 게임 오브젝트의 상태가 변경될 때 UI를 업데이트합니다.
-* 이벤트 시스템: 특정 이벤트 발생 시 여러 스크립트에 알림을 전달합니다.
-* 게임 로직: 게임 오브젝트 간의 상호 작용을 관리합니다.
-
-<br>
-
-### 주의 사항
----
-* 메모리 누수: 관찰자를 등록하고 해제하는 것을 잊으면 메모리 누수가 발생할 수 있습니다.
-* 성능: 많은 관찰자가 등록된 경우 성능 저하가 발생할 수 있습니다.
-* 순환 참조: 주체와 관찰자가 서로를 참조하는 경우 무한 루프에 빠질 수 있습니다.
-
-<br>
-
-## 사용법
----
-
-1. 델리게이트와 이벤트 선언
-   * 델리게이트: 관찰자가 구현해야 할 메서드의 시그니처를 정의합니다.
-   * 이벤트: 델리게이트를 통해 관찰자들에게 알림을 보내는 메커니즘입니다.
-```C#
-public class Subject : MonoBehaviour
+public sealed class HealthModel : MonoBehaviour
 {
-    public delegate void OnStateChanged();
-    public event OnStateChanged OnStateChangedEvent;
+    public int Health { get; private set; } = 100;
+    public event Action<int> Changed;
 
-    // 상태 변경 메서드
-    public void ChangeState()
+    public void Damage(int amount)
     {
-        // 상태 변경 로직
-        OnStateChangedEvent?.Invoke();
+        int next = Mathf.Max(0, Health - Mathf.Max(0, amount));
+        if (next == Health) return;
+        Health = next;
+        Changed?.Invoke(Health);
     }
 }
-```
-<br>
 
-2. 관찰자 등록 및 해제:
-   * 등록: Subject의 이벤트에 관찰자의 메서드를 추가합니다.
-   * 해제: Subject의 이벤트에서 관찰자의 메서드를 제거합니다.
-
-```C#
-public class Observer : MonoBehaviour
+public sealed class HealthDisplay : MonoBehaviour
 {
-    private Subject subject;
+    [SerializeField] private HealthModel model;
 
-    void Start()
+    private void OnEnable()
     {
-        subject = FindObjectOfType<Subject>();
-        subject.OnStateChangedEvent += HandleStateChanged;
+        if (model == null) return;
+        model.Changed += Render;
+        Render(model.Health);
     }
 
-    void OnDestroy()
+    private void OnDisable()
     {
-        subject.OnStateChangedEvent -= HandleStateChanged;
+        if (model != null) model.Changed -= Render;
     }
 
-    void HandleStateChanged()
+    private void Render(int health)
     {
-        // 상태 변경에 따른 처리 로직
+        Debug.Log($"Health: {health}");
     }
 }
-```
-<br>
+~~~
 
-3. 상태 변경 시 알림:
-   * Subject의 상태가 변경될 때 OnStateChangedEvent를 호출하여 모든 관찰자에게 알립니다.
-<br><br>
+각 MonoBehaviour를 클래스명과 일치하는 파일에 넣고 HealthDisplay의 model을 Inspector에서 연결합니다. 시작 시 Health: 100, Damage(15) 호출 시 Health: 85가 출력됩니다. Display를 비활성화한 동안에는 로그가 나오지 않고 다시 활성화하면 현재 체력을 한 번 표시합니다.
+
+## 실제 프로젝트에서 확인할 것
+
+1. OnEnable과 OnDisable을 반복해도 구독이 중복되지 않는가?
+2. 발행자가 먼저 제거되어도 예외가 발생하지 않는가?
+3. 여러 관찰자가 등록될 때 한 구독자의 예외가 나머지 호출 흐름에 영향을 주는가?
+4. 이벤트 콜백이 발행자의 상태 변경 함수를 다시 호출하지 않는가?
+
+C# event는 코드 중심 구독에, UnityEvent는 Inspector 연결이 필요한 디자이너 중심 이벤트에 적합합니다. 발행자의 수명이 씬보다 길다면 구독자가 씬을 떠날 때 반드시 연결을 끊어야 합니다. Unity의 오브젝트 갱신은 메인 스레드에서 수행하도록 하세요.
+
+[Observer Pattern 개념](/design%20pattern/observer/)
 
 [Top](#){: .btn .btn--primary }{: .align-right}

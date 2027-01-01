@@ -11,74 +11,51 @@ toc: true
 toc_sticky: true
  
 date: 2022-01-10
-last_modified_at: 2022-01-10
+last_modified_at: 2027-01-02
 ---
 
+## 서브모듈이 기록하는 것은 무엇인가
 
-## git submodule이란?
----
-하나의 Git 프로젝트 안에 다른 Git 프로젝트를 하위 디렉토리로 포함시키는 기능입니다. 마치 레고 블록처럼, 독립적인 여러 프로젝트를 하나의 큰 프로젝트로 묶어 관리할 수 있게 해줍니다.
-<br><br>
+상위 저장소는 하위 저장소 전체 내용을 일반 파일로 추적하지 않습니다. gitlink라는 항목에 특정 커밋을 기록하고 .gitmodules에는 경로와 URL을 저장합니다. 따라서 상위 프로젝트의 특정 커밋을 체크아웃하면 의존성의 정확한 버전도 재현할 수 있습니다.
 
-### 사용하는 이유
----
-* 모듈화: 복잡한 프로젝트를 작은 단위의 모듈로 나누어 관리하여 코드 재사용성을 높이고 유지보수를 용이하게 합니다.
-* 독립성: 각 submodule은 별도의 Git 저장소로 관리되므로, 각각의 프로젝트를 독립적으로 개발하고 배포할 수 있습니다.
-* 버전 관리: submodule은 특정 커밋을 가리키므로, 프로젝트의 특정 버전에 맞는 submodule을 사용할 수 있습니다.
-<br><br>
+![상위 저장소의 gitlink가 하위 커밋을 가리키는 구조](/assets/images/editorial/git-submodule.svg)
 
-### 역할
----
-* 외부 라이브러리 포함: 외부에서 개발된 라이브러리를 프로젝트에 포함시킬 때 사용합니다.
-* 공통 코드 관리: 여러 프로젝트에서 공통적으로 사용되는 코드를 하나의 submodule로 만들어 관리합니다.
-* 큰 프로젝트 분할: 너무 커진 프로젝트를 작은 단위로 분할하여 관리합니다.
+## 추가부터 협업까지
 
-<br><br>
+~~~bash
+git submodule add https://example.com/team/lib.git vendor/lib
+git add .gitmodules vendor/lib
+git commit -m "Pin library version"
+# 다른 개발자의 초기 작업
+git clone --recurse-submodules <parent-repo-url>
+# 이미 clone한 경우
+git submodule update --init --recursive
+~~~
 
-### 주의해야될 점
----
-* 복잡성: submodule은 프로젝트 관리를 더 복잡하게 만들 수 있습니다.
-* 충돌: 다른 개발자와 협업할 때 submodule 관련 충돌이 발생할 수 있습니다.
-* 클론 시 주의: submodule을 포함한 프로젝트를 clone 할 때는 ```--recursive``` 옵션을 사용해야 submodule도 함께 clone됩니다.
-* detached HEAD 상태: submodule 내에서 작업할 때는 detached HEAD 상태가 될 수 있으므로 주의해야 합니다.
-* submodule 업데이트 전 커밋: submodule을 업데이트하기 전에 반드시 변경 사항을 커밋해야 합니다.
-* submodule 삭제: git submodule deinit 명령어로 submodule을 삭제할 수 있습니다. 하지만 실제 파일은 삭제되지 않으므로 수동으로 삭제해야 합니다.
+example.com은 설명용 주소입니다. 실제 프로젝트 URL로 바꿉니다. 기본 update는 최신 브랜치가 아니라 상위 저장소가 기록한 커밋으로 이동합니다. 의도적으로 최신 원격 브랜치를 반영하려면 git submodule update --remote를 사용한 뒤 상위 저장소의 gitlink 변경을 검토·커밋합니다.
 
-<br><br>
+## 하위 저장소 수정 및 반영
 
-## 사용 예시
----
+~~~bash
+cd vendor/lib
+git switch -c fix/example
+# 수정하고 테스트한 다음
+git add .
+git commit -m "Fix library"
+git push -u origin fix/example
+cd ../..
+git add vendor/lib
+git commit -m "Update pinned library revision"
+~~~
 
+하위 저장소의 커밋이 공유 원격에서 접근 가능한 상태인지 확인한 후 상위 커밋을 배포해야 합니다. 그렇지 않으면 협업자의 checkout이 실패합니다. detached HEAD에 직접 커밋하면 브랜치가 그 커밋을 가리키지 않을 수 있으므로 작업 브랜치를 먼저 만드세요.
 
-[submodule 추가하기]
-```
-git submodule add <submodule 저장소 URL> <프로젝트 내 위치>
-```
+## 제거와 CI
 
-* <submodule 저장소 URL>: 추가할 submodule의 Git 저장소 주소
-* <프로젝트 내 위치>: submodule을 추가할 프로젝트 내 디렉토리<br>
+정말 의존성 제거를 결정했다면 git submodule deinit -f vendor/lib와 git rm vendor/lib를 사용하고 .gitmodules 및 잔여 경로를 검토합니다. 소중한 미커밋 작업은 먼저 보존하고 삭제 대상 경로를 정확히 확인하세요.
 
+CI에서는 recursive clone, 접근 권한, pin한 커밋의 존재 여부를 확인합니다. 버전 업데이트를 자동으로 따라가게 하려는 패키지라면 패키지 매니저나 lockfile이 더 단순한 선택일 수 있습니다.
 
-[submodule 업데이트]
-```
-git submodule update
-```
-
-* 모든 submodule을 최신 버전으로 업데이트합니다.
-* 특정 submodule만 업데이트하려면: git submodule update <submodule 이름><br>
-
-
-[submodule 초기화]
-```
-git submodule init
-```
-
-[submodule 상태 확인]
-```
-git submodule status
-```
-
-
-<br>
+[Git 공식 문서: git-submodule](https://git-scm.com/docs/git-submodule)
 
 [Top](#){: .btn .btn--primary }{: .align-right}

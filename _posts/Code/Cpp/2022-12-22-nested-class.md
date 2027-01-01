@@ -11,123 +11,60 @@ toc: true
 toc_sticky: true
  
 date: 2022-12-22
-last_modified_at: 2022-12-22
+last_modified_at: 2027-01-02
 ---
 
-## 개요
-중첩 클래스란?<br>
-=> 클래스를 다른 클래스의 범위 내에서 선언할 수있으며, 이러한 방식을 "중첩 클래스"라고 합니다. <br>
-중첩 클래스는 바깥쪽 클래스의 범위 내에 있는 것으로 간주되며 해당 범위 내에서 사용할 수 있습니다.  <br>
-바로 바깥쪽 범위 이외의 범위에서 중첩 클래스를 참조하려면 정규화된 이름을 사용해야 합니다. <br>
+## 중첩 클래스가 필요한 상황
 
-중첩 클래스를 사용하는 이유
-* 클래스를 논리적으로 그룹화할 수 있습니다.
-* 특정 클래스 내부에서만 사용되기 때문에 코드를 더 쉽게 파악할 수 있으며, 유지 관리가 쉽습니다.
-* 특정 클래스 내부에서만 사용되므로 클래스 구조가 단순해집니다. (public으로 선언시 외부에서 접근 가능)
+파일 파서의 토큰, 컨테이너의 반복자, 세션의 통계처럼 바깥 클래스와 함께 의미가 정해지는 작은 타입은 별도 전역 이름을 만들기보다 중첩 클래스로 표현할 수 있습니다. 중첩은 이름의 범위를 제한하는 기능이며 객체의 소유 관계나 수명을 자동으로 정하지는 않습니다.
 
-C#에서의 중첩 클래스또한 기본적인 개념은 비슷합니다. <br>
-참조 -> [C# Inner Class](https://choiyoungchan.github.io/c%20sharp/nested-class/) <br>
+![중첩 클래스의 접근 구조](/assets/images/editorial/cpp-nested-class.svg)
 
-<br>
+## 접근 제어와 정규화된 이름
 
-### 예제
---- 
+class 내부에서 선언하면 기본 접근 지정자는 private입니다. public인 중첩 타입은 외부에서 `Outer::Inner`로 선언할 수 있습니다. 중첩 클래스는 바깥 클래스의 private 멤버에 접근할 권한이 있지만, 비정적 멤버를 읽으려면 바깥 객체가 필요합니다. 반대로 바깥 클래스가 중첩 클래스의 private 멤버를 특별히 접근할 수 있는 것은 아닙니다.
 
-TestCpp.h
-```c++
-#include <iostream>
+## 예제: 파서의 결과와 내부 구현 분리
 
-class TestCpp
-{
+~~~cpp
+#include <cassert>
+#include <string>
+
+class Parser {
+    int offset_ = 10;
+    class Cursor {
+    public:
+        int position(const Parser& p) const { return p.offset_; }
+    };
 public:
-
-	class TestInnerClass
-	{
-	public :
-		void ShowText() { std::cout << "Inner Class test" << std::endl; }
-	};
-
-	TestInnerClass m_test_inner_class;
-
-	void ShowTextData()
-	{
-		m_test_inner_class.ShowText();
-	}
-};
-```
-<br>
-
-TestCpp.cpp
-```c++
-#include "TestCpp.h"
-
-int main()
-{
-    TestCpp m_test_cpp;
-    TestInnerClass m_test_inner_class; // 컴파일 에러
-    m_test_cpp.ShowTextData();
-
-    return 0;
-}
-```
-<br>
-
-상기에서는 ```TestCpp```내에서만 사용할 수 있도록 ```TestInnerClass```를 선언하고 main에서 TestCpp클래스르 만들어주는 예제입니다. <br>
-외부에서 TestInnerClass클래스를 만들려고 하면 컴파일 에러가 발생합니다. <br>
-하지만 Inner Class의 접근지정자가 public 일 경우 외부 클래스를 통해 접근을 할 수 있습니다. <br>
-때문에, 아래의 ```TestCpp::TestInnerClass```형식으로 TestInnerClass 클래스를 만들어 사용할 수도 있습니다. <br>
-
-```c++
-#include "TestCpp.h"
-
-int main()
-{
-    TestCpp::TestInnerClass m_test_inner_class;
-    m_test_inner_class.ShowText();
-
-    return 0;
-}
-```
-
-
-<br> 
-전체 소스코드
-
-```c++
-public:
-
-	class TestInnerClass
-	{
-	public :
-		void ShowText() { std::cout << "Inner Class test" << std::endl; }
-	};
-
-	TestInnerClass m_test_inner_class;
-
-	void ShowTextData()
-	{
-		m_test_inner_class.ShowText();
-	}
+    struct Result {
+        int start;
+        std::string token;
+    };
+    Result parse(std::string text) const {
+        return Result{Cursor{}.position(*this), text};
+    }
 };
 
-int main()
-{
-    TestCpp m_test_cpp;
-    m_test_cpp.ShowTextData();
-
-    return 0;
+int main() {
+    Parser p;
+    Parser::Result r = p.parse("hello");
+    assert(r.start == 10 && r.token == "hello");
+    // Parser::Cursor c; // private이므로 컴파일 오류
 }
-```
+~~~
 
-### build result
+C++17 이상에서 실행하면 assertion 실패 없이 종료됩니다. Cursor가 Parser의 멤버에 접근하더라도 Parse 객체가 자동 생성되는 것은 아닙니다. Result는 값으로 반환되므로 Parser가 소멸한 다음에도 자기 문자열을 소유합니다.
 
-```
-Inner Class test
-```
+## 실제 설계에서 선택 기준
 
-<br>
+| 상황 | 선택 |
+|---|---|
+| 외부 공개 결과에 불과한 작은 타입 | public nested struct |
+| 클래스의 구현 세부 사항 | private nested class |
+| 여러 모듈이 독립적으로 사용해야 함 | 별도 namespace의 타입 |
+| 바깥 객체의 상태를 조작 | 명시적 참조를 전달하고 수명 확인 |
 
+참조를 멤버로 저장하는 Cursor라면 Parser보다 오래 살아서는 안 됩니다. 다른 프로젝트에서 재사용할 가능성이 높다면 중첩을 과도하게 쓰지 않고 독립적인 타입으로 분리하세요. C#의 비교: [중첩 클래스](/c%20sharp/nested-class/).
 
-
-<br>
 [Top](#){: .btn .btn--primary }{: .align-right}
