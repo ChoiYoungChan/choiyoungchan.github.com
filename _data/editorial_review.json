@@ -1,0 +1,1347 @@
+{
+  "scope": "Korean posts at 2027-01-01 baseline",
+  "baseline": "e7eb58b2b3feccaf53b4cb69eac53c874821113f",
+  "total": 327,
+  "queue": [
+    {
+      "path": "_posts/Code/Cpp/2022-08-12-delegate.md",
+      "baseline_bytes": 1508
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-06-define.md",
+      "baseline_bytes": 1632
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-12-11-script_changeline.md",
+      "baseline_bytes": 1636
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-12-11-text_size.md",
+      "baseline_bytes": 1735
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-08-interface.md",
+      "baseline_bytes": 1800
+    },
+    {
+      "path": "_posts/Unity/Unity/2024-06-20-debug-mode.md",
+      "baseline_bytes": 1814
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-08-13-obb_file_build.md",
+      "baseline_bytes": 1837
+    },
+    {
+      "path": "_posts/Unity/Unity/2023-11-20-textbestfit.md",
+      "baseline_bytes": 1908
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-12-try-catch.md",
+      "baseline_bytes": 1982
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-08-12-terary_operator.md",
+      "baseline_bytes": 2102
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-01-preprocesser.md",
+      "baseline_bytes": 2166
+    },
+    {
+      "path": "_posts/Unity/Unity/2025-01-13-unity-fingerprint.md",
+      "baseline_bytes": 2194
+    },
+    {
+      "path": "_posts/Code/CSharp/2023-02-14-strlen-function.md",
+      "baseline_bytes": 2249
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-12-11-set_native_size.md",
+      "baseline_bytes": 2272
+    },
+    {
+      "path": "_posts/Unity/coding/2022-12-23-playerpref.md",
+      "baseline_bytes": 2318
+    },
+    {
+      "path": "_posts/Unity/coding/2022-12-13-log.md",
+      "baseline_bytes": 2329
+    },
+    {
+      "path": "_posts/Code/CSharp/2023-07-07-string-format.md",
+      "baseline_bytes": 2330
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-watch-supplier-stock-changes.md",
+      "baseline_bytes": 2342
+    },
+    {
+      "path": "_posts/Code/Cpp/2023-04-08-static-assert.md",
+      "baseline_bytes": 2352
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-meeting-action-register.md",
+      "baseline_bytes": 2364
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-11-27-partial_class.md",
+      "baseline_bytes": 2467
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-12-14-profiler.md",
+      "baseline_bytes": 2543
+    },
+    {
+      "path": "_posts/Git/2022-12-10-git-rebase.md",
+      "baseline_bytes": 2551
+    },
+    {
+      "path": "_posts/UE4/coding/2023-10-27-openlevel.md",
+      "baseline_bytes": 2589
+    },
+    {
+      "path": "_posts/Code/CSharp/2024-09-05-attribute-obsolete.md",
+      "baseline_bytes": 2621
+    },
+    {
+      "path": "_posts/Unity/coding/2023-02-15-unity-const-readonly.md",
+      "baseline_bytes": 2624
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-invoice-project-milestone-billing.md",
+      "baseline_bytes": 2636
+    },
+    {
+      "path": "_posts/Unity/Unity/2023-01-19-multiselect-put-in-inspecter.md",
+      "baseline_bytes": 2639
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-11-21-variable-parameters.md",
+      "baseline_bytes": 2675
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-widgets-service-quote-calculator.md",
+      "baseline_bytes": 2701
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-12-19-auto-localize.md",
+      "baseline_bytes": 2729
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-dl-label-smoothing-cross-entropy.md",
+      "baseline_bytes": 2734
+    },
+    {
+      "path": "_posts/Git/2022-01-10-gitignore.md",
+      "baseline_bytes": 2762
+    },
+    {
+      "path": "_posts/Code/CSharp/2027-01-01-csharp-semaphoreslim-async-concurrency-limit.md",
+      "baseline_bytes": 2779
+    },
+    {
+      "path": "_posts/Code/CSharp/2023-01-10-sealed-class.md",
+      "baseline_bytes": 2791
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-dl-gradient-accumulation-uneven-microbatches.md",
+      "baseline_bytes": 2811
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-asset-equipment-loan-return-log.md",
+      "baseline_bytes": 2830
+    },
+    {
+      "path": "_posts/Code/python/2027-01-01-python-lru-cache-invalidation.md",
+      "baseline_bytes": 2833
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-requirement-test-traceability.md",
+      "baseline_bytes": 2852
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-04-05-tuple.md",
+      "baseline_bytes": 2857
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-08-12-delegate.md",
+      "baseline_bytes": 2860
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-qr-seasonal-campaign-signage.md",
+      "baseline_bytes": 2873
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-22-nested-class.md",
+      "baseline_bytes": 2875
+    },
+    {
+      "path": "_posts/Code/CSharp/2023-01-15-extension-method.md",
+      "baseline_bytes": 2883
+    },
+    {
+      "path": "_posts/UE4/coding/2023-10-23-uproperty_and_ufunction_setting.md",
+      "baseline_bytes": 2892
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-lab-handover-checklist.md",
+      "baseline_bytes": 2895
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-12-22-nested-class.md",
+      "baseline_bytes": 2898
+    },
+    {
+      "path": "_posts/Code/Cpp/2027-01-01-cpp20-jthread-cooperative-cancellation.md",
+      "baseline_bytes": 2920
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-08-13-lambda.md",
+      "baseline_bytes": 2942
+    },
+    {
+      "path": "_posts/Git/2022-12-10-git-submodule.md",
+      "baseline_bytes": 2957
+    },
+    {
+      "path": "_posts/Code/CSharp/2027-01-01-csharp-nullable-reference-types-flow.md",
+      "baseline_bytes": 2979
+    },
+    {
+      "path": "_posts/Unity/coding/2022-12-14-dont-destroy.md",
+      "baseline_bytes": 3165
+    },
+    {
+      "path": "_posts/Code/Cpp/2027-01-01-cpp-scoped-lock-deadlock-prevention.md",
+      "baseline_bytes": 3173
+    },
+    {
+      "path": "_posts/Code/Cpp/2024-12-05-bits-stdc.md",
+      "baseline_bytes": 3175
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-catalog-excel-csv.md",
+      "baseline_bytes": 3389
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-08-11-strlen_strlcpy_strlcat.md",
+      "baseline_bytes": 3403
+    },
+    {
+      "path": "_posts/Git/2022-01-10-git-bfg.md",
+      "baseline_bytes": 3416
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-10-02-scope.md",
+      "baseline_bytes": 3427
+    },
+    {
+      "path": "_posts/Unity/coding/2022-08-13-unity-observer-pattern.md",
+      "baseline_bytes": 3486
+    },
+    {
+      "path": "_posts/Code/Cpp/2024-10-08-wrapper-class.md",
+      "baseline_bytes": 3494
+    },
+    {
+      "path": "_posts/Code/python/2025-01-16-ifelifelse.md",
+      "baseline_bytes": 3513
+    },
+    {
+      "path": "_posts/Code/DataStructure/2027-01-01-monotonic-queue-sliding-window-maximum.md",
+      "baseline_bytes": 3514
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-08-08-atoi-function.md",
+      "baseline_bytes": 3526
+    },
+    {
+      "path": "_posts/Unity/coding/2022-08-15-unity-decorator-pattern.md",
+      "baseline_bytes": 3535
+    },
+    {
+      "path": "_posts/Code/CSharp/2024-12-27-class-type-change.md",
+      "baseline_bytes": 3556
+    },
+    {
+      "path": "_posts/Code/python/2025-01-27-heap.md",
+      "baseline_bytes": 3557
+    },
+    {
+      "path": "_posts/Code/AI/2024-03-25-ai-model-performance-evaluation.md",
+      "baseline_bytes": 3568
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-12-10-interface.md",
+      "baseline_bytes": 3571
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-01-29-iterator.md",
+      "baseline_bytes": 3571
+    },
+    {
+      "path": "_posts/Code/AI/2024-04-21-ml-dl-diff.md",
+      "baseline_bytes": 3586
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-qc-inspection-report.md",
+      "baseline_bytes": 3586
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2026-12-31-tarkenil-office-quotation-contract-version-review.md",
+      "baseline_bytes": 3639
+    },
+    {
+      "path": "_posts/Code/Algorithm/2027-01-01-interval-scheduling-earliest-finish.md",
+      "baseline_bytes": 3652
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-markdown-technical-documentation.md",
+      "baseline_bytes": 3660
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2023-02-17-material-urp-issue.md",
+      "baseline_bytes": 3666
+    },
+    {
+      "path": "_posts/Code/Cpp/2027-01-01-cpp20-concepts-requires-contract.md",
+      "baseline_bytes": 3699
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-proof-design-review.md",
+      "baseline_bytes": 3700
+    },
+    {
+      "path": "_posts/Code/python/2027-01-01-python-sqlite-wal-snapshot-checkpoint.md",
+      "baseline_bytes": 3726
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-csv-monthly-kpi-report.md",
+      "baseline_bytes": 3731
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-qr-vcard-business-card.md",
+      "baseline_bytes": 3779
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-expiry-contractor-renewal-management.md",
+      "baseline_bytes": 3782
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-11-12-repeater.md",
+      "baseline_bytes": 3785
+    },
+    {
+      "path": "_posts/Code/Algorithm/2027-01-01-knapsack-one-dimensional-dp.md",
+      "baseline_bytes": 3786
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-qr-restaurant-menu-printing.md",
+      "baseline_bytes": 3801
+    },
+    {
+      "path": "_posts/Code/python/2027-01-01-python-hypothesis-property-based-testing.md",
+      "baseline_bytes": 3803
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2026-12-31-tarkenil-office-report-chart-data-consistency.md",
+      "baseline_bytes": 3819
+    },
+    {
+      "path": "_posts/Code/python/2025-01-17-twothreeparam.md",
+      "baseline_bytes": 3825
+    },
+    {
+      "path": "_posts/Code/python/2025-01-28-map.md",
+      "baseline_bytes": 3830
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-long-document-headings-toc.md",
+      "baseline_bytes": 3845
+    },
+    {
+      "path": "_posts/Unity/coding/2022-01-15-singleton-pattern.md",
+      "baseline_bytes": 3846
+    },
+    {
+      "path": "_posts/Code/python/2025-01-18-repeat.md",
+      "baseline_bytes": 3851
+    },
+    {
+      "path": "_posts/UE4/coding/2023-10-13-fvector.md",
+      "baseline_bytes": 3876
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2024-06-05-project-repeat-loading-error.md",
+      "baseline_bytes": 3887
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2026-12-31-tarkenil-office-lab-document-workflow.md",
+      "baseline_bytes": 3889
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-llm-perplexity-cross-entropy-token-masking.md",
+      "baseline_bytes": 3915
+    },
+    {
+      "path": "_posts/Code/CSharp/2025-02-20-bitwise-operator.md",
+      "baseline_bytes": 3920
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2024-12-25-unity-error-dictionary.md",
+      "baseline_bytes": 3923
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2025-03-05-unsupported-class-version-error.md",
+      "baseline_bytes": 3926
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-qc-incoming-lot-nonconformance.md",
+      "baseline_bytes": 3935
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-06-07-unity-lifetime-cycle.md",
+      "baseline_bytes": 3944
+    },
+    {
+      "path": "_posts/Code/python/2027-01-01-python-cprofile-tottime-cumtime.md",
+      "baseline_bytes": 3952
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-invoice-invoice-number-payment-tracking.md",
+      "baseline_bytes": 3954
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2026-12-31-tarkenil-office-technical-pdf-translation-review.md",
+      "baseline_bytes": 3969
+    },
+    {
+      "path": "_posts/UE4/UE4/2023-10-05-remove-cpp-file.md",
+      "baseline_bytes": 3973
+    },
+    {
+      "path": "_posts/Code/CSharp/2027-01-01-csharp-linq-deferred-multiple-enumeration.md",
+      "baseline_bytes": 3995
+    },
+    {
+      "path": "_posts/Code/Cpp/2026-12-31-cpp-atomic-memory-order-acquire-release.md",
+      "baseline_bytes": 3997
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-10-05-enum.md",
+      "baseline_bytes": 4006
+    },
+    {
+      "path": "_posts/Code/Algorithm/2023-09-05-backtracking.md",
+      "baseline_bytes": 4043
+    },
+    {
+      "path": "_posts/Code/python/2025-01-14-datatype.md",
+      "baseline_bytes": 4044
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-12-28-synchronous-asynchronous.md",
+      "baseline_bytes": 4046
+    },
+    {
+      "path": "_posts/Code/Cpp/2027-01-01-cpp-variant-visit-tagged-union.md",
+      "baseline_bytes": 4059
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2026-12-31-tarkenil-office-calibration-report-workflow.md",
+      "baseline_bytes": 4071
+    },
+    {
+      "path": "_posts/Code/Algorithm/2026-12-31-sliding-window-minimum-subarray.md",
+      "baseline_bytes": 4085
+    },
+    {
+      "path": "_posts/Code/Algorithm/2023-04-05-binary-search.md",
+      "baseline_bytes": 4087
+    },
+    {
+      "path": "_posts/Code/python/2025-02-01-performance-optimization.md",
+      "baseline_bytes": 4099
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2027-01-01-cqrs-read-write-models.md",
+      "baseline_bytes": 4112
+    },
+    {
+      "path": "_posts/Code/python/2025-02-02-context-managers.md",
+      "baseline_bytes": 4126
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-ml-lasso-elastic-net-soft-thresholding.md",
+      "baseline_bytes": 4128
+    },
+    {
+      "path": "_posts/Git/2022-01-06-git-branch.md",
+      "baseline_bytes": 4131
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-proof-print-packaging-approval.md",
+      "baseline_bytes": 4145
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-catalog-wholesale-moq-line-sheet.md",
+      "baseline_bytes": 4173
+    },
+    {
+      "path": "_posts/Code/python/2026-12-31-python-decimal-money-rounding.md",
+      "baseline_bytes": 4180
+    },
+    {
+      "path": "_posts/Code/Cpp/2024-12-10-istream-ostream.md",
+      "baseline_bytes": 4188
+    },
+    {
+      "path": "_posts/Git/2023-04-20-git-push-remote-host-error.md",
+      "baseline_bytes": 4188
+    },
+    {
+      "path": "_posts/Code/Algorithm/2027-01-01-floyd-warshall-all-pairs-shortest-path.md",
+      "baseline_bytes": 4197
+    },
+    {
+      "path": "_posts/Code/CSharp/2027-01-01-csharp-record-equality-with-shallow-copy.md",
+      "baseline_bytes": 4202
+    },
+    {
+      "path": "_posts/Code/Cpp/2027-01-01-cpp-optional-expected-error-handling.md",
+      "baseline_bytes": 4208
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-dl-contrastive-learning-infonce.md",
+      "baseline_bytes": 4211
+    },
+    {
+      "path": "_posts/Code/Cpp/2026-12-31-cpp-vector-reserve-invalidation.md",
+      "baseline_bytes": 4219
+    },
+    {
+      "path": "_posts/Code/python/2025-01-15-input-output.md",
+      "baseline_bytes": 4221
+    },
+    {
+      "path": "_posts/UE4/UE4/2023-08-13-actor.md",
+      "baseline_bytes": 4223
+    },
+    {
+      "path": "_posts/Code/CSharp/2026-12-31-csharp-async-enumerable-streaming.md",
+      "baseline_bytes": 4227
+    },
+    {
+      "path": "_posts/Code/CSharp/2027-01-01-csharp-task-whenall-exceptions.md",
+      "baseline_bytes": 4229
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-dl-adamw-decoupled-weight-decay.md",
+      "baseline_bytes": 4233
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-dl-batchnorm-layernorm-normalization-axes.md",
+      "baseline_bytes": 4235
+    },
+    {
+      "path": "_posts/Code/Cpp/2027-01-01-cpp-virtual-destructor-object-slicing.md",
+      "baseline_bytes": 4236
+    },
+    {
+      "path": "_posts/Unity/coding/2023-02-15-serializefield.md",
+      "baseline_bytes": 4255
+    },
+    {
+      "path": "_posts/UE4/coding/2022-12-13-log.md",
+      "baseline_bytes": 4274
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-12-10-dictionary.md",
+      "baseline_bytes": 4277
+    },
+    {
+      "path": "_posts/Code/python/2025-01-22-lambda.md",
+      "baseline_bytes": 4285
+    },
+    {
+      "path": "_posts/Code/Cpp/2026-12-31-cpp-move-noexcept-vector.md",
+      "baseline_bytes": 4293
+    },
+    {
+      "path": "_posts/Code/python/2026-12-31-python-dataclass-frozen-slots.md",
+      "baseline_bytes": 4296
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-ml-pca-svd-covariance.md",
+      "baseline_bytes": 4315
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-embedding-cosine-vs-dot-product.md",
+      "baseline_bytes": 4331
+    },
+    {
+      "path": "_posts/UE4/coding/2023-10-25-bindaction.md",
+      "baseline_bytes": 4343
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-llm-kv-cache-prefill-decode-memory.md",
+      "baseline_bytes": 4348
+    },
+    {
+      "path": "_posts/Code/DataStructure/2026-12-31-trie-prefix-autocomplete.md",
+      "baseline_bytes": 4348
+    },
+    {
+      "path": "_posts/Code/DataStructure/2026-12-31-union-find-path-compression.md",
+      "baseline_bytes": 4354
+    },
+    {
+      "path": "_posts/Code/python/2025-01-20-module.md",
+      "baseline_bytes": 4356
+    },
+    {
+      "path": "_posts/Code/Algorithm/2026-12-31-parametric-search-minimum-capacity.md",
+      "baseline_bytes": 4363
+    },
+    {
+      "path": "_posts/Code/python/2027-01-01-python-structured-logging-correlation-id.md",
+      "baseline_bytes": 4366
+    },
+    {
+      "path": "_posts/Code/CSharp/2024-09-11-substring.md",
+      "baseline_bytes": 4376
+    },
+    {
+      "path": "_posts/Code/AI/2024-03-21-deep-learning.md",
+      "baseline_bytes": 4380
+    },
+    {
+      "path": "_posts/Code/Cpp/2024-12-04-forward.md",
+      "baseline_bytes": 4381
+    },
+    {
+      "path": "_posts/Code/DataStructure/2027-01-01-segment-tree-range-minimum.md",
+      "baseline_bytes": 4382
+    },
+    {
+      "path": "_posts/Code/Algorithm/2026-12-31-bellman-ford-negative-cycle.md",
+      "baseline_bytes": 4391
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2027-01-01-strangler-fig-incremental-migration.md",
+      "baseline_bytes": 4399
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2027-01-01-template-method-fixed-workflow.md",
+      "baseline_bytes": 4402
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2024-02-17-nullreferenceexception-error.md",
+      "baseline_bytes": 4409
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-llm-lora-low-rank-adaptation.md",
+      "baseline_bytes": 4414
+    },
+    {
+      "path": "_posts/Code/python/2027-01-01-python-atomic-file-save-os-replace.md",
+      "baseline_bytes": 4441
+    },
+    {
+      "path": "_posts/Code/DataStructure/2027-01-01-bloom-filter-false-positive.md",
+      "baseline_bytes": 4451
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-dl-knowledge-distillation-temperature-kl.md",
+      "baseline_bytes": 4501
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2026-12-31-specification-pattern-business-rules.md",
+      "baseline_bytes": 4509
+    },
+    {
+      "path": "_posts/Code/CSharp/2023-04-05-readonly.md",
+      "baseline_bytes": 4512
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2025-02-25-adapter-pattern.md",
+      "baseline_bytes": 4522
+    },
+    {
+      "path": "_posts/Code/Algorithm/2026-12-31-topological-sort-kahn-cycle.md",
+      "baseline_bytes": 4544
+    },
+    {
+      "path": "_posts/Code/DataStructure/2026-12-31-fenwick-tree-prefix-sum.md",
+      "baseline_bytes": 4548
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-llm-causal-attention-mask-softmax.md",
+      "baseline_bytes": 4550
+    },
+    {
+      "path": "_posts/Unity/coding/2023-02-20-nonserializefield.md",
+      "baseline_bytes": 4550
+    },
+    {
+      "path": "_posts/Code/python/2025-01-30-asynchronous.md",
+      "baseline_bytes": 4552
+    },
+    {
+      "path": "_posts/Code/python/2025-01-29-searching.md",
+      "baseline_bytes": 4558
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2024-03-21-admob-unsupported-class.md",
+      "baseline_bytes": 4572
+    },
+    {
+      "path": "_posts/Code/AI/2024-04-22-ai-model_dev_sequence.md",
+      "baseline_bytes": 4590
+    },
+    {
+      "path": "_posts/Code/python/2026-12-31-python-taskgroup-semaphore.md",
+      "baseline_bytes": 4599
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-ml-class-imbalance-precision-recall.md",
+      "baseline_bytes": 4614
+    },
+    {
+      "path": "_posts/Code/python/2025-01-23-file.md",
+      "baseline_bytes": 4621
+    },
+    {
+      "path": "_posts/Code/Cpp/2023-01-28-synchronous-asynchronous.md",
+      "baseline_bytes": 4632
+    },
+    {
+      "path": "_posts/Git/2026-12-31-git-worktree-parallel-development.md",
+      "baseline_bytes": 4636
+    },
+    {
+      "path": "_posts/Code/python/2025-01-26-graph.md",
+      "baseline_bytes": 4638
+    },
+    {
+      "path": "_posts/Unity/Unity/2024-11-13-mobile-optimaization.md",
+      "baseline_bytes": 4650
+    },
+    {
+      "path": "_posts/Code/CSharp/2026-12-31-csharp-interlocked-lock-race-condition.md",
+      "baseline_bytes": 4660
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2025-01-12-unity-gradle-error.md",
+      "baseline_bytes": 4667
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-ml-probability-calibration-ece-brier.md",
+      "baseline_bytes": 4669
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-12-11-color_code.md",
+      "baseline_bytes": 4669
+    },
+    {
+      "path": "_posts/Code/CSharp/2025-02-16-implicit-explicit.md",
+      "baseline_bytes": 4676
+    },
+    {
+      "path": "_posts/Code/AI/2024-03-20-machine-learning.md",
+      "baseline_bytes": 4713
+    },
+    {
+      "path": "_posts/Code/CSharp/2026-12-31-csharp-span-memory-lifetime.md",
+      "baseline_bytes": 4734
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2026-12-31-null-object-optional-dependency.md",
+      "baseline_bytes": 4739
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-04-constructor_destructor.md",
+      "baseline_bytes": 4765
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-02-13-observer.md",
+      "baseline_bytes": 4779
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-dl-gradient-clipping-exploding-gradients.md",
+      "baseline_bytes": 4818
+    },
+    {
+      "path": "_posts/Code/CSharp/2024-09-07-property.md",
+      "baseline_bytes": 4831
+    },
+    {
+      "path": "_posts/Code/CSharp/2026-12-31-csharp-bounded-channel-backpressure.md",
+      "baseline_bytes": 4839
+    },
+    {
+      "path": "_posts/Code/CSharp/2026-12-31-csharp-cancellation-token.md",
+      "baseline_bytes": 4856
+    },
+    {
+      "path": "_posts/Git/2022-01-10-git-command.md",
+      "baseline_bytes": 4863
+    },
+    {
+      "path": "_posts/Unity/coding/2022-12-12-unity-delegate.md",
+      "baseline_bytes": 4872
+    },
+    {
+      "path": "_posts/Code/CSharp/2024-09-09-stringbuilder.md",
+      "baseline_bytes": 4892
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2026-12-31-transactional-outbox-reliable-events.md",
+      "baseline_bytes": 4897
+    },
+    {
+      "path": "_posts/Unity/Unity/2024-12-17-shader.md",
+      "baseline_bytes": 4905
+    },
+    {
+      "path": "_posts/Code/DataStructure/2026-12-31-lru-cache-hashmap-linked-list.md",
+      "baseline_bytes": 4915
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-llm-extraction-golden-dataset-evaluation.md",
+      "baseline_bytes": 4925
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-12-16-mvp.md",
+      "baseline_bytes": 4929
+    },
+    {
+      "path": "_posts/Code/Cpp/2023-01-02-forward-declaration-definitions.md",
+      "baseline_bytes": 4943
+    },
+    {
+      "path": "_posts/Unity/Unity/2023-10-15-scriptable_object.md",
+      "baseline_bytes": 4957
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2026-12-31-circuit-breaker-resilience.md",
+      "baseline_bytes": 5019
+    },
+    {
+      "path": "_posts/Code/python/2025-01-19-functun.md",
+      "baseline_bytes": 5028
+    },
+    {
+      "path": "_posts/Code/Cpp/2023-11-08-thread.md",
+      "baseline_bytes": 5039
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-12-28-state.md",
+      "baseline_bytes": 5041
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-12-04-stratigy.md",
+      "baseline_bytes": 5074
+    },
+    {
+      "path": "_posts/Code/AI/2024-12-10-parallel-distributed-processing.md",
+      "baseline_bytes": 5086
+    },
+    {
+      "path": "_posts/Code/Cpp/2026-12-31-cpp-string-view-lifetime.md",
+      "baseline_bytes": 5090
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2022-08-10-duplicate-tenjinSDK.md",
+      "baseline_bytes": 5092
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-ai-json-output-validation.md",
+      "baseline_bytes": 5108
+    },
+    {
+      "path": "_posts/Git/2022-01-05-git-merge.md",
+      "baseline_bytes": 5114
+    },
+    {
+      "path": "_posts/Code/CSharp/2027-01-01-csharp-dotnet-di-service-lifetime.md",
+      "baseline_bytes": 5115
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-02-13-decorator.md",
+      "baseline_bytes": 5151
+    },
+    {
+      "path": "_posts/UE4/coding/2023-10-26-bindaxis.md",
+      "baseline_bytes": 5179
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-12-24-command.md",
+      "baseline_bytes": 5196
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-llm-tool-calling-idempotency.md",
+      "baseline_bytes": 5224
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-llm-context-window-token-budget.md",
+      "baseline_bytes": 5243
+    },
+    {
+      "path": "_posts/Code/Cpp/2024-11-26-stl.md",
+      "baseline_bytes": 5266
+    },
+    {
+      "path": "_posts/Code/python/2026-12-31-python-streaming-jsonl-generator.md",
+      "baseline_bytes": 5298
+    },
+    {
+      "path": "_posts/Code/CSharp/2023-09-05-dynamic_programming.md",
+      "baseline_bytes": 5305
+    },
+    {
+      "path": "_posts/Git/2026-12-31-git-bisect-regression-debugging.md",
+      "baseline_bytes": 5310
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-hashmap.md",
+      "baseline_bytes": 5326
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-rag-chunking-source-attribution.md",
+      "baseline_bytes": 5348
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-sop-document-revision-control.md",
+      "baseline_bytes": 5364
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-10-15-prototype.md",
+      "baseline_bytes": 5377
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-11-15-factory.md",
+      "baseline_bytes": 5388
+    },
+    {
+      "path": "_posts/Code/Cpp/2026-12-31-cpp-raii-resource-cleanup.md",
+      "baseline_bytes": 5405
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-ml-bias-variance-overfitting.md",
+      "baseline_bytes": 5410
+    },
+    {
+      "path": "_posts/Code/python/2026-12-31-python-mock-dependency-injection.md",
+      "baseline_bytes": 5418
+    },
+    {
+      "path": "_posts/Code/python/2025-02-06-list-comprehension.md",
+      "baseline_bytes": 5434
+    },
+    {
+      "path": "_posts/Code/python/2025-01-11-operator.md",
+      "baseline_bytes": 5442
+    },
+    {
+      "path": "_posts/Unity/Unity/2024-12-12-vrarxr.md",
+      "baseline_bytes": 5459
+    },
+    {
+      "path": "_posts/Code/CSharp/2026-12-31-csharp-httpclient-reuse-timeout.md",
+      "baseline_bytes": 5460
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-qc-machining-dimensional-inspection.md",
+      "baseline_bytes": 5544
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2025-02-15-component-pattern.md",
+      "baseline_bytes": 5567
+    },
+    {
+      "path": "_posts/Code/python/2025-01-11-int-string.md",
+      "baseline_bytes": 5567
+    },
+    {
+      "path": "_posts/Code/python/2025-01-24-oop.md",
+      "baseline_bytes": 5583
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-12-16-mvc.md",
+      "baseline_bytes": 5611
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2023-07-23-abstract.md",
+      "baseline_bytes": 5619
+    },
+    {
+      "path": "_posts/Code/python/2025-01-12-list-tuple.md",
+      "baseline_bytes": 5633
+    },
+    {
+      "path": "_posts/Code/python/2026-12-31-python-sqlite3-transaction-rollback.md",
+      "baseline_bytes": 5671
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-stack.md",
+      "baseline_bytes": 5688
+    },
+    {
+      "path": "_posts/Code/Cpp/2024-12-03-fsm.md",
+      "baseline_bytes": 5741
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-spreadsheet-report-reconciliation.md",
+      "baseline_bytes": 5758
+    },
+    {
+      "path": "_posts/Git/2023-05-20-sourcetree.md",
+      "baseline_bytes": 5783
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-catalog-dealer-price-version-control.md",
+      "baseline_bytes": 5811
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-dictionary.md",
+      "baseline_bytes": 5904
+    },
+    {
+      "path": "_posts/Unity/coding/2022-12-15-unity-csv.md",
+      "baseline_bytes": 5955
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-list.md",
+      "baseline_bytes": 5959
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-12-18-flyweight.md",
+      "baseline_bytes": 5990
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-array.md",
+      "baseline_bytes": 6024
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-12-11-dirtyflag.md",
+      "baseline_bytes": 6042
+    },
+    {
+      "path": "_posts/Code/AI/2023-04-08-gpt-api-in-unity.md",
+      "baseline_bytes": 6102
+    },
+    {
+      "path": "_posts/Code/python/2025-01-25-sorting.md",
+      "baseline_bytes": 6109
+    },
+    {
+      "path": "_posts/Code/Algorithm/2024-10-27-dfs.md",
+      "baseline_bytes": 6136
+    },
+    {
+      "path": "_posts/Code/AI/2024-11-23-support-vector-machine.md",
+      "baseline_bytes": 6184
+    },
+    {
+      "path": "_posts/Unity/Unity/2024-12-07-frame-debugger.md",
+      "baseline_bytes": 6200
+    },
+    {
+      "path": "_posts/Code/python/2025-01-21-exception-handling.md",
+      "baseline_bytes": 6215
+    },
+    {
+      "path": "_posts/Code/Algorithm/2027-01-01-binary-lifting-lowest-common-ancestor.md",
+      "baseline_bytes": 6242
+    },
+    {
+      "path": "_posts/Code/python/2025-01-13-dictionary-bool.md",
+      "baseline_bytes": 6324
+    },
+    {
+      "path": "_posts/Code/DataStructure/2024-05-02-multiway-search-tree.md",
+      "baseline_bytes": 6344
+    },
+    {
+      "path": "_posts/Code/Algorithm/2024-10-25-bfs.md",
+      "baseline_bytes": 6351
+    },
+    {
+      "path": "_posts/UE4/UE4/2023-08-18-character.md",
+      "baseline_bytes": 6389
+    },
+    {
+      "path": "_posts/Code/AI/2025-01-10-reinforcement-neural-network.md",
+      "baseline_bytes": 6460
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2027-01-01-retry-exponential-backoff-full-jitter.md",
+      "baseline_bytes": 6526
+    },
+    {
+      "path": "_posts/Code/Algorithm/2024-11-15-kruskal.md",
+      "baseline_bytes": 6556
+    },
+    {
+      "path": "_posts/Code/AI/2024-06-12-behaviour-tree.md",
+      "baseline_bytes": 6576
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-queue.md",
+      "baseline_bytes": 6629
+    },
+    {
+      "path": "_posts/Code/DataStructure/2027-01-01-heap-lazy-invalidation-priority-updates.md",
+      "baseline_bytes": 6685
+    },
+    {
+      "path": "_posts/Unity/coding/2024-02-25-unirx.md",
+      "baseline_bytes": 6792
+    },
+    {
+      "path": "_posts/Unity/Unity/2024-12-14-urp.md",
+      "baseline_bytes": 6815
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-10-smart-pointer.md",
+      "baseline_bytes": 6896
+    },
+    {
+      "path": "_posts/UE4/coding/2022-12-20-delegate.md",
+      "baseline_bytes": 6931
+    },
+    {
+      "path": "_posts/Unity/coding/2023-04-15-monobehavior.md",
+      "baseline_bytes": 6974
+    },
+    {
+      "path": "_posts/Code/python/2025-02-05-python-web.md",
+      "baseline_bytes": 7062
+    },
+    {
+      "path": "_posts/Code/DataStructure/2024-07-25-avl-tree.md",
+      "baseline_bytes": 7175
+    },
+    {
+      "path": "_posts/Unity/coding/2022-04-16-unity-random-pos.md",
+      "baseline_bytes": 7210
+    },
+    {
+      "path": "_posts/Code/Algorithm/2025-02-13-spanning-tree.md",
+      "baseline_bytes": 7260
+    },
+    {
+      "path": "_posts/Code/Algorithm/2022-04-05-QuickSort.md",
+      "baseline_bytes": 7263
+    },
+    {
+      "path": "_posts/Unity/coding/2023-03-13-unity-load-resources.md",
+      "baseline_bytes": 7342
+    },
+    {
+      "path": "_posts/Code/CSharp/2024-02-17-linq.md",
+      "baseline_bytes": 7404
+    },
+    {
+      "path": "_posts/Code/AI/2024-04-20-ai-term-organization.md",
+      "baseline_bytes": 7464
+    },
+    {
+      "path": "_posts/Code/Algorithm/2022-08-28-SelectSort.md",
+      "baseline_bytes": 7475
+    },
+    {
+      "path": "_posts/Unity/coding/2024-02-15-dotween.md",
+      "baseline_bytes": 7559
+    },
+    {
+      "path": "_posts/Unity/coding/2024-03-08-unitask.md",
+      "baseline_bytes": 7587
+    },
+    {
+      "path": "_posts/Code/Algorithm/2024-12-15-prim.md",
+      "baseline_bytes": 7621
+    },
+    {
+      "path": "_posts/Unity/coding/2024-03-10-coroutine.md",
+      "baseline_bytes": 7695
+    },
+    {
+      "path": "_posts/Code/Algorithm/2022-04-30-HeapSort.md",
+      "baseline_bytes": 7711
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-01-21-design-pattern.md",
+      "baseline_bytes": 7776
+    },
+    {
+      "path": "_posts/Code/AI/2025-01-13-deep-neural-network.md",
+      "baseline_bytes": 7914
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-ml-group-aware-validation-data-leakage.md",
+      "baseline_bytes": 7926
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-03-auto-decltype.md",
+      "baseline_bytes": 7936
+    },
+    {
+      "path": "_posts/Code/Algorithm/2024-12-17-greedy.md",
+      "baseline_bytes": 7976
+    },
+    {
+      "path": "_posts/Code/Algorithm/2022-08-28-MergeSort.md",
+      "baseline_bytes": 8010
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-06-07-collision-collider.md",
+      "baseline_bytes": 8162
+    },
+    {
+      "path": "_posts/Git/2025-02-20-github-desktop.md",
+      "baseline_bytes": 8258
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-12-20-switch.md",
+      "baseline_bytes": 8358
+    },
+    {
+      "path": "_posts/Code/AI/2024-10-02-supervised-learning.md",
+      "baseline_bytes": 8459
+    },
+    {
+      "path": "_posts/Unity/coding/2022-12-10-unity-json.md",
+      "baseline_bytes": 8490
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-06-10-ugui.md",
+      "baseline_bytes": 8555
+    },
+    {
+      "path": "_posts/Git/2023-04-21-markdown.md",
+      "baseline_bytes": 8727
+    },
+    {
+      "path": "_posts/Code/Cpp/2024-11-14-vectorization.md",
+      "baseline_bytes": 8733
+    },
+    {
+      "path": "_posts/Code/Algorithm/2025-01-19-kmp.md",
+      "baseline_bytes": 8839
+    },
+    {
+      "path": "_posts/Code/AI/2024-11-02-gradient-descent.md",
+      "baseline_bytes": 8998
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-ai-coding-git-diff-test.md",
+      "baseline_bytes": 9050
+    },
+    {
+      "path": "_posts/Code/AI/2024-10-11-semisupervised-learning.md",
+      "baseline_bytes": 9288
+    },
+    {
+      "path": "_posts/Code/AI/2024-10-05-unsupervised-learning.md",
+      "baseline_bytes": 9342
+    },
+    {
+      "path": "_posts/Code/AI/2024-10-17-reinforcement-learning.md",
+      "baseline_bytes": 9387
+    },
+    {
+      "path": "_posts/Unity/coding/2022-04-16-unity-object_pool.md",
+      "baseline_bytes": 9462
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2023-01-15-mvvm.md",
+      "baseline_bytes": 9611
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-graph.md",
+      "baseline_bytes": 9946
+    },
+    {
+      "path": "_posts/Code/Algorithm/2023-10-27-dijkstra.md",
+      "baseline_bytes": 10281
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-01-27-singleton.md",
+      "baseline_bytes": 10386
+    },
+    {
+      "path": "_posts/Code/Algorithm/2025-02-12-aho-corasick.md",
+      "baseline_bytes": 10626
+    },
+    {
+      "path": "_posts/Code/AI/2024-10-25-naive-bayes-classifier.md",
+      "baseline_bytes": 10631
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-linked-list.md",
+      "baseline_bytes": 11083
+    },
+    {
+      "path": "_posts/Code/Algorithm/2023-11-05-a_star.md",
+      "baseline_bytes": 11247
+    },
+    {
+      "path": "_posts/Code/AI/2024-11-05-k-means-clustering.md",
+      "baseline_bytes": 11900
+    },
+    {
+      "path": "_posts/Code/AI/2024-10-30-hidden-Markov-model.md",
+      "baseline_bytes": 12292
+    },
+    {
+      "path": "_posts/Code/AI/2024-11-18-k-nearest-neighbors.md",
+      "baseline_bytes": 12564
+    },
+    {
+      "path": "_posts/Code/AI/2024-11-12-artificial-neural-network.md",
+      "baseline_bytes": 13006
+    },
+    {
+      "path": "_posts/Unity/Unity/2023-04-15-navmesh.md",
+      "baseline_bytes": 13036
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-tree.md",
+      "baseline_bytes": 14506
+    }
+  ],
+  "completed": [
+    {
+      "path": "_posts/Code/Cpp/2022-08-12-delegate.md",
+      "reviewed": "2027-01-01",
+      "validation": "C++17 compiled and executed; original concept diagram added"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-06-define.md",
+      "reviewed": "2027-01-01",
+      "validation": "C++17 compiled and executed; original concept diagram added"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-08-interface.md",
+      "reviewed": "2027-01-01",
+      "validation": "C++17 compiled and executed; original concept diagram added"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-12-try-catch.md",
+      "reviewed": "2027-01-01",
+      "validation": "C++17 compiled and executed; original concept diagram added"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-08-12-terary_operator.md",
+      "reviewed": "2027-01-01",
+      "validation": "C++17 compiled and executed; original concept diagram added"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-01-preprocesser.md",
+      "reviewed": "2027-01-01",
+      "validation": "C++17 compiled and executed; original concept diagram added"
+    }
+  ]
+}
