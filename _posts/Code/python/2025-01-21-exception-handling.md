@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-09-07
-last_modified_at: 2024-09-07
+last_modified_at: 2027-01-01 10:11:01 +0900
 ---
 
 # 파이썬 예외 처리(Exception Handling) 완벽 가이드: 안정적인 프로그램 작성을 위한 필수 기술, 초보자도 쉽게 이해하는 방법
@@ -20,7 +20,7 @@ last_modified_at: 2024-09-07
 
 ## 1. 예외(Exception)란 무엇인가?
 
-예외는 프로그램 실행 중에 발생하는 오류를 의미합니다. 예를 들어, 존재하지 않는 파일을 열려고 하거나, 0으로 숫자를 나누는 경우 예외가 발생합니다. 예외가 발생하면 프로그램은 해당 지점에서 중단되고 오류 메시지를 출력합니다.
+예외는 프로그램 실행 중에 발생하는 오류를 의미합니다. 예를 들어, 존재하지 않는 파일을 열려고 하거나, 0으로 숫자를 나누는 경우 예외가 발생합니다. 예외가 발생하면 해당 실행 흐름이 중단되어 호출 스택을 따라 적절한 처리기를 찾습니다. 처리되지 않은 예외는 traceback과 함께 프로그램을 종료할 수 있습니다.
 
 ## 2. 예외 처리 기본 문법: try, except
 
@@ -119,8 +119,8 @@ except MyError as e:
 
 ```python
 try:
-    f = open("data.txt", "r")
-    # 파일 처리 코드
+    with open("data.txt", "r", encoding="utf-8") as f:
+        data = f.read()
 except FileNotFoundError:
     print("파일을 찾을 수 없습니다.")
 except IOError:
@@ -133,7 +133,7 @@ except IOError:
 import requests
 
 try:
-    response = requests.get("https://www.example.com")
+    response = requests.get("https://www.example.com", timeout=10)
     response.raise_for_status()  # HTTP 오류 발생 시 예외 발생
 except requests.exceptions.RequestException as e:
     print(f"네트워크 오류: {e}")
@@ -143,5 +143,33 @@ except requests.exceptions.RequestException as e:
 
 파이썬 예외 처리는 안정적인 프로그램 작성을 위한 필수 기술입니다. `try`, `except`, `else`, `finally` 블록과 사용자 정의 예외를 활용하여 다양한 예외 상황에 대처하고, 견고한 파이썬 프로그램을 개발할 수 있습니다.
 <br><br>
+
+## 7. 예외를 다시 발생시키기와 원인 연결
+
+비즈니스 계층에서는 저수준 오류를 업무에 맞는 예외로 변환하되 원인을 보존합니다.
+
+```python
+class ConfigError(Exception):
+    pass
+
+def parse_port(raw: str) -> int:
+    try:
+        port = int(raw)
+    except ValueError as exc:
+        raise ConfigError("포트는 정수여야 합니다") from exc
+    if not 1 <= port <= 65535:
+        raise ConfigError("포트 범위가 잘못되었습니다")
+    return port
+
+assert parse_port("8080") == 8080
+try:
+    parse_port("abc")
+except ConfigError as exc:
+    assert isinstance(exc.__cause__, ValueError)
+```
+
+예외 처리기가 단순히 로그만 남긴 뒤 성공값을 반환하면 호출자는 장애를 구분할 수 없습니다. 처리할 수 있는 예외만 잡고, 그 외에는 `raise`로 원래 traceback을 유지합니다. 네트워크 재시도는 연결 장애 등 일시적 원인에 대해 횟수와 시간 제한을 정한 뒤 적용해야 합니다.
+
+참고: [Python 공식 튜토리얼: Errors and Exceptions](https://docs.python.org/3/tutorial/errors.html)
 
 [Top](#){: .btn .btn--primary }{: .align-right}

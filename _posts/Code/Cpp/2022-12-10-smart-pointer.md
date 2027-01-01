@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2022-12-13
-last_modified_at: 2022-12-13
+last_modified_at: 2027-01-01 10:11:01 +0900
 ---
 
 ## 스마트 포인터란?
@@ -23,14 +23,14 @@ last_modified_at: 2022-12-13
 종류로는 아래의 3가지가 있습니다.
 * shared_ptr
 * unique_ptr
-* weaked_ptr
+* weak_ptr
 
 ### shared_ptr
 ---
 shared_ptr은 어떤 하나의 객체를 참조하는 스마트 포인터의 개수를 참조하는 스마트 포인터입니다. <br>
 이렇게 참조하고 있는 스마트 포인터의 개수를 reference count라고 하는데, 해당 메모리를 참조하는 포인터가 몇개인지 나타내는 값으로 shared_ptr가 추가될때 1씩 증가하고 수명이 다하면 1씩 감소하는 방식입니다. <br>
 
-따라서 마지막 shared_ptr의 수명이 다하거나 main()함수가 종료되면 참조 카운트가 0이되어 delete를 사용하여 메모리를 자동으로 해제합니다. <br>
+마지막 소유 shared_ptr이 파괴되거나 reset되어 강한 참조 카운트가 0이 되면 관리 객체가 소멸합니다. main() 종료 자체가 조건은 아니며, 순환 참조나 다른 소유자가 남아 있다면 해당 시점에 소멸하지 않을 수 있습니다. <br>
 
 아래와 같이 make_shared() 함수를 이용하여 인스턴스 생성을 할 수 있습니다.  <br>
 
@@ -45,15 +45,15 @@ shared_ptr<객체> 스마트 포인터명 = make_shared<객체>(인수);
 ### unique_ptr
 ---
 unique_ptr은 shared_ptr와 달리 하나의 스마트 포인터만이 객체를 가리킬수 있도록 합니다. <br>
-즉 reference count가 1을 넘길수 없으며, make_shared()함수 처럼 make_unique()함수를 사용하여 안전하게 인스턴스를 생성할 수 있습니다. <br>
+unique_ptr에는 공유 소유권을 위한 참조 카운트가 없습니다. 복사는 불가능하며 이동(std::move)으로 소유권을 이전할 수 있습니다. make_shared()함수 처럼 make_unique()함수를 사용하여 안전하게 인스턴스를 생성할 수 있습니다. <br>
 
 ```c++
-unique_ptr<객체> 스마트 포인터명(new 객체)
-unique_ptr<객체> 스마트 포인터명 = make_unique<객체>(인수);
+unique_ptr<객체> 스마트 포인터명(new 객체);
+unique_ptr<객체> 스마트 포인터명 = make_unique<객체>(인수);;
 ```
 <br>
 
-### weaked_ptr
+### weak_ptr
 ---
 weak_ptr은 하나 이상의 shared_ptr가 가리키는 객체를 참조할수 있지만 reference count를 늘리지않는 스마트 포인터입니다. <br>
 shared_ptr을 사용할때 발생할 수 있는 문제를 해결하기 위해 사용됩니다. <br>
@@ -74,7 +74,8 @@ shared_ptr<객체> lockedPtr = weak_f.lock();
 
 ```c++
 #include <iostream>
-#include <memory> 
+#include <memory>
+#include <string>
 
 int main()
 {
@@ -138,16 +139,15 @@ int main()
 ```
 <br>
 
-### weaked_ptr
+### weak_ptr
 ---
 
-weaked_ptr는 상기의 unique_ptr, shared_ptr처럼 직접 원시 포인터에 접근 하는 방식이 아닙니다. <br>
-그 이유는 weaked_ptr가 직접 원시 포인터 사이클에 관여를 해버리면 해당 원시 포인터를 참조하는 share_ptr인 존재하지 않아도 여전히 사용할 수 있기 때문입니다. <br>
-그래서 내부의 멤버 함수 lock()을 이용하여 안전하고 간접적인 방법을 사용합니다. <br>
+weak_ptr는 shared_ptr의 관리 객체를 소유하지 않는 관찰자입니다. 객체의 수명이 끝났을 수도 있으므로 직접 역참조할 수 없습니다. lock()으로 일시적인 shared_ptr을 얻고 null 여부를 검사합니다. <br>
 
 ```c++
 #include <iostream>
-#include <memory> 
+#include <memory>
+#include <string>
 
 int main()
 {
@@ -170,5 +170,28 @@ int main()
 
 
 <br>
+
+## 소유권 선택과 만료 처리
+
+기본적으로 단일 소유권은 unique_ptr, 실제로 수명을 공동 관리하는 경우에만 shared_ptr, 관찰만 하는 경우 weak_ptr을 선택합니다. 원시 포인터 하나로 서로 독립적인 shared_ptr을 두 번 만들면 이중 해제가 발생할 수 있으므로, 소유권은 기존 shared_ptr을 복사하여 공유합니다.
+
+```cpp
+#include <memory>
+#include <cassert>
+
+int main() {
+    auto owner = std::make_shared<int>(42);
+    std::weak_ptr<int> observer = owner;
+    if (auto current = observer.lock()) {
+        assert(*current == 42);
+    }
+    owner.reset();
+    assert(!observer.lock());
+}
+```
+
+shared_ptr의 참조 카운트가 스레드 안전하게 관리되더라도 관리 대상 객체 자체가 자동으로 스레드 안전해지는 것은 아닙니다.
+
+참고: [C++ Core Guidelines: resource management](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource)
 
 [Top](#){: .btn .btn--primary }{: .align-right}
