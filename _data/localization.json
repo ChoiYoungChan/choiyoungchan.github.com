@@ -302,5 +302,45 @@
     "ja": "/ja/tarkenil-office/tarkenil-office-long-document-headings-toc/",
     "title_en": "Tarkenil Office workflow: manage headings, contents and references in long technical specifications",
     "title_ja": "Tarkenil Officeの業務例：長文技術仕様書の見出し・目次・参照管理"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/ai-json-output-validation/",
+    "en": "/en/ai/ai-json-output-validation/",
+    "ja": "/ja/ai/ai-json-output-validation/",
+    "title_en": "Validate LLM JSON responses: processing structured output in Python",
+    "title_ja": "LLMのJSON応答を検証する：Pythonで構造化出力を処理する方法"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/cpp-string-view-lifetime/",
+    "en": "/en/cpp/cpp-string-view-lifetime/",
+    "ja": "/ja/cpp/cpp-string-view-lifetime/",
+    "title_en": "C++ std::string_view: reduce copies without lifetime bugs",
+    "title_ja": "C++ std::string_view：文字列コピーを減らしつつ寿命エラーを防ぐ"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-decimal-money-rounding/",
+    "en": "/en/python/python-decimal-money-rounding/",
+    "ja": "/ja/python/python-decimal-money-rounding/",
+    "title_en": "Python Decimal for accurate monetary calculations and rounding policies",
+    "title_ja": "Python Decimalによる正確な金額計算と丸め方針"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-asset-equipment-loan-return-log/",
+    "en": "/en/micro-saas/tarkenil-asset-equipment-loan-return-log/",
+    "ja": "/ja/micro-saas/tarkenil-asset-equipment-loan-return-log/",
+    "title_en": "Reduce lost equipment and double booking with a loan-and-return log: Tarkenil Asset",
+    "title_ja": "機器の貸出・返却記録で紛失と二重予約を減らす：Tarkenil Assetの活用例"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qr-restaurant-menu-printing/",
+    "en": "/en/micro-saas/tarkenil-qr-restaurant-menu-printing/",
+    "ja": "/ja/micro-saas/tarkenil-qr-restaurant-menu-printing/",
+    "title_en": "Create restaurant QR menus: generate and test printed table codes",
+    "title_ja": "飲食店のQRメニュー作成：卓上QRコードの制作と読み取り検証"
   }
 ]
