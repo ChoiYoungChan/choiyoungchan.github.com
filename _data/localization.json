@@ -382,5 +382,45 @@
     "ja": "/ja/ai/ml-lasso-elastic-net-soft-thresholding/",
     "title_en": "Lasso and Elastic Net: understand sparse regression through soft thresholding",
     "title_ja": "LassoとElastic Net：Soft Thresholdingで理解する疎な回帰"
+  },
+  {
+    "section": "technical",
+    "ko": "/c-sharp/csharp-async-enumerable-streaming/",
+    "en": "/en/c-sharp/csharp-async-enumerable-streaming/",
+    "ja": "/ja/c-sharp/csharp-async-enumerable-streaming/",
+    "title_en": "C# async streams: stream pages with IAsyncEnumerable, cancellation and cleanup",
+    "title_ja": "C# IAsyncEnumerableで大規模データをストリーミングする：キャンセルとリソース解放"
+  },
+  {
+    "section": "technical",
+    "ko": "/c-sharp/csharp-bounded-channel-backpressure/",
+    "en": "/en/c-sharp/csharp-bounded-channel-backpressure/",
+    "ja": "/ja/c-sharp/csharp-bounded-channel-backpressure/",
+    "title_en": "C# bounded Channels: asynchronous job queues and backpressure",
+    "title_ja": "C# Channelによる容量制限付き非同期キューとバックプレッシャー"
+  },
+  {
+    "section": "technical",
+    "ko": "/c-sharp/csharp-cancellation-token/",
+    "en": "/en/c-sharp/csharp-cancellation-token/",
+    "ja": "/ja/c-sharp/csharp-cancellation-token/",
+    "title_en": "CancellationToken in C#: cooperative cancellation and async timeouts",
+    "title_ja": "C# CancellationTokenの使い方：非同期処理のキャンセルとタイムアウト"
+  },
+  {
+    "section": "technical",
+    "ko": "/c-sharp/csharp-httpclient-reuse-timeout/",
+    "en": "/en/c-sharp/csharp-httpclient-reuse-timeout/",
+    "ja": "/ja/c-sharp/csharp-httpclient-reuse-timeout/",
+    "title_en": "HttpClient reuse and timeout design in C#: connection pooling and errors",
+    "title_ja": "C# HttpClientの再利用とタイムアウト設計：接続プールとエラー処理"
+  },
+  {
+    "section": "technical",
+    "ko": "/c-sharp/csharp-interlocked-lock-race-condition/",
+    "en": "/en/c-sharp/csharp-interlocked-lock-race-condition/",
+    "ja": "/ja/c-sharp/csharp-interlocked-lock-race-condition/",
+    "title_en": "C# Interlocked and lock: prevent race conditions on shared state",
+    "title_ja": "C# Interlockedとlock：共有状態の競合を防ぐ"
   }
 ]
