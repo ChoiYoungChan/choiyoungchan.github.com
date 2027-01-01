@@ -1710,5 +1710,101 @@
     "ja": "/ja/unity/textbestfit/",
     "title_en": "Automatically fit Unity text to its UI area: Best Fit and TMP auto sizing",
     "title_ja": "Unityの文字サイズを自動調整する：Best FitとTMP Auto Size"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/interface/",
+    "en": "/en/cpp/interface/",
+    "ja": "/ja/cpp/interface/",
+    "title_en": "Interfaces in standard C++: pure virtual functions and polymorphism",
+    "title_ja": "標準 C++ のインターフェース：純粋仮想関数と多態性"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/smart-pointer/",
+    "en": "/en/cpp/smart-pointer/",
+    "ja": "/ja/cpp/smart-pointer/",
+    "title_en": "C++ smart pointers: unique_ptr, shared_ptr and weak_ptr",
+    "title_ja": "C++ スマートポインタ：unique_ptr、shared_ptr、weak_ptr"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/try-catch/",
+    "en": "/en/cpp/try-catch/",
+    "ja": "/ja/cpp/try-catch/",
+    "title_en": "C++ try, throw and catch: exception handling and recovery boundaries",
+    "title_ja": "C++ の try、throw、catch：例外処理と復旧の境界"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/nested-class/",
+    "en": "/en/cpp/nested-class/",
+    "ja": "/ja/cpp/nested-class/",
+    "title_en": "Nested classes in C++: scope, access and qualified names",
+    "title_ja": "C++ のネストクラス：スコープ、アクセス制御、修飾名"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/forward-declaration-definitions/",
+    "en": "/en/cpp/forward-declaration-definitions/",
+    "ja": "/ja/cpp/forward-declaration-definitions/",
+    "title_en": "Forward declarations and definitions in C++: visibility, prototypes and linkage",
+    "title_ja": "C++ の前方宣言と定義：可視性、関数プロトタイプ、リンケージ"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/string-format/",
+    "en": "/en/c-sharp/string-format/",
+    "ja": "/ja/c-sharp/string-format/",
+    "title_en": "C# string.Format: placeholders, number formatting and Unity UI",
+    "title_ja": "C# string.Format：プレースホルダ、数値書式、Unity UI"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/dynamic_programming/",
+    "en": "/en/c-sharp/dynamic_programming/",
+    "ja": "/ja/c-sharp/dynamic_programming/",
+    "title_en": "Dynamic programming in C#: memoization, tabulation and Fibonacci",
+    "title_ja": "C#の動的計画法：メモ化、表埋め、フィボナッチ数列"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/linq/",
+    "en": "/en/c-sharp/linq/",
+    "ja": "/ja/c-sharp/linq/",
+    "title_en": "C# LINQ guide: filtering, projection, set operations and pagination",
+    "title_ja": "C# LINQガイド：フィルタ、射影、集合演算、ページ取得"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/attribute-obsolete/",
+    "en": "/en/c-sharp/attribute-obsolete/",
+    "ja": "/ja/c-sharp/attribute-obsolete/",
+    "title_en": "C# ObsoleteAttribute: deprecate APIs without surprising consumers",
+    "title_ja": "C# Obsolete属性：既存APIを段階的に廃止する"
+  },
+  {
+    "section": "technical",
+    "ko": "/c%20sharp/property/",
+    "en": "/en/c-sharp/property/",
+    "ja": "/ja/c-sharp/property/",
+    "title_en": "C# properties: accessors, validation and automatic properties",
+    "title_ja": "C#プロパティ：アクセサ、入力検証、自動実装"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/kruskal/",
+    "en": "/en/algorithm/kruskal/",
+    "ja": "/ja/algorithm/kruskal/",
+    "title_en": "Kruskal's algorithm: minimum spanning trees with Union-Find (C++)",
+    "title_ja": "クラスカル法：Union-Findで最小全域木を求める（C++）"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/prim/",
+    "en": "/en/algorithm/prim/",
+    "ja": "/ja/algorithm/prim/",
+    "title_en": "Prim's algorithm: minimum spanning tree with a heap or matrix (C++)",
+    "title_ja": "プリム法：ヒープ版と隣接行列版で最小全域木を求める（C++）"
   }
 ]
