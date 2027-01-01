@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-04-20
-last_modified_at: 2024-04-20
+last_modified_at: 2027-01-02
 ---
 
 ## AI 용어 정리
@@ -63,11 +63,11 @@ Unsupervised Learning : 입력 데이터에 레이블이 없는 경우 사용되
 
 Supervised Learning : 입력 데이터에 레이블이 있는 경우 사용되는 기계 학습 방법.
 
-Unsupervised Pre-training : 미리 훈련된 모델을 초기 가중치로 사용하여 다른 작업에 대한 모델을 학습하는 방법.
+Unsupervised Pre-training : 레이블 없는 데이터의 학습 목표를 사용해 표현을 미리 학습하는 방식. 이후 다른 작업으로 전이 학습할 수 있음.
 
 Data Mining : 대규모 데이터 세트에서 유용한 정보를 추출하는 프로세스.
 
-Backpropagation : 신경망에서 오차를 최소화하기 위해 출력 층에서 입력 층으로 가중치를 역으로 업데이트하는 알고리즘.
+Backpropagation : 신경망에서 연쇄 법칙으로 출력 손실의 각 매개 변수에 대한 미분을 계산하는 알고리즘. 갱신 자체는 optimizer가 수행함.
 
 Weights : 기계 학습 모델에서 입력 데이터와 출력 값 사이의 관계를 표현하는 매개 변수.
 
@@ -83,11 +83,9 @@ Batch : 한 번에 모델에 입력되는 데이터의 양.
 
 Epoch : 전체 데이터 세트에 대해 모델이 훈련되는 횟수.
 
-Learning Rate : 경사하강법에서 가중치와 편향을 업데이트하는 데 사용되는 매개 변수.
-
 Regularization : 모델이 오버피팅되지 않도록 가중치를 제한하는 기술.
 
-Dropout : 모델에서 무작위로 선택된 뉴런을 제거하여 오버피팅을 방지하는 기술.
+Dropout : 학습 중 활성값을 무작위로 마스킹하여 과적합을 완화하는 기법. 추론 시에는 일반적으로 비활성화함.
 
 Convolutional Neural Network : 이미지 처리와 같은 고차원 데이터에서 작동하는 인공 신경망.
 
@@ -111,9 +109,9 @@ Token : 텍스트를 분석하기 위해 나누는 최소 단위로, 단어, 구
 
 Corpus : 자연어 처리 연구를 위해 모아둔 텍스트 데이터의 집합.
 
-Vocabulary : 코퍼스에서 추출한 고유한 단어들의 집합.
+Vocabulary : 토크나이저 또는 모델이 사용하는 토큰 집합.
 
-Embedding : 단어를 벡터 형태로 변환하여 수치화하는 방법.
+Embedding : 단어, 문장, 이미지 등의 입력을 벡터로 표현하는 방법.
 
 One-hot Encoding : 단어를 벡터의 특정 위치에 1을 표시하고 나머지 위치에 0을 두는 방식으로 표현하는 방법.
 
@@ -129,7 +127,7 @@ Sequence-to-Sequence(Seq2Seq) : 입력 시퀀스를 다른 시퀀스로 변환�
 
 Attention Mechanism : 입력 시퀀스의 모든 위치에 대한 가중합을 계산하여 특정 부분에 집중할 수 있게 하는 방법.
 
-Transformer : Attention Mechanism을 기반으로 한 모델로, RNN 없이 병렬 처리가 가능하여 성능이 우수함.
+Transformer : Attention과 위치 정보 등을 사용하며 학습 시 토큰을 병렬 처리할 수 있는 구조. 자기회귀 생성은 순차적인 단계가 필요함.
 
 BERT(Bidirectional Encoder Representations from Transformers) : 문맥을 양방향으로 학습하는 트랜스포머 기반의 사전 학습 모델
 
@@ -143,6 +141,40 @@ Dependency Parsing : 문장의 구조를 파악하여 단어들 간의 의존 �
 
 Language Model : 텍스트 데이터를 기반으로 다음 단어를 예측하거나 문장을 생성하는 모델.
 
-<br> 
+<br>
+
+## 모델 평가와 현대 생성형 AI에서 자주 쓰는 용어
+
+| 용어 | 실무 의미 |
+|---|---|
+| Validation set | 모델 구조, 학습률, 임계값 등을 결정할 때 사용하는 데이터 |
+| Data leakage | 미래 정보나 테스트 데이터의 통계가 훈련 과정에 유입되는 문제 |
+| Precision / Recall | 예측 양성 중 정답 비율 / 실제 양성 중 찾은 비율 |
+| F1 | precision과 recall의 조화 평균 |
+| Logit | softmax 또는 sigmoid 적용 전 모델 점수 |
+| Calibration | 예측 확률과 실제 빈도가 일치하는 정도 |
+| Context window | 모델이 한 요청에서 처리할 수 있는 문맥 범위 |
+| RAG | 검색한 근거를 입력 문맥에 추가해 응답하는 방식 |
+| Fine-tuning | 데이터로 기존 모델 가중치를 추가 학습하는 방식 |
+| Inference | 학습된 모델을 실행해 결과를 얻는 단계 |
+
+예를 들어 현장 결함 100건 중 불량 5건인 데이터에서 전체를 정상으로 예측하면 정확도는 95%이지만 불량 탐지율은 0%다. 다음은 혼동 행렬로 지표를 계산하는 실습이다.
+
+![AI 용어를 모델 개발 흐름으로 연결](/assets/images/editorial/ai-ai-term-organization-deep-dive.svg)
+
+*train: 가중치 학습 → validation: 모델 선택 → test: 미사용 데이터*
+
+~~~python
+tp,fp,fn,tn=3,7,2,88
+accuracy=(tp+tn)/(tp+fp+fn+tn)
+precision=tp/(tp+fp)
+recall=tp/(tp+fn)
+f1=2*precision*recall/(precision+recall)
+assert accuracy==.91 and precision==.3 and recall==.6
+print(accuracy,precision,recall,round(f1,2))
+~~~
+
+출력 0.91 0.3 0.6 0.4. 분모가 0일 때는 정의한 정책에 따라 처리한다. accuracy만 보고 불균형 데이터의 모델을 고르지 않는다. 지도 학습에서 검증세트 선택과 테스트세트 평가는 다른 단계다. LLM의 학습 비용, 토큰 수, 응답 지연, 사실성 평가도 서로 다른 지표이므로 섞지 않는다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

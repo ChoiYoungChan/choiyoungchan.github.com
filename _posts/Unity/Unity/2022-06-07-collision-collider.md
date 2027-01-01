@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-06-20
-last_modified_at: 2024-06-20
+last_modified_at: 2027-01-02
 ---
 
 ## 콜리전(Collision) 콜라이더(Collider) 개념
@@ -53,7 +53,7 @@ OnTriggerEnter, OnTriggerStay, OnTriggerExit 등의 콜백 함수를 사용하�
 충돌 발생 시 호출되는 콜백 함수들을 사용하여 충돌에 대한 처리를 구현할 수 있습니다.
 
 * OnCollisionEnter(Collision collision): 충돌이 시작될 때 한 번 호출됩니다.
-* OnCollisionStay(Collision collision): 충돌이 지속되는 동안 매 프레임마다 호출됩니다.
+* OnCollisionStay(Collision collision): 충돌이 지속되는 동안 물리 업데이트에서 호출될 수 있습니다(휴면 상태 등의 예외가 있음).
 * OnCollisionExit(Collision collision): 충돌이 끝날 때 한 번 호출됩니다.
 <br><br>
 
@@ -72,7 +72,7 @@ Unity 에디터의 ```Edit``` -> ```Project Settings``` -> ```Physics``` 또는 
 콜리전은 리지드바디(Rigidbody)컴포넌트와 함께 사용되는 경우가 많습니다. 리지드바디는 게임 오브젝트에 물리적인 속성(질량, 중력 등)을 부여하여, 충돌 시 물리적인 반응을 시뮬레이션할 수 있도록 합니다. 즉, 콜라이더는 충돌 영역을 정의하고, 리지드바디는 충돌에 따른 움직임을 계산합니다.
 
 * Rigidbody가 있는 오브젝트는 물리 엔진의 영향을 받아 중력, 충돌 등의 물리적인 효과를 받습니다.
-* Rigidbody가 없는 오브젝트는 충돌은 감지하지만, 물리적인 반응을 보이지 않습니다.
+* Rigidbody가 없는 정적 Collider는 동적 물체의 충돌 상대가 될 수 있지만 정적-정적 조합에서는 일반 충돌 메시지를 기대할 수 없습니다.
 <br><br>
 
 ### 각각의 장단점
@@ -135,5 +135,36 @@ public class CollisionHandler : MonoBehaviour
 ```
 
 <br><br>
+
+## 실무 체크: Trigger가 호출되지 않는 이유
+
+3D 물리에서 일반 OnCollisionEnter가 발생하려면 보통 적어도 한쪽에 non-kinematic Rigidbody가 필요하다. Trigger 이벤트는 적어도 한쪽 Collider가 isTrigger이고 적어도 한쪽에 Rigidbody가 있는 조합이 필요하다. 2D API는 Rigidbody2D/Collider2D와 OnTriggerEnter2D 등 별도 물리 엔진을 사용한다. 아래는 한 캐릭터가 복수 Collider로 들어오는 경우 진입 횟수를 기기별로 구분하는 단순 예제다.
+
+![충돌 메시지 발생 조건](/assets/images/editorial/unity-collision-collider-deep-dive.svg)
+
+*Collider + layer → Rigidbody 조합 → Trigger / Collision*
+
+~~~csharp
+using System.Collections.Generic;
+using UnityEngine;
+public class ZoneCounter:MonoBehaviour {
+    readonly HashSet<Collider> inside=new HashSet<Collider>();
+    void OnTriggerEnter(Collider other) {
+        if(!isActiveAndEnabled)return;
+        if(other.CompareTag("Player") && inside.Add(other))
+            Debug.Log("colliders inside: "+inside.Count);
+    }
+    void OnTriggerExit(Collider other) {
+        inside.Remove(other);
+    }
+    void FixedUpdate() {
+        inside.RemoveWhere(c=>!c || !c.enabled || !c.gameObject.activeInHierarchy);
+    }
+    void OnDisable(){inside.Clear();}
+}
+~~~
+
+Trigger 영역에 BoxCollider(isTrigger)를 붙이고 이동 오브젝트에 Rigidbody + Collider + Player 태그를 설정한다. Project Settings > Physics에서 Layer Collision Matrix도 확인한다. Rigidbody가 없는 정적 Collider는 물리 접촉의 상대가 될 수 있지만 정적-정적 조합에서 일반 충돌 메시지가 발생하는 것은 아니다. 캐릭터 한 명을 한 번만 카운트하려면 Rigidbody/캐릭터 ID별 접촉 개수를 별도로 유지한다. 빠른 물체의 관통 문제는 충돌 검출 모드와 시간 간격을 점검한다. [Unity OnCollisionStay](https://docs.unity3d.com/kr/current/ScriptReference/Rigidbody.OnCollisionStay.html).
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

@@ -5,13 +5,13 @@ excerpt: Coroutine in Unity
 categories:
   - Unity Code
 tags:
-  - [DoTween, Unity, 유니티]
+  - [Coroutine, Unity, 유니티]
 
 toc: true
 toc_sticky: true
  
 date: 2024-03-10
-last_modified_at: 2024-03-10
+last_modified_at: 2027-01-02
 ---
 
 ## 개요
@@ -23,7 +23,7 @@ Unity에서 코루틴은 주로 시간 지연, 애니메이션, 비동기 작업
 
 ### 특징
 ---
-* 비동기적 실행: 코루틴은 메인 스레드와 별개로 실행되므로, 게임의 성능에 영향을 주지 않고 긴 작업을 처리할 수 있습니다. 하지만, 엄밀히 말하면 멀티 스레딩이 아닌 단일 스레드 내에서 작동합니다.
+* 비동기적 실행: 코루틴은 메인 스레드에서 yield로 제어권을 양보하고 여러 프레임에 걸쳐 진행합니다. 별도 스레드가 아닙니다.
 * yield 문 사용: yield 문을 사용하여 코루틴의 실행을 일시 중지하고 제어권을 Unity 엔진에 반환합니다.
 * IEnumerator 반환 타입: 코루틴 함수는 IEnumerator 인터페이스를 반환해야 합니다.
 
@@ -54,7 +54,7 @@ Unity에서 코루틴은 주로 시간 지연, 애니메이션, 비동기 작업
 ### 장단점
 ---
 #### 장점
-* 비동기적인 작업 처리 용이: 코루틴을 사용하면 긴 시간이 걸리는 작업이나 특정 시간 간격으로 반복해야 하는 작업을 비동기적으로 처리할 수 있습니다. 이는 게임의 메인 스레드를 막지 않으므로 게임의 부드러운 실행을 유지하는 데 도움이 됩니다. 예를 들어, 네트워크 통신, 파일 입출력, 복잡한 계산 등을 코루틴으로 처리하면 게임이 멈추지 않고 계속 실행될 수 있습니다.
+* 비동기적인 작업 처리 용이: 코루틴을 사용하면 긴 시간이 걸리는 작업이나 특정 시간 간격으로 반복해야 하는 작업을 비동기적으로 처리할 수 있습니다. 비동기 요청 완료를 기다리는 동안은 메인 스레드를 막지 않으므로 게임의 부드러운 실행을 유지하는 데 도움이 됩니다. 예를 들어, 비동기 네트워크나 파일 작업의 완료를 기다리거나 계산을 작은 단위로 분할할 수 있습니다. 동기 계산은 여전히 블로킹합니다.
 * 간단한 시간 지연 및 애니메이션 구현: ```yield return new WaitForSeconds()```를 사용하면 쉽게 시간 지연을 구현할 수 있으며, 이를 활용하여 애니메이션, 효과, 이벤트 등을 간편하게 처리할 수 있습니다. 예를 들어, 폭발 효과 후 잠시 후 오브젝트를 삭제하거나, 특정 시간 간격으로 오브젝트의 색상을 변경하는 등의 작업을 간단하게 구현할 수 있습니다.
 * 코드의 가독성 향상: 여러 프레임에 걸쳐 실행되는 작업을 코루틴으로 표현하면 코드를 훨씬 직관적이고 가독성 좋게 작성할 수 있습니다. 예를 들어, 오브젝트가 특정 경로를 따라 이동하는 작업을 코루틴으로 구현하면 마치 애니메이션처럼 코드를 작성할 수 있어 이해하기 쉽습니다.
 * 상태 관리 용이: 코루틴을 사용하면 함수의 실행 상태를 yield 문을 통해 쉽게 관리할 수 있습니다. 이는 복잡한 로직을 여러 단계로 나누어 처리할 때 유용합니다. 예를 들어, 게임의 튜토리얼 단계를 코루틴으로 구현하면 각 단계의 진행 상황을 명확하게 관리할 수 있습니다.
@@ -108,7 +108,7 @@ public class CoroutineExample : MonoBehaviour
 
     IEnumerator MoveTowardsTarget()
     {
-        while (transform.position != target.position)
+        while (target && transform.position != target.position && speed > 0f)
         {
             transform.position = Vector3.MoveTowards(transform.position, target.position, speed * Time.deltaTime);
             yield return null; // 다음 프레임까지 대기
@@ -141,5 +141,40 @@ public class CoroutineExample : MonoBehaviour
 
 
 <br>
+
+## 실무 예제: 중복 타이머 방지와 일시정지 처리
+
+코루틴은 Unity 메인 스레드에서 yield로 실행 권한을 양보하는 방식이다. 동기 I/O와 긴 루프는 코루틴 안에서도 메인 스레드를 막는다. 게임의 일시 정지에도 닫혀야 하는 안내 팝업은 WaitForSecondsRealtime을 사용한다. 재활성화하거나 버튼을 연타하는 경우 기존 타이머를 중지한다.
+
+![Coroutine: pause와 수명 선택](/assets/images/editorial/coding-coroutine-deep-dive.svg)
+
+*scaled: timeScale 영향 → unscaled: 실시간 → OnDisable: Stop*
+
+~~~csharp
+using System.Collections;
+using UnityEngine;
+public class ToastTimer : MonoBehaviour {
+    [SerializeField] GameObject content;
+    Coroutine active;
+    public void Show() {
+        if(active!=null) StopCoroutine(active);
+        content.SetActive(true);
+        active=StartCoroutine(HideLater());
+    }
+    IEnumerator HideLater() {
+        yield return new WaitForSecondsRealtime(2f);
+        content.SetActive(false);
+        active=null;
+    }
+    void OnDisable() {
+        if(active!=null) StopCoroutine(active);
+        active=null;
+        if(content)content.SetActive(false);
+    }
+}
+~~~
+
+content는 별도 자식 오브젝트로 연결한다. timeScale=0에서 실제 2초 후 숨겨지는지, 도중에 Show를 다시 호출했을 때 새 타이머 기준으로 숨겨지는지 검사한다. GameObject 비활성화 시 코루틴은 중지되지만 MonoBehaviour.enabled=false만으로는 자동 중지되지 않으므로 OnDisable에서 직접 정리한다. [Unity 코루틴 문서](https://docs.unity3d.com/cn/2022.3/Manual/Coroutines.html).
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

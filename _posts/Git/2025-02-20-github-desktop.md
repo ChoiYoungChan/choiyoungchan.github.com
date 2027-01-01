@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2025-02-20
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 ---
 
 # 깃허브 데스크톱(GitHub Desktop) 사용 방법 완벽 총정리: 초보자도 쉽게 이해하는 깃 버전 관리
@@ -85,7 +85,7 @@ last_modified_at: 2026-12-31
 
 ### 3.3. 브랜치 병합
 
-1.  병합할 브랜치를 선택하고 `Branch > Merge into current branch...` 메뉴를 선택합니다.
+1.  변경을 받을 대상 브랜치를 먼저 체크아웃하고 `Branch > Merge into current branch...` 메뉴를 선택합니다.
 2.  병합할 브랜치를 선택하고 `Create merge commit` 버튼을 클릭하여 브랜치를 병합합니다.
 
 ## 4. 충돌 해결
@@ -128,6 +128,38 @@ AI 코딩 도구를 사용하거나 동료에게 코드 수정 작업을 맡긴 
 4. 검증을 마친 뒤 변경 이유가 드러나는 짧은 메시지로 커밋하고 `Push origin`을 선택합니다.
 
 개발 초기에는 테스트용 브랜치에서 실험하고, 검증된 변경을 병합하는 습관이 좋습니다. GitHub Desktop의 GUI로 변경 파일을 확인할 수 있으며 더 세밀한 검토에는 터미널의 `git diff`, `git diff --cached`가 유용합니다. 자세한 코드 예제와 테스트 방법은 [AI 코드 검증 가이드](/ai/ai-coding-git-diff-test/)에서 설명합니다.
+
+
+
+## 8. 이미 Push한 변경을 되돌리는 안전한 방법
+
+팀원과 공유한 브랜치에서 수정 내용이 잘못된 경우 기존 커밋을 없애는 대신 반대 변경을 기록하는 revert를 사용한다. History에서 대상 커밋을 확인하고 Revert Changes in Commit을 선택하면 역변경 커밋을 생성할 수 있다. 다음 명령은 임시 저장소에서 같은 개념을 재현한다.
+
+![공유 브랜치의 잘못된 커밋 되돌리기](/assets/images/editorial/git-github-desktop-deep-dive.svg)
+
+*기존 커밋 → Revert: 역변경 추가 → 기록 보존*
+
+~~~bash
+#!/usr/bin/env bash
+set -eu
+repo=$(mktemp -d)
+trap 'rm -rf "$repo"' EXIT
+cd "$repo"
+git init -q -b main
+git config user.name Demo
+git config user.email demo@example.invalid
+echo stable > config.txt
+git add config.txt
+git commit -qm initial
+echo bad > config.txt
+git commit -qam bad
+git revert --no-edit HEAD >/dev/null
+test "$(cat config.txt)" = stable
+test "$(git rev-list --count HEAD)" = 3
+git log --oneline
+~~~
+
+예상 결과는 초기 커밋, 잘못된 커밋, Revert 커밋 세 개가 남고 파일은 stable로 복원된다. 실제 공유 브랜치에서는 Fetch origin 후 변경 차이와 CI 결과를 확인하고 Push한다. 나중에 만들어진 커밋이 동일 부분을 수정했다면 revert 충돌이 발생할 수 있다. 커밋에 비밀값이 노출된 경우 revert만으로 과거 기록을 제거할 수 없으므로 키 폐기·교체가 필요하다. [GitHub Desktop Revert 공식 문서](https://docs.github.com/en/desktop/managing-commits/reverting-a-commit-in-github-desktop).
 
 ### 공식 참고 자료
 

@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2022-12-03
-last_modified_at: 2022-12-03
+last_modified_at: 2027-01-02
 ---
 
 ## 개요
@@ -67,7 +67,7 @@ void example()
 	auto auto_integer = integer;
 
 	const int& crx = integer; // crx is a const int& that refers to integer. 다른 건 못 참조하고 고정.
-	auto auto_crx1 = crs;
+	auto auto_crx1 = crx;
 	const auto& auto_crx2 = crx;
 
 	volatile int vx = 1024;
@@ -145,26 +145,27 @@ struct Struct
 ```c++
 void example()
 {
-	int integer;
+	int integer = 0;
 	const int cx = 42;
 	const int& crx = integer;   // crx는 integer를 참조하며 const로서 참조하는 대상을 integer에서 다른걸로 바꿀 수 없다.
-	const Struct* pointer = new Struct();  // 구조체 Struct의 포인터 pointer는 const로서 가리키는 대상을 new Struct()에서 다른걸로 바꿀 수 없다.
+	Struct obj;
+	const Struct* p = &obj; // 가리키는 객체를 p를 통해 변경할 수 없음
 
 	auto auto1 = integer;     // int
 	auto auto2 = cx;		      // int   (const int 가 아님)
 	auto auto3 = crx;		      // int   (const int & 가 아님)
 	auto auto4 = p;	          // const Struct *  (포인터라 그대로 다 따라 온다.)
-	auto auto5 = p->m_x;      // int  (p는 const 포인터이기 때문에 간접참조로 구조체 멤버의 값을 바꿀 수 없고 p->mat_xPos 이렇게 읽을 수만 있다.)
+	auto auto5 = p->mat_xPos;      // int  (p는 const 포인터이기 때문에 간접참조로 구조체 멤버의 값을 바꿀 수 없고 p->mat_xPos 이렇게 읽을 수만 있다.)
 
 	typedef decltype(integer) x_type;		    // int
 	typedef decltype(cx) cx_type;		        // const int
 	typedef decltype(crx) crx_type;		      // const int &	
-	typedef decltype(p->m_x) m_x_type;	    // int
+	typedef decltype(p->mat_xPos) m_x_type;	    // int
 									
-	typedef decltype((integer)) cx_type;				      // int &
+	typedef decltype((integer)) integer_ref_type;				      // int &
 	typedef decltype((cx)) cx_with_parens_type;		    // const int &
 	typedef decltype((crx)) crx_with_parens_type;	    // const int &  (원래 레퍼런스였다면 그대로 & 유지함)	
-	typedef decltype((p->m_x)) m_x_with_parens_type;	// const int & 	  (p는 const이기 때문에 간접참조로 멤버의 값을 바꾸면 안되기 때문에 & 레퍼런스가 되니 값을 바꾸면 안된다는 const까지 따라왔다.)
+	typedef decltype((p->mat_xPos)) m_x_with_parens_type;	// const int & 	  (p는 const이기 때문에 간접참조로 멤버의 값을 바꾸면 안되기 때문에 & 레퍼런스가 되니 값을 바꾸면 안된다는 const까지 따라왔다.)
 }
 ```
 <br>
@@ -172,7 +173,7 @@ void example()
 3. 리턴 타입을 auto 와 decltype 에 넣을 때.
 ```c++
 const Struct foo() { return Struct(); }             // const 구조체 Struct() 를 리턴한다.
-const int& foobar() { return 123; }                 // const int & 를 리턴한다.
+const int& foobar() { static const int value=123; return value; }                 // const int & 를 리턴한다.
 
 void example()
 {
@@ -221,7 +222,9 @@ void example()
 
 5. decltype 레퍼런스 없애기 std::remove_reference
 ```c++
-template<typename T1, typename T2>	// decltype 특성상 두 인수 T1과 T2의 자료형이 같을 경우 &가 붙는다는 단점이 존재한다.
+// 아래 fpmin_wrong은 의도적으로 잘못된 반환 예시입니다. 호출하지 마세요.
+// 값으로 받은 지역 매개변수의 참조를 반환하면 수명 종료로 인해 UB가 됩니다.
+template<typename T1, typename T2>
 auto fpmin_wrong(T1 xPos, T2 yPos) -> decltype(xPos < yPos ? xPos : yPos) 
 { 
 	return xPos < yPos ? xPos : yPos; 
@@ -264,5 +267,40 @@ void example()
 ![Image](https://github.com/user-attachments/assets/187ac3a9-25d2-4185-ab7a-67fc4a320339)
 
 <br><br>
+
+## 실무 예제: 컴파일 타임에 타입과 수명 검증하기
+
+auto는 값 추론 시 최상위 const와 참조를 제거하고, auto&는 참조의 const 성질을 유지한다. decltype은 괄호 없는 이름/멤버 표현식이면 선언 타입, 그 밖의 표현식에서는 lvalue T&, xvalue T&&, prvalue T를 얻는다. 아래는 C++17에서 직접 static_assert로 확인한 예제다.
+
+![auto와 decltype(auto)의 수명 차이](/assets/images/editorial/cpp-auto-decltype-deep-dive.svg)
+
+*auto: 값 복사 → auto&: 참조 → decltype((x)): 값 범주*
+
+~~~cpp
+#include <type_traits>
+#include <utility>
+#include <cassert>
+struct Item { int value=42; };
+decltype(auto) ref(Item& item) { return (item.value); }
+auto copy(Item item) { return item.value; }
+int main() {
+    const Item item{};
+    auto a=item.value;
+    auto& b=item.value;
+    static_assert(std::is_same_v<decltype(a),int>);
+    static_assert(std::is_same_v<decltype(b),const int&>);
+    static_assert(std::is_same_v<decltype(item.value),int>);
+    static_assert(std::is_same_v<decltype((item.value)),const int&>);
+    Item x;
+    ref(x)=7;
+    assert(x.value==7 && copy(x)==7);
+    auto&& named=std::move(x);
+    static_assert(std::is_same_v<decltype(named),Item&&>);
+    static_assert(std::is_same_v<decltype((named)),Item&>);
+}
+~~~
+
+named의 선언 타입은 rvalue reference지만 이름을 표현식으로 사용하면 lvalue다. std::move는 이동을 수행하는 함수가 아니라 xvalue로 변환하는 도구이며 실제 이동은 생성자/대입이 결정한다. decltype(auto) 반환에서 지역 변수나 임시 객체를 참조로 반환하지 않는다. 값이 필요하면 auto 반환을 쓰고, 수명이 확실한 원본 참조가 계약인 경우에만 참조를 사용한다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

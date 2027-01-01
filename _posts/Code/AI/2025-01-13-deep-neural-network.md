@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2025-01-13
-last_modified_at: 2025-01-13
+last_modified_at: 2027-01-02
 ---
 
 ## 심층 신경망(Deep Neural Network)의 개념
@@ -33,7 +33,7 @@ End-to-End 학습: 입력부터 출력까지 전체 과정을 신경망을 통�
 
 ### 심층 신경망(Deep Neural Network)의 종류
 ---
-* Fully Connected Network (FCN): 모든 노드가 서로 연결된 기본적인 형태의 신경망입니다.
+* Fully Connected Network (FCN): 인접 층의 노드가 완전히 연결된 기본적인 형태의 신경망입니다.
 * Convolutional Neural Network (CNN): 이미지 데이터 처리에 특화된 신경망입니다. Convolution 연산과 Pooling 연산을 사용하여 이미지의 특징을 추출합니다.
 * Recurrent Neural Network (RNN): 순차적인 데이터(텍스트, 음성 등) 처리에 특화된 신경망입니다. 이전 시점의 정보를 활용하여 현재 시점의 데이터를 처리합니다.
 <br><br>
@@ -59,7 +59,7 @@ End-to-End 학습: 입력부터 출력까지 전체 과정을 신경망을 통�
 4. 은닉층(Hidden Layer): 은닉층은 입력 신호를 처리하고 특징을 추출하는 역할을 합니다. 여러 개의 은닉층을 거치면서 데이터는 점차 추상화되고 고차원적인 특징으로 변환됩니다.
 5. 출력층(Output Layer): 출력층은 최종 결과를 출력합니다. 출력층의 노드 개수와 활성화 함수는 문제의 종류에 따라 달라집니다.
 6. 손실 함수(Loss Function): 실제 출력과 정답을 비교하여 손실 값을 계산합니다. 손실 값은 신경망의 성능을 평가하는 지표로 사용됩니다.
-7. 역전파(Backpropagation): 손실 값을 바탕으로 가중치를 업데이트하여 신경망의 성능을 개선합니다.
+7. 역전파(Backpropagation): 연쇄 법칙으로 손실의 기울기를 구하고 optimizer가 가중치를 업데이트합니다.
 8. 반복(Iteration): 위 과정을 반복하며 학습을 진행합니다.
 <br><br>
 
@@ -69,7 +69,9 @@ import tensorflow as tf
 
 # 모델 정의
 model = tf.keras.models.Sequential([
-    tf.keras.layers.Dense(128, activation='relu', input_shape=(784,)), # 입력층
+    tf.keras.layers.Input(shape=(28,28)),
+    tf.keras.layers.Flatten(),
+    tf.keras.layers.Dense(128, activation='relu'), # 은닉층
     tf.keras.layers.Dense(10, activation='softmax') # 출력층
 ])
 
@@ -85,7 +87,7 @@ y_train = tf.keras.utils.to_categorical(y_train, num_classes=10) # One-hot encod
 y_test = tf.keras.utils.to_categorical(y_test, num_classes=10) # One-hot encoding
 
 # 학습
-model.fit(x_train, y_train, epochs=5)
+model.fit(x_train, y_train, epochs=5, validation_split=0.1)
 
 # 평가
 loss, accuracy = model.evaluate(x_test, y_test, verbose=0)
@@ -101,73 +103,34 @@ print('Test Accuracy:', accuracy)
 * Hyperparameter Tuning: 적절한 하이퍼파라미터(학습률, 배치 크기, 은닉층 개수, 노드 개수 등)를 찾는 것이 중요합니다. Grid Search, Random Search, Bayesian Optimization 등의 방법을 사용할 수 있습니다.
 <br><br> 
 
-## 예시
----
-[사과와 복숭아를 구분해보자! (Python, TensorFlow/Keras 활용)]
-```python
-import tensorflow as tf
-import numpy as np
+## 예시: 이미지 레이블과 실제 패턴
+
+이미지에서 사과와 복숭아를 구분하려면 실제 이미지와 검증된 레이블이 필요하다. np.random.rand로 두 클래스를 똑같은 분포에서 만들면 레이블과 특징 사이에 관계가 없다. 그런 데이터는 입력과 출력 형태를 확인하는 smoke test에는 사용할 수 있지만 실제 분류 학습 결과를 입증하지 못한다. 위 MNIST 예제는 28×28 이미지를 Flatten한 뒤 Dense로 처리하며 실제 학습에는 TensorFlow 설치와 데이터 다운로드가 필요하다. 이번 개정에서는 TensorFlow 학습을 실행하지 않고 아래의 로컬 내장 digits 예제로 원리를 검증한다.
+
+## 실무 실험: 비선형 문제에서 은닉층의 역할
+
+모든 층이 선형이면 여러 Dense 층을 쌓아도 전체는 하나의 선형 변환과 같다. XOR와 같은 비선형 결정 경계에서는 ReLU 등 비선형 활성화가 필요하다. 입력 64개, 은닉층 64개와 32개, 출력 10개의 분류 모델 파라미터 수는 (64+1)×64+(64+1)×32+(32+1)×10=6,570이다. 아래는 외부 이미지 다운로드 없는 scikit-learn 내장 digits로 MLP 실험을 실행한다.
+
+![DNN 파라미터와 비선형성](/assets/images/editorial/ai-deep-neural-network-deep-dive.svg)
+
+*input: d → Dense: d×h+h → logits: h×k+k*
+
+~~~python
+from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import accuracy_score
+X,y=load_digits(return_X_y=True)
+xt,xv,yt,yv=train_test_split(X,y,test_size=.25,
+                             stratify=y,random_state=42)
+model=make_pipeline(StandardScaler(),MLPClassifier(
+    hidden_layer_sizes=(64,32),max_iter=300,random_state=42))
+model.fit(xt,yt)
+net=model[-1]
+print("parameters",sum(w.size+b.size for w,b in zip(net.coefs_,net.intercepts_)))
+print("test accuracy",round(accuracy_score(yv,model.predict(xv)),3))
+~~~
 
-# 1. 데이터 준비
-
-# 샘플 데이터 (사과: 0, 복숭아: 1)
-# 실제 데이터는 이미지 형태로 제공되어야 하며,
-# 각 이미지는 1차원 배열로 펼쳐져야 합니다.
-# 여기서는 간단한 설명을 위해 임의의 값을 사용합니다.
-apple_data = np.random.rand(100, 784)  # 100개의 사과 데이터, 각 데이터는 784개의 특징
-peach_data = np.random.rand(100, 784)  # 100개의 복숭아 데이터, 각 데이터는 784개의 특징
-
-# 레이블 생성
-apple_labels = np.zeros(100)  # 사과: 0
-peach_labels = np.ones(100)  # 복숭아: 1
-
-# 데이터 병합 및 섞기
-data = np.concatenate((apple_data, peach_data))
-labels = np.concatenate((apple_labels, peach_labels))
-
-# 데이터를 훈련 데이터와 테스트 데이터로 분할
-x_train, x_test, y_train, y_test = train_test_split(data, labels, test_size=0.2, random_state=42)
-
-# 2. 모델 정의
-
-model = tf.keras.models.Sequential([
-    tf.keras.layers.Dense(128, activation='relu', input_shape=(784,)),  # 입력층 (784개의 특징)
-    tf.keras.layers.Dense(64, activation='relu'),  # 은닉층 1
-    tf.keras.layers.Dense(32, activation='relu'),  # 은닉층 2
-    tf.keras.layers.Dense(1, activation='sigmoid')  # 출력층 (0 또는 1)
-])
-
-# 3. 모델 컴파일
-
-model.compile(optimizer='adam',
-              loss='binary_crossentropy',  # 이진 분류 문제
-              metrics=['accuracy'])
-
-# 4. 모델 학습
-
-model.fit(x_train, y_train, epochs=10, batch_size=32)
-
-# 5. 모델 평가
-
-loss, accuracy = model.evaluate(x_test, y_test, verbose=0)
-print('Test Loss:', loss)
-print('Test Accuracy:', accuracy)
-
-# 6. 예측
-
-# 새로운 데이터로 예측
-new_data = np.random.rand(10, 784)  # 10개의 새로운 데이터
-predictions = model.predict(new_data)
-
-# 예측 결과 출력
-for prediction in predictions:
-    if prediction > 0.5:
-        print("복숭아")
-    else:
-        print("사과")
-```
-
-<br> 
-
-[Top](#){: .btn .btn--primary }{: .align-right}
+실제 측정 결과는 6,570개 파라미터와 독립 테스트 정확도 0.967이었다. 학습·검증의 목적을 구분하고 표준화 통계를 학습 데이터에서만 계산한다. 모델의 정확도는 해당 데이터 분할에 한정된다. 실제 이미지 분류에서는 증강이나 중복 이미지가 테스트와 겹치지 않게 한다. 입력값과 레이블이 독립인 무작위 사과/복숭아 배열은 학습 가능한 관계가 없으므로 실제 분류 성능의 근거가 되지 않는다. 역전파는 gradient 계산, optimizer는 파라미터 갱신을 수행한다.

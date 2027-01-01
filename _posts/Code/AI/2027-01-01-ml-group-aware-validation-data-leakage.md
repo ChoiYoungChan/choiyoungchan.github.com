@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 14:32:31 +0900
-last_modified_at: 2027-01-01 14:32:31 +0900
+last_modified_at: 2027-01-02
 permalink: /ai/ml-group-aware-validation-data-leakage/
 ---
 
@@ -122,9 +122,42 @@ scores = cross_val_score(pipe, X, y, groups=groups, cv=cv,
 
 검증 방식이 바뀌자 점수가 낮아졌다면 모델이 갑자기 나빠진 것이 아니다. 이전 숫자가 다른 질문에 답하고 있었을 수 있다. 실제 배포의 단위를 기준으로 데이터를 나누는 것이 더 신뢰할 수 있는 개선의 출발점이다.
 
+
+
+## 6. ID 열을 빼도 누수가 남는 경우를 재현
+
+그룹 번호 열을 직접 넣지 않아도 공유 장비 특성이 그룹을 식별할 수 있다. 아래는 그룹별 임의 벡터 fingerprint를 관측마다 작은 잡음과 함께 제공한다. 그룹의 레이블도 무작위로 지정했으므로 새로운 그룹의 일반적인 예측 규칙은 없다. KNN으로 행 분할과 그룹 분할을 비교한다.
+
+![그룹 ID 대리 변수의 누수](/assets/images/editorial/ai-ml-group-aware-validation-data-leakage-deep-dive.svg)
+
+*같은 그룹 fingerprint → Row split: 기억 → Group split: 신규 평가*
+
+~~~python
+import numpy as np
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.model_selection import GroupShuffleSplit,train_test_split
+from sklearn.metrics import accuracy_score
+rng=np.random.default_rng(42)
+g=np.repeat(np.arange(50),20)
+fingerprint=rng.normal(size=(50,12))
+labels=rng.permutation(np.tile([0,1],25))
+X=fingerprint[g]+rng.normal(scale=.01,size=(len(g),12))
+y=labels[g]
+idx=np.arange(len(g))
+rtr,rte=train_test_split(idx,test_size=.3,random_state=42)
+gtr,gte=next(GroupShuffleSplit(n_splits=1,test_size=.3,
+                               random_state=42).split(X,y,g))
+for name,tr,te in [("row",rtr,rte),("group",gtr,gte)]:
+    model=KNeighborsClassifier(n_neighbors=1).fit(X[tr],y[tr])
+    print(name,len(set(g[tr])&set(g[te])),
+          round(accuracy_score(y[te],model.predict(X[te])),3))
+assert not set(g[gtr])&set(g[gte])
+~~~
+
+실제 출력은 row: 겹친 그룹 50, 정확도 1.0; group: 겹친 그룹 0, 정확도 0.4였다. 이 실험의 숫자는 합성 데이터 및 seed에 따른 측정 결과이며 다른 실제 데이터에 적용할 수 없다. GroupShuffleSplit은 그룹 기준으로 나누기 때문에 표본 수 비율과 클래스 균형이 정확히 맞지 않을 수 있다. 최종 성능은 그룹별 표본 편향도 조사하고, 필요하면 StratifiedGroupKFold를 검토한다. 사용자나 장비에 대한 추론이 아니라 한 번 본 그룹만 예측한다면 행 분할이 실제 배포를 대변하는지 별도로 판단한다.
+
 ## 참고 자료
 
 - [scikit-learn: Cross-validation for grouped data](https://scikit-learn.org/stable/modules/cross_validation.html#cross-validation-iterators-for-grouped-data)
 - [GroupKFold](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html)
 - [Common pitfalls: data leakage](https://scikit-learn.org/stable/common_pitfalls.html)
-

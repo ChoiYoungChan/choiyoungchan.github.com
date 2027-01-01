@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2022-01-21
-last_modified_at: 2022-01-21
+last_modified_at: 2027-01-02
 ---
 
 
@@ -33,7 +33,7 @@ last_modified_at: 2022-01-21
 
 * 의사소통의 효율성 증대: 디자인 패턴은 프로그래머들 사이의 공통 언어 역할을 합니다. 특정 패턴을 알고 있다면, 복잡한 코드를 설명하지 않고도 간결하게 의도를 전달할 수 있습니다. 예를 들어, '싱글톤 패턴'이라는 용어를 사용하면, 객체를 하나만 생성하도록 설계된 코드를 간결하게 설명할 수 있습니다. 마치 건축가들이 '필로티 구조'라는 용어를 사용하여 특정 건축 양식을 쉽게 이해하는 것과 같습니다.
 
-* 소프트웨어 품질 향상: 디자인 패턴은 오랜 경험을 통해 검증된 해결책을 제공하기 때문에, 코드의 품질을 향상시키는 데 도움이 됩니다. 일반적으로 디자인 패턴을 적용한 코드는 오류 발생 가능성이 낮고, 성능이 우수하며, 확장성이 뛰어납니다. 마치 숙련된 장인이 만든 제품처럼, 높은 품질과 신뢰성을 보장하는 것과 같습니다.
+* 소프트웨어 품질 향상: 디자인 패턴은 오랜 경험을 통해 검증된 해결책을 제공하기 때문에, 코드의 품질을 향상시키는 데 도움이 됩니다. 적합한 패턴은 변경을 격리하는 데 도움이 되지만 추가 계층이 성능이나 가독성을 악화시킬 수도 있습니다. 마치 숙련된 장인이 만든 제품처럼, 높은 품질과 신뢰성을 보장하는 것과 같습니다.
 
 ---
 ## 가장 많이 쓰이는 패턴
@@ -57,7 +57,7 @@ last_modified_at: 2022-01-21
 
 ### 추상(Abstract)
 서로 관련 있는 객체들을 생성하는 인터페이스를 제공하는 패턴입니다. 팩토리 패턴이 특정 객체 하나를 생성하는 데 초점을 맞춘다면, 추상 팩토리 패턴은 여러 종류의 객체들을 함께 생성하는 데 초점을 맞춥니다. 마치 가구 공장에서 의자, 탁자, 소파 등 여러 종류의 가구를 함께 생산하는 것과 같습니다.<br>
-[Abstract 패턴]() <br>
+[추상화와 추상 팩토리](https://choiyoungchan.github.io/design%20pattern/abstract/) <br>
 <br>
 
 ### 데코레이터 (Decorator)
@@ -75,7 +75,7 @@ last_modified_at: 2022-01-21
 [관찰자 패턴](https://choiyoungchan.github.io/design%20pattern/observer/) <br>
 <br>
 
-### MVC(Model-View-Control)
+### MVC(Model-View-Controller)
 애플리케이션을 세 가지 역할로 분리하는 패턴입니다.
 * 모델(Model): 애플리케이션의 데이터와 비즈니스 로직을 담당합니다.
 * 뷰(View): 사용자 인터페이스를 담당합니다.
@@ -92,6 +92,28 @@ MVC 패턴과 유사하지만, 컨트롤러 대신 프레젠터(Presenter)가 �
 MVP 패턴과 유사하지만, 프레젠터 대신 뷰 모델(ViewModel)이 뷰와 모델 사이의 중재자 역할을 합니다. 뷰 모델은 뷰를 위한 데이터를 준비하고, 뷰는 뷰 모델의 데이터를 바인딩하여 표시합니다.<br>
 [MVVM 패턴](https://choiyoungchan.github.io/design%20pattern/mvvm/) <br>
 <br>
+
+## 실무 사례: 조건문이 늘어나는 할인 계산에 Strategy 적용하기
+
+디자인 패턴이 많다고 유지보수하기 좋은 시스템이 되는 것은 아니다. 먼저 변화하는 요구사항이 어떤 부분인지 확인한다. 가격 정책이 고객 등급별로 변하는 경우 할인 정책만 별도 함수로 분리할 수 있다. Python의 함수 객체를 이용하면 클래스 계층 없이도 전략 패턴의 핵심을 구현할 수 있다.
+
+![패턴 선택의 기준: 변경 원인](/assets/images/editorial/designpattern-design-pattern-deep-dive.svg)
+
+*가격 규칙 → Strategy → 기능 추가 → Decorator → 상태 알림 → Observer*
+
+~~~python
+from decimal import Decimal
+def regular(amount): return amount
+def partner(amount): return amount*Decimal("0.90")
+def quote(amount, policy):
+    if amount<0:raise ValueError("negative amount")
+    return policy(amount).quantize(Decimal("0.01"))
+assert quote(Decimal("100"),regular)==Decimal("100.00")
+assert quote(Decimal("100"),partner)==Decimal("90.00")
+print(quote(Decimal("120"),partner))
+~~~
+
+출력 108.00. 새 가격 정책을 추가해도 기존 계산기는 변경할 필요가 없다. 반대로 복잡한 의존성이 없는 단일 계산식은 패턴 계층을 만들지 않아도 된다. 생성 방식이 변경되는 경우 Factory, 구성품 조합을 통째로 교체해야 하는 경우 Abstract Factory, 같은 객체의 기능을 감싸 추가할 때 Decorator를 적용한다. Singleton은 테스트 격리와 수명 관리가 어려우므로 일반적인 의존성 주입을 먼저 고려한다. 디자인 패턴은 성능과 결함 감소를 자동 보장하지 않으며 테스트와 측정이 필요하다.
 
 
 [Top](#){: .btn .btn--primary }{: .align-right}

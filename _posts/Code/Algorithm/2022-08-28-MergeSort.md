@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2022-04-30
-last_modified_at: 2022-04-30
+last_modified_at: 2027-01-02
 ---
 
 ## 개요
@@ -37,7 +37,7 @@ last_modified_at: 2022-04-30
 <br>
 
 * 장점
-  * 항상 동일한 시간이 소요되기 때문에 어떤 경우에도 좋은 성능을 보장받을 수 있다.
+  * 최악 시간 복잡도 O(n log n)을 보장하지만 실제 시간은 데이터와 구현에 따라 달라진다.
 
 *  단점
    * 정렬할 데이터의 양이 많은 경우에는 그만큼 이동횟수가 많아지므로 시간적 낭비도 많아지게 된다.
@@ -47,7 +47,7 @@ last_modified_at: 2022-04-30
 ---
 
 ### 소스코드
-아래는 유니티를 기준으로 작성하였으나 기본적으로 C#이기때문에 숫자를 입력하고 출력하는 부분 외에는 바로 참고하셔도 무방합니다.<br><br>
+아래 UI 예시는 쉼표로 구분된 유효한 정수 입력을 전제로 합니다. 실제 UI는 TryParse로 잘못된 입력을 처리하세요. 유니티를 기준으로 작성하였으나 기본적으로 C#이기때문에 숫자를 입력하고 출력하는 부분 외에는 바로 참고하셔도 무방합니다.<br><br>
 
 [초기화 및 출력함수]<br>
 ``` C#
@@ -60,7 +60,7 @@ last_modified_at: 2022-04-30
     List<int> split_number_list;
     #endregion
 
-    public override void Awake()
+    private void Awake()
     {
         m_input_text = null;
         m_output_text = null;
@@ -73,7 +73,9 @@ last_modified_at: 2022-04-30
     /// </summary>
     private void InitList()
     {
-        m_input_text = m_input_txt.GetComponent<InputField>().text;
+        split_number_list.Clear();
+        m_output_text = string.Empty;
+        m_input_text = m_input_txt.text;
 
         // split text of inputfield
         m_split_text = m_input_text.Split(',');
@@ -81,7 +83,7 @@ last_modified_at: 2022-04-30
         // add splited text into int list(split_number_list) 
         for (int count = 0; count < m_split_text.Length; count++)
         {
-            split_number_list.Add(int.Parse(m_split_text[count]));
+            split_number_list.Add(int.Parse(m_split_text[count].Trim()));
         }
     }
 
@@ -108,7 +110,7 @@ last_modified_at: 2022-04-30
     /// <summary>
     /// activate when press enter
     /// </summary>
-    private void OnclickEnter()
+    public void OnclickEnter()
     {
         InitList();
         ShowText(Devide(split_number_list));
@@ -170,7 +172,11 @@ last_modified_at: 2022-04-30
 
 [전체 코드]<br>
 ``` C#
-public class MergeSortManager : BaseTemplateClass
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+public class MergeSortManager : MonoBehaviour
 {
     #region private
     [SerializeField] InputField m_input_txt;
@@ -181,7 +187,7 @@ public class MergeSortManager : BaseTemplateClass
     List<int> split_number_list;
     #endregion
 
-    public override void Awake()
+    private void Awake()
     {
         m_input_text = null;
         m_output_text = null;
@@ -194,7 +200,9 @@ public class MergeSortManager : BaseTemplateClass
     /// </summary>
     private void InitList()
     {
-        m_input_text = m_input_txt.GetComponent<InputField>().text;
+        split_number_list.Clear();
+        m_output_text = string.Empty;
+        m_input_text = m_input_txt.text;
 
         // split text of inputfield
         m_split_text = m_input_text.Split(',');
@@ -202,7 +210,7 @@ public class MergeSortManager : BaseTemplateClass
         // add splited text into int list(split_number_list) 
         for (int count = 0; count < m_split_text.Length; count++)
         {
-            split_number_list.Add(int.Parse(m_split_text[count]));
+            split_number_list.Add(int.Parse(m_split_text[count].Trim()));
         }
     }
 
@@ -271,7 +279,7 @@ public class MergeSortManager : BaseTemplateClass
     /// <summary>
     /// activate when press enter
     /// </summary>
-    private void OnclickEnter()
+    public void OnclickEnter()
     {
         InitList();
         ShowText(Devide(split_number_list));
@@ -279,6 +287,37 @@ public class MergeSortManager : BaseTemplateClass
 }
 ```
 <br>
+
+## 실무 예제: 한 개의 버퍼로 안정 정렬
+
+원래 분할 과정에서 매번 목록을 복제하고 RemoveRange를 수행하면 할당과 복사량이 커진다. 아래는 구간 [lo,hi) 및 재사용 가능한 임시 배열 하나를 사용한다. key가 같은 경우 왼쪽 항목을 먼저 복사하는 것을 통해 안정성을 보장한다.
+
+![병합 정렬에서 버퍼 재사용](/assets/images/editorial/algorithm-mergesort-deep-dive.svg)
+
+*좌·우 구간 정렬 → 동점은 왼쪽 우선 → 임시 배열 1회 할당*
+
+~~~csharp
+using System;
+public static class MergeSorter {
+    public static void Sort<T>(T[] a,Comparison<T> cmp) {
+        var tmp=new T[a.Length];
+        Run(a,tmp,0,a.Length,cmp);
+    }
+    static void Run<T>(T[] a,T[] tmp,int lo,int hi,Comparison<T> cmp) {
+        if(hi-lo<2)return;
+        int mid=lo+(hi-lo)/2;
+        Run(a,tmp,lo,mid,cmp);Run(a,tmp,mid,hi,cmp);
+        int i=lo,j=mid,k=lo;
+        while(i<mid && j<hi)
+            tmp[k++]=cmp(a[i],a[j])<=0?a[i++]:a[j++];
+        while(i<mid)tmp[k++]=a[i++];
+        while(j<hi)tmp[k++]=a[j++];
+        Array.Copy(tmp,lo,a,lo,hi-lo);
+    }
+}
+~~~
+
+예를 들어 (2,A),(1,B),(2,C) 순서인 레코드에서 2인 항목의 A,C 순서는 보존된다. T[]를 key 내림차순으로 정렬하려면 비교 함수를 바꾼다. 시간 최악 O(n log n), 추가 버퍼 O(n), 재귀 깊이 O(log n). 실제 실행 시간은 데이터 분포·할당·캐시 및 비교 비용에 따라 다르다. 안정성이 필요할 때 LINQ OrderBy 등 표준 기능도 비교한다. 기존 Unity UI는 반복 입력 때 리스트와 출력 문자열 초기화가 필요하다.
 
 
 [Top](#){: .btn .btn--primary }{: .align-right}

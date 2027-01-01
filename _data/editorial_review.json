@@ -2737,6 +2737,81 @@
       "path": "_posts/Code/CSharp/2024-02-17-linq.md",
       "reviewed": "2027-01-02",
       "validation": "C# 정적 검토: 예상 열거 횟수·빈 All; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/AI/2024-04-20-ai-term-organization.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python confusion matrix 계산 실행; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2022-08-28-SelectSort.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# 정적 검토; Python 동치 1000개 비교; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Unity/coding/2024-02-15-dotween.md",
+      "reviewed": "2027-01-02",
+      "validation": "DOTween 공식 문서·Unity C# 정적 검토; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Unity/coding/2024-03-08-unitask.md",
+      "reviewed": "2027-01-02",
+      "validation": "UniTask 공식 문서·Unity C# 정적 검토; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2024-12-15-prim.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 실행: 4개 실제 간선, 비용 16; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Unity/coding/2024-03-10-coroutine.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity 공식 문서·C# 정적 검토; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2022-04-30-HeapSort.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# 정적 검토; Python 동치 1000개 정렬 비교; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-01-21-design-pattern.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python Decimal 전략 교체 검증; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/AI/2025-01-13-deep-neural-network.md",
+      "reviewed": "2027-01-02",
+      "validation": "scikit-learn digits MLP 실행: 파라미터와 독립 시험; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-ml-group-aware-validation-data-leakage.md",
+      "reviewed": "2027-01-02",
+      "validation": "scikit-learn KNN 그룹 대리변수 실험; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-03-auto-decltype.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 static_assert 6개 및 값 갱신; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2024-12-17-greedy.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python DP 반례 및 도달 불가; 원 C++ 실행; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2022-08-28-MergeSort.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# 정적 검토; Python 동치 1000개 안정 정렬; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-06-07-collision-collider.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity 공식 문서·C# 정적 검토; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Git/2025-02-20-github-desktop.md",
+      "reviewed": "2027-01-02",
+      "validation": "격리 Git 실행: revert 후 3개 커밋·파일 복구; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
     }
   ]
 }
