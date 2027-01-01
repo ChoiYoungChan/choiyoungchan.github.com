@@ -25,7 +25,9 @@ The Frame Debugger captures the rendering work for a displayed frame so you can 
 2. Select Window > Analysis > Frame Debugger.
 3. Enable the debugger. The Editor captures the current rendered frame and permits stepwise inspection.
 
-![Frame Debugger window in Unity](https://github.com/user-attachments/assets/60da1ff8-c2f8-4efa-9ed1-36f73dec213b)
+![Frame Debugger workflow: select an event, inspect intermediate output and examine details](/assets/images/localized/frame-debugger-workflow.svg)
+
+*Conceptual workflow diagram, not an editor screenshot.*
 
 The exact layout, target selection and object inspection controls depend on editor and render-pipeline version. Select a render event on the left and inspect details, including event hierarchy, material, shader/pass, textures and output attachment where available. Step between events to compare what changed. Select or locate the relevant scene object through supported event controls if available.
 

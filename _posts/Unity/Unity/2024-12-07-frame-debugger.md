@@ -39,7 +39,9 @@ last_modified_at: 2024-06-20
 
 <br><br>
 
-![Image](https://github.com/user-attachments/assets/60da1ff8-c2f8-4efa-9ed1-36f73dec213b)
+![프레임 디버거의 이벤트 목록, 중간 렌더링 결과, 상세 정보 확인 흐름](/assets/images/localized/frame-debugger-workflow.svg)
+
+> 동작 원리를 설명하는 개념도이며 실제 Unity 편집기 화면은 아닙니다.
 <br><br>
 
 ### 3.2. 프레임 디버거 활성화

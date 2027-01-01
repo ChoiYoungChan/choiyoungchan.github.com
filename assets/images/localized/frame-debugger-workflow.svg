@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-labelledby="title desc">
+<title id="title">Frame Debugger inspection workflow</title><desc id="desc">Event list, intermediate frame, and event details help identify the render operation responsible for a visual change. Conceptual illustration, not Unity's interface.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#80b6ed"/></marker></defs>
+<rect width="960" height="480" rx="24" fill="#152231"/>
+<text x="32" y="45" font-family="sans-serif" font-size="25" font-weight="bold" fill="#f4f7fb">Frame Debugger — inspection workflow</text>
+<text x="32" y="72" font-family="sans-serif" font-size="15" fill="#b0c7db">Conceptual illustration, not an editor screenshot</text>
+<rect x="32" y="100" width="245" height="320" rx="12" fill="#23384b" stroke="#476780"/>
+<text x="51" y="132" font-family="sans-serif" font-size="20" font-weight="bold" fill="#f4f7fb">1. Event list</text>
+<g font-family="sans-serif" font-size="17" fill="#dee9f2"><text x="53" y="174">01 Clear target</text><text x="53" y="219">02 Opaque draw</text><text x="53" y="309">04 Draw UI</text></g>
+<rect x="45" y="234" width="220" height="44" rx="7" fill="#2b70ac" stroke="#a7d4ff"/>
+<text x="53" y="261" font-family="sans-serif" font-size="17" font-weight="bold" fill="#fff">03 Transparent draw</text>
+<text x="53" y="362" font-family="sans-serif" font-size="14" fill="#c3d6e8">Select an event.</text><text x="53" y="383" font-family="sans-serif" font-size="14" fill="#c3d6e8">Compare before and after.</text>
+<path d="M277 258 H315" stroke="#80b6ed" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="323" y="100" width="302" height="320" rx="12" fill="#23384b" stroke="#476780"/>
+<text x="342" y="132" font-family="sans-serif" font-size="20" font-weight="bold" fill="#f4f7fb">2. Intermediate frame</text>
+<rect x="342" y="152" width="264" height="180" rx="6" fill="#142b3c"/>
+<rect x="361" y="226" width="226" height="87" fill="#596b61"/>
+<circle cx="409" cy="207" r="36" fill="#79c1db"/>
+<rect x="483" y="192" width="80" height="99" fill="#f3b267" opacity=".64"/>
+<text x="343" y="363" font-family="sans-serif" font-size="14" fill="#c3d6e8">Inspect the output after the</text><text x="343" y="385" font-family="sans-serif" font-size="14" fill="#c3d6e8">selected draw command.</text>
+<path d="M625 258 H663" stroke="#80b6ed" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="671" y="100" width="257" height="320" rx="12" fill="#23384b" stroke="#476780"/>
+<text x="690" y="132" font-family="sans-serif" font-size="20" font-weight="bold" fill="#f4f7fb">3. Event details</text>
+<g font-family="sans-serif" font-size="16" fill="#dee9f2"><text x="690" y="174">Material / Shader pass</text><text x="690" y="210">Render target</text><text x="690" y="246">Blend / depth state</text><text x="690" y="282">Batch / instance</text></g>
+<path d="M690 305 H907" stroke="#476780"/>
+<text x="690" y="342" font-family="sans-serif" font-size="14" fill="#c3d6e8">Find the cause, change one</text><text x="690" y="364" font-family="sans-serif" font-size="14" fill="#c3d6e8">setting, capture again.</text>
+<text x="32" y="452" font-family="sans-serif" font-size="15" fill="#a6ccf1">Event counts are not GPU timings. Use Profiler for timing measurements.</text>
+</svg>

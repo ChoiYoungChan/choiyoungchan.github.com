@@ -25,7 +25,9 @@ Frame Debuggerは表示中フレームの描画処理をキャプチャし、個
 2. Window > Analysis > Frame Debuggerを選択します。
 3. Enableをクリックし、現在の描画フレームをキャプチャして段階的に確認します。
 
-![UnityのFrame Debuggerウィンドウ](https://github.com/user-attachments/assets/60da1ff8-c2f8-4efa-9ed1-36f73dec213b)
+![Frame Debuggerのイベント選択・中間描画結果・イベント詳細を確認する流れ](/assets/images/localized/frame-debugger-workflow.svg)
+
+*実際のUnity画面ではなく、仕組みを説明する模式図です。*
 
 具体的な画面構成、対象選択、オブジェクト確認機能はエディターとレンダーパイプラインのバージョンで異なります。左側でイベントを選び、イベント階層、Material、Shader/Pass、Texture、出力Attachmentなどの詳細を確認します。前後イベントを切り替え、どの変化が起きたか比較します。対応する場合はイベントのオブジェクト選択機能でシーン内の対象を特定します。
 

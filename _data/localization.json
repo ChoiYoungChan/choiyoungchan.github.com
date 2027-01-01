@@ -2286,5 +2286,341 @@
     "ja": "/ja/unity-code/unity-delegate/",
     "title_en": "Unity delegates: named methods, lambdas, Action, Func and UnityAction",
     "title_ja": "UnityのDelegate：名前付きメソッド・Lambda・Action・Func・UnityAction"
+  },
+  {
+    "section": "technical",
+    "ko": "/data%20structure/linked-list/",
+    "en": "/en/data-structure/linked-list/",
+    "ja": "/ja/data-structure/linked-list/",
+    "title_en": "Linked lists: singly, doubly and circular structures in C#",
+    "title_ja": "連結リスト：C#で単方向・双方向・循環リストを実装"
+  },
+  {
+    "section": "technical",
+    "ko": "/data%20structure/list/",
+    "en": "/en/data-structure/list/",
+    "ja": "/ja/data-structure/list/",
+    "title_en": "Dynamic lists in C#: List<T>, capacity, insertion and removal",
+    "title_ja": "C# List<T>：動的配列、容量、追加・削除・検索"
+  },
+  {
+    "section": "technical",
+    "ko": "/data%20structure/queue/",
+    "en": "/en/data-structure/queue/",
+    "ja": "/ja/data-structure/queue/",
+    "title_en": "Queues: FIFO, linear arrays, linked lists and ring buffers",
+    "title_ja": "キュー：FIFO、線形配列、連結リスト、リングバッファ"
+  },
+  {
+    "section": "technical",
+    "ko": "/data%20structure/stack/",
+    "en": "/en/data-structure/stack/",
+    "ja": "/ja/data-structure/stack/",
+    "title_en": "Stacks: LIFO, push, pop and practical C# examples",
+    "title_ja": "スタック：LIFO、push、pop、C#の実践例"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/design-pattern/",
+    "en": "/en/design-pattern/design-pattern/",
+    "ja": "/ja/design-pattern/design-pattern/",
+    "title_en": "Practical software design patterns: a guide to common patterns and trade-offs",
+    "title_ja": "実務のソフトウェアデザインパターン：代表的なパターンと選択基準"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/singleton/",
+    "en": "/en/design-pattern/singleton/",
+    "ja": "/ja/design-pattern/singleton/",
+    "title_en": "Singleton Pattern in C++: unique instance, lifetime and thread safety",
+    "title_ja": "C++ Singletonパターン：唯一のインスタンス、寿命、スレッド安全性"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/iterator/",
+    "en": "/en/design-pattern/iterator/",
+    "ja": "/ja/design-pattern/iterator/",
+    "title_en": "Iterator Pattern in C++: traverse a collection without exposing its representation",
+    "title_ja": "C++ Iteratorパターン：内部表現を隠してコレクションを走査する"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/decorator/",
+    "en": "/en/design-pattern/decorator/",
+    "ja": "/ja/design-pattern/decorator/",
+    "title_en": "Decorator Pattern in C++: compose behavior with wrappers",
+    "title_ja": "C++ Decoratorパターン：ラッパーの組み合わせで機能を追加する"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/observer/",
+    "en": "/en/design-pattern/observer/",
+    "ja": "/ja/design-pattern/observer/",
+    "title_en": "Observer Pattern in C++: notify subscribers of state changes",
+    "title_ja": "C++ Observerパターン：状態変更を購読者へ通知する"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/mvc/",
+    "en": "/en/design-pattern/mvc/",
+    "ja": "/ja/design-pattern/mvc/",
+    "title_en": "MVC Pattern: separate models, views and controllers with a C# example",
+    "title_ja": "MVCパターン：Model・View・Controllerの分離をC#で学ぶ"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/mvp/",
+    "en": "/en/design-pattern/mvp/",
+    "ja": "/ja/design-pattern/mvp/",
+    "title_en": "MVP Pattern: test presentation logic through an interface in C#",
+    "title_ja": "MVPパターン：C#のインターフェースで表示ロジックをテストする"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/mvvm/",
+    "en": "/en/design-pattern/mvvm/",
+    "ja": "/ja/design-pattern/mvvm/",
+    "title_en": "MVVM Pattern in C++: Qt properties and observer-based view models",
+    "title_ja": "C++ MVVMパターン：QtプロパティとObserverを使ったViewModel"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/abstract/",
+    "en": "/en/design-pattern/abstract/",
+    "ja": "/ja/design-pattern/abstract/",
+    "title_en": "Abstraction in C++ design patterns: abstract classes, interfaces and composition",
+    "title_ja": "C++デザインパターンの抽象化：抽象クラス、インターフェース、合成"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/dirtyflag/",
+    "en": "/en/design-pattern/dirtyflag/",
+    "ja": "/ja/design-pattern/dirtyflag/",
+    "title_en": "Dirty Flag pattern in C++: defer expensive recomputation until needed",
+    "title_ja": "C++ の Dirty Flag パターン：必要になるまで高価な再計算を遅延する"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/flyweight/",
+    "en": "/en/design-pattern/flyweight/",
+    "ja": "/ja/design-pattern/flyweight/",
+    "title_en": "Flyweight pattern in C++: share immutable intrinsic state",
+    "title_ja": "C++ の Flyweight パターン：不変の内部状態を共有する"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/command/",
+    "en": "/en/design-pattern/command/",
+    "ja": "/ja/design-pattern/command/",
+    "title_en": "Command pattern in C++: separate requests, invokers and receivers",
+    "title_ja": "C++ の Command パターン：要求・呼び出し者・受信者を分離する"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/state/",
+    "en": "/en/design-pattern/state/",
+    "ja": "/ja/design-pattern/state/",
+    "title_en": "State pattern in C++: model changing behavior with state objects",
+    "title_ja": "C++ の State パターン：状態オブジェクトで振る舞いを切り替える"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/component-pattern/",
+    "en": "/en/design-pattern/component-pattern/",
+    "ja": "/ja/design-pattern/component-pattern/",
+    "title_en": "Component pattern in C++: compose reusable entity behavior",
+    "title_ja": "C++ の Component パターン：再利用可能な要素でエンティティを構成する"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/adapter-pattern/",
+    "en": "/en/design-pattern/adapter-pattern/",
+    "ja": "/ja/design-pattern/adapter-pattern/",
+    "title_en": "Adapter pattern in C++: connect incompatible interfaces",
+    "title_ja": "C++ の Adapter パターン：互換性のないインターフェースを接続する"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/gpt-api-in-unity/",
+    "en": "/en/ai/gpt-api-in-unity/",
+    "ja": "/ja/ai/gpt-api-in-unity/",
+    "title_en": "Using the GPT API with Unity: JSON requests and secure backend integration",
+    "title_ja": "UnityでGPT APIを活用する：JSON通信と安全なバックエンド連携"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/machine-learning/",
+    "en": "/en/ai/machine-learning/",
+    "ja": "/ja/ai/machine-learning/",
+    "title_en": "Machine learning fundamentals: learning types, common models and generalization",
+    "title_ja": "機械学習の基礎：学習方式・代表モデル・一般化"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/deep-learning/",
+    "en": "/en/ai/deep-learning/",
+    "ja": "/ja/ai/deep-learning/",
+    "title_en": "Deep learning fundamentals: forward pass, backpropagation, optimizers and architectures",
+    "title_ja": "深層学習の基礎：順伝播・逆伝播・最適化・アーキテクチャ"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/ai-model-performance-evaluation/",
+    "en": "/en/ai/ai-model-performance-evaluation/",
+    "ja": "/ja/ai/ai-model-performance-evaluation/",
+    "title_en": "AI model performance evaluation: metrics, data splits and validation workflow",
+    "title_ja": "AIモデルの性能評価：指標・データ分割・検証手順"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/prototype/",
+    "en": "/en/design-pattern/prototype/",
+    "ja": "/ja/design-pattern/prototype/",
+    "title_en": "Prototype Pattern in C++: polymorphic cloning and ownership",
+    "title_ja": "C++ Prototypeパターン：ポリモーフィックな複製と所有権"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/factory/",
+    "en": "/en/design-pattern/factory/",
+    "ja": "/ja/design-pattern/factory/",
+    "title_en": "Factory Pattern in C++: Simple Factory, Factory Method and Abstract Factory",
+    "title_ja": "C++ Factoryパターン：Simple Factory、Factory Method、Abstract Factory"
+  },
+  {
+    "section": "technical",
+    "ko": "/design%20pattern/stratigy/",
+    "en": "/en/design-pattern/stratigy/",
+    "ja": "/ja/design-pattern/stratigy/",
+    "title_en": "Strategy Pattern in C++: swap algorithms at runtime",
+    "title_ja": "C++ Strategyパターン：実行時にアルゴリズムを交換する"
+  },
+  {
+    "section": "technical",
+    "ko": "/data%20structure/tree/",
+    "en": "/en/data-structure/tree/",
+    "ja": "/ja/data-structure/tree/",
+    "title_en": "Trees: hierarchy, binary traversal and B-tree indexing in C#",
+    "title_ja": "木構造：階層、二分木の走査、C#のB木インデックス"
+  },
+  {
+    "section": "technical",
+    "ko": "/data%20structure/multiway-search-tree/",
+    "en": "/en/data-structure/multiway-search-tree/",
+    "ja": "/ja/data-structure/multiway-search-tree/",
+    "title_en": "Multiway search trees: order, separator keys and balanced 2–3 tree insertion",
+    "title_ja": "多分探索木：次数、分離キー、平衡2-3木の挿入"
+  },
+  {
+    "section": "technical",
+    "ko": "/data%20structure/avl-tree/",
+    "en": "/en/data-structure/avl-tree/",
+    "ja": "/ja/data-structure/avl-tree/",
+    "title_en": "AVL trees: balance factors, four rotation cases and C++ implementation",
+    "title_ja": "AVL木：バランス係数、4つの回転ケースとC++実装"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/unity-load-resources/",
+    "en": "/en/unity-code/unity-load-resources/",
+    "ja": "/ja/unity-code/unity-load-resources/",
+    "title_en": "Unity asset loading: Resources, AssetBundles and Addressables",
+    "title_ja": "Unityリソース読み込み総まとめ：Resources、AssetBundle、Addressables"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/monobehavior/",
+    "en": "/en/unity-code/monobehavior/",
+    "ja": "/ja/unity-code/monobehavior/",
+    "title_en": "Unity MonoBehaviour: components, lifecycle and practical movement",
+    "title_ja": "Unity MonoBehaviour：コンポーネント、ライフサイクル、移動実装"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/dotween/",
+    "en": "/en/unity-code/dotween/",
+    "ja": "/ja/unity-code/dotween/",
+    "title_en": "Unity DOTween: animate transforms, colors, UI and sequences",
+    "title_ja": "Unity DOTween：Transform、色、UI、Sequenceのアニメーション"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/unirx/",
+    "en": "/en/unity-code/unirx/",
+    "ja": "/ja/unity-code/unirx/",
+    "title_en": "Unity UniRx: reactive streams, operators, schedulers and disposal",
+    "title_ja": "Unity UniRx：リアクティブストリーム、演算子、スケジューラ、購読解除"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/log/",
+    "en": "/en/unity-code/log/",
+    "ja": "/ja/unity-code/log/",
+    "title_en": "Unity Debug logging: messages, formatted output and exception traces",
+    "title_ja": "UnityのDebug Log：通常・警告・エラー・書式付きログと例外"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/dont-destroy/",
+    "en": "/en/unity-code/dont-destroy/",
+    "ja": "/ja/unity-code/dont-destroy/",
+    "title_en": "Unity DontDestroyOnLoad: keep objects across scenes without duplicates",
+    "title_ja": "UnityのDontDestroyOnLoad：シーンを越えるオブジェクトを重複なく維持する"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/unity-csv/",
+    "en": "/en/unity-code/unity-csv/",
+    "ja": "/ja/unity-code/unity-csv/",
+    "title_en": "Read and write CSV in Unity: rows, columns and JSON detail records",
+    "title_ja": "UnityでCSVの保存・読み込み：行・列とJSON詳細データの併用"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/playerpref/",
+    "en": "/en/unity-code/playerpref/",
+    "ja": "/ja/unity-code/playerpref/",
+    "title_en": "Save and load small Unity settings with PlayerPrefs",
+    "title_ja": "Unity PlayerPrefsで小さな設定や簡易進捗を保存・読み込みする"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/serializefield/",
+    "en": "/en/unity-code/serializefield/",
+    "ja": "/ja/unity-code/serializefield/",
+    "title_en": "Unity SerializeField: expose private data without making it public",
+    "title_ja": "UnityのSerializeField：privateフィールドをInspectorで編集する"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/unity-const-readonly/",
+    "en": "/en/unity-code/unity-const-readonly/",
+    "ja": "/ja/unity-code/unity-const-readonly/",
+    "title_en": "C# const versus readonly in Unity: compile-time and construction-time values",
+    "title_ja": "Unityで使うC#のconstとreadonly：コンパイル時定数と初期化後の読み取り専用値"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/nonserializefield/",
+    "en": "/en/unity-code/nonserializefield/",
+    "ja": "/ja/unity-code/nonserializefield/",
+    "title_en": "Unity NonSerialized: keep runtime-only fields out of scene data",
+    "title_ja": "UnityのNonSerialized：実行時専用フィールドをシーン保存から除外する"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/unitask/",
+    "en": "/en/unity-code/unitask/",
+    "ja": "/ja/unity-code/unitask/",
+    "title_en": "Unity UniTask: async/await, web requests and cancellation",
+    "title_ja": "Unity UniTask：async/await、Webリクエスト、キャンセル"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/coroutine/",
+    "en": "/en/unity-code/coroutine/",
+    "ja": "/ja/unity-code/coroutine/",
+    "title_en": "Unity coroutines: IEnumerator, yield instructions and frame-by-frame work",
+    "title_ja": "Unity Coroutine：IEnumerator、yield、フレーム単位の処理"
   }
 ]
