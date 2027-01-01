@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-03-20
-last_modified_at: 2024-03-20
+last_modified_at: 2027-01-02 04:40:00 +0900
 ---
 
 ## Machine Learning 개념
@@ -81,6 +81,38 @@ last_modified_at: 2024-03-20
 
 ![ml-whitepaper-1](https://github.com/user-attachments/assets/49e29589-a7f9-42a8-99f9-9fb197f9f925) <출처 nvidia>
 
-<br> 
+<br>
+
+![훈련과 평가의 경계를 지켜야 모델의 일반화 성능을 추정할 수 있다.](/assets/images/editorial/ai-machine-learning-deep-dive.svg)
+
+*훈련과 평가의 경계를 지켜야 모델의 일반화 성능을 추정할 수 있다.*
+
+## 1개의 데이터셋에서 선형 모델과 트리를 비교하는 실습
+
+같은 훈련·테스트 분할과 지표에서 여러 모델을 비교한다. 분류에는 정확도 외에 클래스 비율, F1과 confusion matrix도 확인한다.
+
+~~~python
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+X,y=load_wine(return_X_y=True)
+Xtr,Xte,ytr,yte=train_test_split(X,y,stratify=y,test_size=.3,random_state=42)
+models={
+    "linear":make_pipeline(StandardScaler(),LogisticRegression(max_iter=1000)),
+    "tree":DecisionTreeClassifier(max_depth=4,random_state=42),
+}
+for name,model in models.items():
+    model.fit(Xtr,ytr)
+    print(name,round(accuracy_score(yte,model.predict(Xte)),3))
+~~~
+
+이 고정 분할에서 linear 0.981, tree 0.963의 정확도를 측정했다. 이것은 두 사전 정의 모델의 실습이며 실제 모델 선택은 validation 또는 교차 검증에서 수행하고 test를 재사용하지 않는다. Scaler는 train에서 fit되어야 한다. 결정트리는 스케일링에 덜 민감하며, 선형 로지스틱 회귀는 feature 단위가 다를 때 표준화가 최적화에 도움이 된다. 일반화 오차는 편향, 분산과 데이터의 noise를 포함한다. 훈련 성능이 지나치게 높고 테스트가 낮다면 모델 복잡도 조정, 데이터 누출 여부, 모집단의 차이를 확인한다. 비지도학습은 정답이 없더라도 업무 검증이나 silhouette 등의 지표를 이용하고 강화학습에서는 누적 보상과 탐색 비용을 평가한다.
+
+- [scikit-learn supervised learning](https://scikit-learn.org/stable/supervised_learning.html)
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

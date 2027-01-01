@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 04:40:00 +0900
 permalink: /c-sharp/csharp-bounded-channel-backpressure/
 ---
 
@@ -95,6 +95,46 @@ await Task.WhenAll(workers);
 4. 작업 하나를 의도적으로 실패시키고 재시도 또는 실패 기록이 남는지 테스트한다.
 
 용량은 처리량을 높이는 설정이 아니라 대기 중인 작업량을 제한하는 설정이다. 병렬도를 늘릴 때는 CPU, 외부 API 제한, 데이터베이스 연결 수처럼 실제 자원 한계도 고려한다.
+
+
+![처리율 초과 시 대기 용량을 제한하고 생산자에게 압력을 전달한다.](/assets/images/editorial/csharp-csharp-bounded-channel-backpressure-deep-dive.svg)
+
+*처리율 초과 시 대기 용량을 제한하고 생산자에게 압력을 전달한다.*
+
+## 5. 소비자가 실패한 경우에도 생산자 종료를 보장하는 구조
+
+Task.WhenAll을 마지막에만 호출하면 소비자가 모두 실패한 상태에서 생산자가 WriteAsync로 무한 대기할 수 있다. 치명적 오류 발생 시 동일 CancellationTokenSource를 취소하고 Task들을 모두 관찰하는 구조가 필요하다.
+
+~~~csharp
+using System.Threading.Channels;
+var queue = Channel.CreateBounded<int>(2);
+using var stop = new CancellationTokenSource();
+async Task Consume()
+{
+    try
+    {
+        await foreach (int x in queue.Reader.ReadAllAsync(stop.Token))
+        {
+            if (x == 3) throw new InvalidOperationException("job failed");
+            await Task.Delay(10, stop.Token);
+        }
+    }
+    catch { stop.Cancel(); throw; }
+}
+async Task Produce()
+{
+    try
+    {
+        for (int i=0;i<100;i++)
+            await queue.Writer.WriteAsync(i,stop.Token);
+    }
+    finally { queue.Writer.TryComplete(); }
+}
+try { await Task.WhenAll(Consume(),Produce()); }
+catch (InvalidOperationException) { Console.WriteLine("consumer fault observed"); }
+~~~
+
+일반 작업 실패는 개별 처리 정책으로 기록하고 계속할 수 있지만 위 예제의 x=3 오류는 전체 서비스 중단으로 의도적으로 처리한다. 생산자 자체의 오류도 소비자 취소 또는 complete(error)로 전달하도록 실제 운영 계약을 설계한다. 초당 20개 입력에서 처리율 8개라면 5개 큐는 초기 공백 상태에서도 약 0.42초 만에 가득 찰 수 있다(유체 근사). 큐가 차면 대기시간, 거절률, 처리율을 측정하고 과부하 시 upstream을 조절한다. WriteAsync 성공은 작업이 최종 처리됐다는 영수증이 아니다.
 
 ## 참고 자료
 

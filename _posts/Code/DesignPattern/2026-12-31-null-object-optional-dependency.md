@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 04:40:00 +0900
 permalink: /design-pattern/null-object-optional-dependency/
 ---
 
@@ -107,6 +107,37 @@ if (spy.Seen.Count != 1 || spy.Seen[0] != "R-003")
 ## 4. 관련 선택지
 
 Nullable reference types를 활성화하고 선택적 참조 여부를 타입으로 표현하는 방법도 있다. 단순한 한 곳의 분기라면 null 검사가 더 명확할 수 있다. Null Object는 여러 위치에서 반복적으로 같은 선택적 인터페이스를 소비하고, 무동작이 정상적인 계약인 경우에 고려한다.
+
+
+![선택적 관찰자 계약을 생성 시점에 명시한다.](/assets/images/editorial/designpattern-null-object-optional-dependency-deep-dive.svg)
+
+*선택적 관찰자 계약을 생성 시점에 명시한다.*
+
+## 5. 실제 관찰자 실패와 무동작을 구분하는 테스트
+
+Null Object가 선택된 경우에는 아무 일도 하지 않는 것이 정상이다. 하지만 실제 관찰자의 오류를 catch해서 무동작 객체로 바꿔 성공을 반환하면 호출자가 장애를 알 수 없다. 다음은 위 ReportService의 예외 전파를 확인한다.
+
+~~~csharp
+public sealed class FailingObserver : IReportObserver
+{
+    public void OnCreated(string reportId)
+        => throw new InvalidOperationException("observer failed");
+}
+~~~
+
+테스트 메서드 내부:
+
+~~~csharp
+var service = new ReportService(new FailingObserver());
+bool failed = false;
+try { service.Create("R-004"); }
+catch (InvalidOperationException) { failed = true; }
+if (!failed) throw new Exception("failure was hidden");
+~~~
+
+위 예제는 생성 처리와 관찰자의 부작용이 한 호출에 들어간 경우이다. 보고서가 이미 저장됐는데 이벤트 통지가 실패했다면 단순 예외 재시도로 보고서를 중복 생성할 수 있다. 실제 필수 통지는 outbox와 idempotency key를 이용해 재시도 가능한 구조로 분리하고, 선택적 telemetry는 사용자 작업의 성공 여부와 별도로 오류를 기록한다.
+
+상태 없는 NullReportObserver는 singleton으로 재사용할 수 있다. 내부 카운터나 mutable collection이 있는 구현은 단순 singleton으로 공유할 때 동시성 문제를 검토해야 한다. null을 객체로 대체하는 것과 오류 자체를 무시하는 것은 같은 설계가 아니다.
 
 ## 참고 자료
 

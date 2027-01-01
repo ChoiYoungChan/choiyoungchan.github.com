@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 04:40:00 +0900
 permalink: /ai/dl-gradient-clipping-exploding-gradients/
 ---
 
@@ -84,6 +84,34 @@ for step in range(20):
 학습 손실뿐 아니라 validation loss, 기울기 노름 분포, clipping 적용 비율, 비정상 값 발생 횟수를 비교한다. 모든 단계에서 clipping이 일어나면 임계값, 데이터 스케일 또는 학습률을 재검토할 필요가 있다. 모형이 실제로 NaN을 생성하는 경우 입력, 정규화, log/exp 연산, 정밀도 설정도 점검한다.
 
 Clipping은 기울기 소실을 해결하지 않으며 일반화 오차가 낮아지는 것도 보장하지 않는다. 정확한 진단 없이 임계값 하나로 모든 학습 문제를 덮어서는 안 된다.
+
+
+![전체 기울기 노름만 줄이고 방향은 유지한다.](/assets/images/editorial/ai-dl-gradient-clipping-exploding-gradients-deep-dive.svg)
+
+*전체 기울기 노름만 줄이고 방향은 유지한다.*
+
+## 5. 순수 NumPy 예제로 global norm과 value clipping 비교
+
+gradient vector가 [3,4]라면 L2 norm은 5다. 임계값 2에서 global norm clipping은 벡터를 0.4배 한다. elementwise value clipping은 각 좌표를 [-2,2]에 제한하며 방향이 달라질 수 있다.
+
+~~~python
+import numpy as np
+g=np.array([3.,4.])
+def clip(g,c):
+    norm=np.linalg.norm(g)
+    if not np.isfinite(norm) or c<=0:
+        raise ValueError("invalid gradient")
+    return g*min(1,c/norm) if norm else g.copy()
+out=clip(g,2)
+np.testing.assert_allclose(out,[1.2,1.6])
+assert np.isclose(np.linalg.norm(out),2)
+assert np.isclose(np.linalg.norm(np.clip(g,-2,2)),np.sqrt(8))
+assert np.all(clip(np.zeros(2),2)==0)
+~~~
+
+global norm은 레이어별 clipping과 다르다. 레이어별로 각각 2까지 허용하면 L개 레이어를 연결한 전체 노름은 최대 2√L까지 가능하다. AMP 학습에서 scale된 기울기에 clipping을 먼저 적용하면 실제 unscaled gradient가 과도하게 작아질 수 있다. 분산 학습에서는 집계 방식과 모델 shard를 고려하여 프레임워크가 지원하는 전역 norm 계산을 사용한다.
+
+학습률이 0.01인 plain SGD에서 c=2라면 업데이트 norm 상한은 0.02다(별도 weight decay나 momentum 제외). 실제 optimizer는 이러한 단순 보장을 제공하지 않을 수 있다. clipping 비율을 수집해서 1000 step 중 850 step이 제한되면 임계값만 완화하지 말고 loss scale, 학습률, gradient accumulation 및 데이터 이상치를 함께 점검한다.
 
 ## 참고 자료
 

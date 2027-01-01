@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 04:40:00 +0900
 permalink: /ai/ml-probability-calibration-ece-brier/
 ---
 
@@ -86,6 +86,27 @@ Brier score는 평균 제곱 확률 오차 E[(p̂-y)²]이며 작을수록 좋�
 ## 4. 모델 비교 실험
 
 모델 A와 모델 B의 ROC-AUC, 정확도, ECE, Brier score를 같은 테스트 데이터에서 측정한다. 서로 다른 양성 비율의 테스트셋을 단순 비교하지 않는다. 보정 전후 ROC-AUC와 확률 지표를 함께 보고, 실제 업무 임계값에서의 정밀도·재현율도 확인한다. 의료 등의 고위험 용도에는 연구 실험만으로 배포 적합성을 판단하지 않는다.
+
+
+![보정 곡선은 확률과 실제 양성 빈도 간 차이를 나타낸다.](/assets/images/editorial/ai-ml-probability-calibration-ece-brier-deep-dive.svg)
+
+*보정 곡선은 확률과 실제 양성 빈도 간 차이를 나타낸다.*
+
+## 5. 구간 개수에 따른 ECE 해석
+
+ECE는 binning에 민감하다. 같은 데이터에서 한 구간 평균이 우연히 오차를 상쇄하면 보정이 좋아 보일 수 있다.
+
+~~~python
+for bins in [1,2,5,10,20]:
+    e,b,rows=calibration_stats([1,0,1,0],[.9,.9,.2,.2],bins)
+    print(bins,round(e,3),round(b,3))
+assert np.isclose(calibration_stats([1,0,1,0],[.9,.9,.2,.2],1)[0],.05)
+assert np.isclose(calibration_stats([1,0,1,0],[.9,.9,.2,.2],10)[0],.35)
+~~~
+
+bin 하나일 때 ECE는 0.05로 작지만 실제 두 영역의 오차를 제대로 반영하지 않는다. Brier는 두 경우 모두 0.375로 유지된다. 최종 비교에서는 동일 bin 설정을 유지하고 표본이 적은 구간에 Wilson interval이나 bootstrap 불확실성을 제시한다. equal-width 대신 quantile binning을 사용하면 구간별 표본 수를 비슷하게 할 수 있으나 동점 점수가 다수인 경우 경계가 중복될 수 있다.
+
+Temperature scaling은 다중 클래스 logits의 argmax 순서를 유지하지만 확률 자체는 바뀐다. 확률로 자동 승인 임계값을 결정하는 시스템에서는 보정 전후 동일 임계값이 같은 업무량을 만든다고 가정하면 안 된다. 검증 세트에서 임계값을 다시 선택하고 독립 테스트에서 비용을 평가한다.
 
 ## 참고 자료
 

@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 04:40:00 +0900
 permalink: /c-sharp/csharp-cancellation-token/
 ---
 
@@ -115,3 +115,37 @@ CancellationTokenSource는 취소를 요청하고 CancellationToken은 신호를
 - [Microsoft Learn: Cancellation in managed threads](https://learn.microsoft.com/en-us/dotnet/standard/threading/cancellation-in-managed-threads)
 - [Microsoft Learn: Task.Delay](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.delay)
 - [C# 글 모음](/categories/csharp)
+
+![호출자 취소와 작업 deadline을 구분하고 토큰을 하위 작업에 전달한다.](/assets/images/editorial/csharp-csharp-cancellation-token-deep-dive.svg)
+
+*호출자 취소와 작업 deadline을 구분하고 토큰을 하위 작업에 전달한다.*
+
+## 사용자 취소, 타임아웃과 정상 오류 분리
+
+앞의 linked token 하나만 가지고는 취소 이유를 구별하기 어렵다. 원본 사용자 token과 별도 deadline source를 유지하면 구분 가능하다.
+
+~~~csharp
+static async Task<string> ReadAsync(
+    HttpClient client, string url, CancellationToken userToken)
+{
+    using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+    using var linked = CancellationTokenSource.CreateLinkedTokenSource(
+        userToken, deadline.Token);
+    try
+    {
+        return await client.GetStringAsync(url,linked.Token);
+    }
+    catch (OperationCanceledException) when (userToken.IsCancellationRequested)
+    {
+        throw;
+    }
+    catch (OperationCanceledException) when (deadline.IsCancellationRequested)
+    {
+        throw new TimeoutException("Request budget exceeded");
+    }
+}
+~~~
+
+사용자 취소와 타임아웃이 동시에 관찰되면 위 코드는 사용자 요청을 우선한다. HttpClient.Timeout 자체나 다른 이유로 OperationCanceledException이 발생할 수도 있으므로 일치하지 않는 취소를 잘못된 timeout으로 바꾸지 않는다. 호출자 취소는 재시도하지 않는 것이 일반적이며 일시 네트워크 실패는 남은 deadline 내에서 멱등 요청만 제한적으로 재시도한다.
+
+취소 직후 이미 외부 서비스가 주문을 완료했을 수 있다. 중복 실행 없이 상태를 확인할 수 있게 operation id를 별도 보관한다. 토큰을 생성한 객체는 수명을 소유하고, 하위 호출에는 토큰만 전달한다. Dispose 자체는 취소를 발생시키지 않는다.

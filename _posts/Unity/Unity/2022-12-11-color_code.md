@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2022-12-11
-last_modified_at: 2022-12-11
+last_modified_at: 2027-01-02 04:40:00 +0900
 ---
 
 # 유니티 컬러 코드(Hex code)로 텍스트 색상 변경 완벽 가이드: 쉽고 완벽하게 텍스트 색상 바꾸기
@@ -37,14 +37,14 @@ last_modified_at: 2022-12-11
 1.  유니티 에디터를 실행하고 텍스트 컴포넌트가 포함된 게임 오브젝트를 선택합니다.
 2.  Inspector 창에서 텍스트 컴포넌트(Text, TextMeshPro 등)를 찾습니다.
 3.  Color 속성을 클릭하여 색상 선택 창을 엽니다.
-4.  색상 선택 창 하단의 Hex 입력란에 원하는 컬러 코드를 입력하고 Enter 키를 누릅니다. [컬러 코드 입력 이미지 필요 합니다]
+4.  색상 선택 창 하단의 Hex 입력란에 원하는 컬러 코드를 입력하고 Enter 키를 누릅니다.
 
 ## 4. 스크립트를 사용하여 컬러 코드로 텍스트 색상 변경
 
 1.  유니티 에디터를 실행하고 텍스트 컴포넌트가 포함된 게임 오브젝트에 C# 스크립트를 추가합니다.
 2.  스크립트를 열고 다음과 같이 코드를 작성합니다.
 
-### 직접 Hex Code를 입력하기
+### 직접 Hex Code를 입력하기 (가상의 3/10 진행률)
 ---
 ``` C#
 using UnityEngine;
@@ -56,7 +56,7 @@ public class nativesizesample : MonoBehaviour
 
     void Start()
     {
-        _result_text.text = "<color=#ff00ffff>"+ GetClearCount().ToString() + "</color>" + "/" + GetAllStageCount().ToString();
+        _result_text.text = "<color=#ff00ffff>"+ (3).ToString() + "</color>" + "/" + (10).ToString();
     }
 }
 ```
@@ -86,8 +86,8 @@ public class nativesizesample : MonoBehaviour
 
     private Color SetColor()
     {
-        ColorUtility.TryParseHtmlString("#008000ff", out _text_color);
-        return _text_color;
+        return ColorUtility.TryParseHtmlString("#008000ff", out _text_color)
+            ? _text_color : Color.white;
     }
 }
 ```
@@ -110,5 +110,36 @@ TextMeshPro를 사용하는 경우, `UnityEngine.UI.Text` 대신 `TMPro.TextMesh
 
 유니티에서 컬러 코드를 사용하여 텍스트 색상을 변경하는 방법을 익히면 더욱 다양하고 세밀한 텍스트 표현이 가능합니다.
 <br><br>
+
+![8자리 Unity HTML 색상에서 마지막 두 자리는 알파 값이다.](/assets/images/editorial/unity-color_code-deep-dive.svg)
+
+*8자리 Unity HTML 색상에서 마지막 두 자리는 알파 값이다.*
+
+## 7. 잘못된 Hex 처리와 TextMeshPro
+
+#RRGGBB는 불투명 색을, #RRGGBBAA는 투명도를 포함한다. 예를 들어 #00800080은 초록 128/255, 알파 128/255 약 0.502다. #AARRGGBB로 해석하는 다른 API와 순서가 다를 수 있으므로 확인한다.
+
+~~~csharp
+using UnityEngine;
+using TMPro;
+public class StatusLabel : MonoBehaviour
+{
+    [SerializeField] private TMP_Text label;
+    public void SetStatus(string hex, string message)
+    {
+        if (label == null) return;
+        label.color = ColorUtility.TryParseHtmlString(hex, out Color color)
+            ? color : Color.white;
+        label.richText = false;
+        label.text = message;
+    }
+}
+~~~
+
+richText를 false로 설정하면 외부 입력에 포함된 태그가 텍스트 색상이나 크기를 변경하는 일을 방지한다. 코드에서 일부 글자만 강조할 때는 입력을 통제한 문자열에 rich text를 사용하고, 전체 텍스트에 동일 색을 적용할 때는 color 속성을 사용한다. 반투명 글자는 배경과 합성되므로 실제 가독성은 Hex 값만으로 결정되지 않는다. 밝은 배경에는 어두운 색과 충분한 불투명도를 사용하고, 오류 상태는 색만이 아니라 아이콘이나 텍스트를 함께 표시한다.
+
+- [Unity ColorUtility.TryParseHtmlString](https://docs.unity3d.com/ScriptReference/ColorUtility.TryParseHtmlString.html)
+- [TMP rich text](https://docs.unity3d.com/Packages/com.unity.textmeshpro@3.2/manual/RichText.html)
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

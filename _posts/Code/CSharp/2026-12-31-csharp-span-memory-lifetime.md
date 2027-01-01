@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 04:40:00 +0900
 permalink: /c-sharp/csharp-span-memory-lifetime/
 ---
 
@@ -98,6 +98,32 @@ scratch.Clear();
 동일한 메시지 데이터에서 배열 복사 방식과 Span 파싱 방식으로 10만 개 이상의 반복 작업을 실행하고, BenchmarkDotNet의 MemoryDiagnoser를 통해 할당량과 처리 시간을 비교한다. 프레임 길이가 6보다 작은 경우, big-endian 필드의 최댓값, 0바이트 payload 등 경계 조건도 단위 테스트에 넣는다.
 
 Span 최적화는 실제 복사가 빈번한 위치에서 효과가 있다. 무조건 자료형을 바꾸기보다 프로파일링과 수명 분석으로 이점이 있는 경로를 선택한다.
+
+
+![버퍼를 빌린 기간에만 Memory 또는 Span을 사용한다.](/assets/images/editorial/csharp-csharp-span-memory-lifetime-deep-dive.svg)
+
+*버퍼를 빌린 기간에만 Memory 또는 Span을 사용한다.*
+
+## 5. 버퍼 소유권과 패킷 크기 제한
+
+실제 네트워크 프레임은 header가 유효하더라도 선언한 payload가 메모리 예산을 초과할 수 있다. 길이 검증 후에만 버퍼를 할당한다. 다음은 위 HeaderParser에 이어 실행하는 테스트다.
+
+~~~csharp
+static bool HasCompleteFrame(ReadOnlySpan<byte> data)
+{
+    if (!HeaderParser.TryParse(data, out uint size, out _)) return false;
+    const uint max = 1024 * 1024;
+    return size <= max && (uint)(data.Length - 6) >= size;
+}
+if (HasCompleteFrame(new byte[] {0,0,0,12,0,3}))
+    throw new Exception("truncated frame");
+if (!HasCompleteFrame(new byte[] {0,0,0,0,0,3}))
+    throw new Exception("empty payload");
+~~~
+
+크기 필드에 0xffffffff가 들어오면 int 변환 전에 범위를 검사한다. 스트림 ReadAsync는 요청한 크기를 한 번에 읽는다고 보장되지 않으므로 실제 수신 바이트 수에 맞춰 loop를 구성한다(.NET 버전에 따라 ReadExactlyAsync도 고려). ArrayPool에서 빌린 배열은 try/finally로 반환하고 Return 이후 분리된 Task가 같은 Memory를 참조하지 않도록 한다. 민감한 데이터를 사용했을 때는 필요에 따라 clearArray 옵션을 선택한다.
+
+할당 절감의 예: 길이 64바이트 복사 100만 회는 payload만 64MB를 새로 할당한다. 배열 객체 헤더와 alignment는 별도다. Span slice는 해당 데이터 복사를 없애지만 원래 큰 배열의 수명은 유지된다. 짧은 부분을 오래 저장해야 한다면 독립 복사가 더 효율적인 경우도 있다.
 
 ## 참고 자료
 

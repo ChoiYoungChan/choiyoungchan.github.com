@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2025-02-16
-last_modified_at: 2025-02-16
+last_modified_at: 2027-01-02 04:40:00 +0900
 ---
 
 ## implicit(암시적 변환) 과 explicit(명시적 변환)
@@ -40,7 +40,7 @@ double → int 변환은 소수점이 손실될 수 있어 명시적(explicit) �
 암시적 변환(implicit) 은 데이터 손실 없이 안전한 경우 사용됩니다.
 이 경우, 명시적 캐스트 없이 자연스럽게 변환할 수 있습니다.<br><br>
 
-✔ 예제: Dollar → Euro 변환 (안전한 변환)
+✔ 교육용 예제: 고정 가상 환율의 Dollar → Euro 변환
 ```c#
 using System;
 
@@ -86,7 +86,7 @@ class Program
     }
 }
 ```
-✔ Dollar → Euro 변환은 데이터 손실이 없으므로 implicit 변환을 사용했습니다.<br>
+✔ 이 코드는 문법 교육을 위한 고정 가상 환율 예제입니다. 실제 환율과 반올림이 있는 금액은 암시적 변환에 적합하지 않습니다.<br>
 ✔ usd 객체를 Euro로 변환할 때 명시적인 (Euro)usd 캐스트 없이 자동 변환 됩니다.
 <br><br>
 
@@ -142,7 +142,7 @@ class Program
     }
 }
 ```
-✔ Kilometer → Meter 변환은 데이터가 커질 수 있기 때문에 명시적 변환이 필요합니다.<br>
+✔ Kilometer → Meter는 이 예제에서 개발자가 explicit을 선언한 것입니다. 값이 커진다는 사실만으로 C#이 explicit을 강제하지는 않습니다.<br>
 ✔ (Meter)km 와 같이 명시적으로 캐스트 연산자를 사용해야 변환 가능 합니다.
 <br><br>
 
@@ -162,7 +162,7 @@ class Program
 ---
 1️⃣ 암시적 변환(implicit)
 * 안전한 변환일 때 사용
-* Dollar → Euro 같은 변환에 적합
+* 의미가 동일하고 예외나 손실 우려가 없는 변환에 적합
 
 2️⃣ 명시적 변환(explicit)
 * 데이터 손실 가능성이 있는 경우 사용
@@ -170,5 +170,36 @@ class Program
 
 3️⃣ implicit과 explicit을 적절히 사용하면 코드의 가독성과 안전성이 높아짐
 <br><br>
+
+![암시적 변환도 표현 정밀도 손실이 발생할 수 있다.](/assets/images/editorial/csharp-implicit-explicit-deep-dive.svg)
+
+*암시적 변환도 표현 정밀도 손실이 발생할 수 있다.*
+
+## 정밀도·범위와 checked 예제
+
+암시적 기본형 변환이 항상 정밀도를 보존하지는 않는다. IEEE 754 float는 큰 정수에서 모든 정수를 표현할 수 없다.
+
+~~~csharp
+int n = 16_777_217;
+float f = n; // implicit
+Console.WriteLine((int)f); // 16777216
+int x = 300;
+try
+{
+    byte b = checked((byte)x);
+    throw new Exception("expected overflow");
+}
+catch (OverflowException)
+{
+    Console.WriteLine("out of range");
+}
+Console.WriteLine(unchecked((byte)x)); // 44
+~~~
+
+사용자 정의 implicit은 호출자가 별도 조치 없이 변환되므로 값의 의미가 바뀌거나 비용이 큰 작업에 사용하지 않는다. 통화는 decimal과 환율 시점, rounding mode를 명확히 하는 ConvertTo(rate) 메서드가 적합하다. nullable reference 및 잘못된 타입의 변환도 별개의 문제이며 as는 사용자 정의 변환 연산자를 호출하지 않는다.
+
+- [C# built-in numeric conversions](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/numeric-conversions)
+- [C# user-defined conversion operators](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/user-defined-conversion-operators)
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

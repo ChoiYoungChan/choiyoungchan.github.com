@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2022-08-13
-last_modified_at: 2022-08-13
+last_modified_at: 2027-01-02 04:40:00 +0900
 ---
 
 ## 생성자와 소멸자란?
@@ -29,223 +29,69 @@ last_modified_at: 2022-08-13
 ### 소멸자
 소멸자는 객체가 소멸될 때 자동으로 실행되는 클래스의 멤버 함수입니다. <br>
 생성자는 클래스의 초기화를 돕도록 설계됐지만 소멸자는 청소를 돕도록 설계되었습니다. <br>
-아래와 같은 규칙 때문에 소멸자는 클래스당 1개만 존재할 수 있으며, 소멸되기 전에 마지막으로 호출 되는 함수이므로 완벽하게 청소가 됩니다.<br>
+일반적인 클래스의 소멸자는 객체의 수명이 끝날 때 호출됩니다. 자원 소유권을 올바르게 표현해야 정리도 보장됩니다. C++20의 제약된 prospective destructor 등 세부 규칙이 있으나 여기서는 일반적인 클래스를 다룹니다.<br>
 
 1. 소멸자 이름은 클래스 이름과 같아야 하고 앞에 ~를 달아야 한다.
 2. 소멸자는 인수가 없다.
 3. 소멸자는 반환 값이 없다.
 
+![초기화와 정리는 RAII 및 역순 소멸 규칙을 따른다.](/assets/images/editorial/cpp-constructor_destructor-deep-dive.svg)
 
-## 예제
----
+*초기화와 정리는 RAII 및 역순 소멸 규칙을 따른다.*
 
-### 생성자
----
+## 기본·매개변수·위임 생성자 예제
 
-생성자를 이용하는 방법은 크게 3가지가 있으며 그 방법은 아래와 같으며, 실무에서 기본적으로 사용하는 기초적이면서도 중요한 부분이기 때문에 <br>
-전부 다 예제를 들어 살펴 보도록 하겠습니다.<br>
+멤버 초기화 리스트는 생성자 본문에서 이미 초기화된 객체에 재할당하는 것과 다르다. const 멤버와 참조 멤버는 초기화 리스트가 필요하다. 멤버 초기화 순서는 리스트의 작성 순서가 아니라 선언 순서다.
 
-1. 기본 생성자
-2. 매개변수가 있는 생성자
-3. 매개변수가 있지만 기본처럼 사용할 수 있는 생성자
-
-#### 기본 생성자
----
-
-```c++
-class TestCpp
-{
-public:
-	TestCpp(); // 생성자
-	void ShowInfo();
-
-public:
-	std::string m_name;
-	int m_age;
-
-};
-
-/// <summary>
-/// 생성자
-/// </summary>
-TestCpp::TestCpp()
-{
-	m_name = "TestCpp";
-	m_age = 25;
-}
-```
-
-#### 매개변수가 있는 생성자
----
-
-아래의 예제에는 한 클래스 안에 2개의 생성자가 있습니다.
-* 일반적인 경우 호출될 기본 생성자
-* 2개의 매개 변수를 사용하는 생성자
- 
-
-이 2개의 생성자는 함수 오버로드로 인해 같은 클래스 안에서 공존할 수 있습니다.<br> 
-실제로 각각 고유한 서명이므로 원하는 수 만큼 생성자를 정의할 수 있습니다.<br>
-
-```c++
-#pragma once
+~~~cpp
 #include <iostream>
-
-class TestCpp
-{
+#include <string>
+#include <utility>
+#include <cassert>
+class TestCpp {
+    std::string name;
+    int age;
 public:
-	TestCpp(); // 생성자
-	TestCpp(std::string _name, int _age);
-
-	void ShowInfo();
-public:
-	std::string m_name;
-	int m_age;
-
+    TestCpp() : TestCpp("TestCpp", 22) {}
+    explicit TestCpp(std::string n, int a = 22)
+        : name(std::move(n)), age(a) {}
+    void ShowInfo() const { std::cout << name << ": " << age << '\n'; }
+    int Age() const { return age; }
+    ~TestCpp() { std::cout << "destroy " << name << '\n'; }
 };
-
-/// <summary>
-/// 생성자
-/// </summary>
-TestCpp::TestCpp()
-{
-	m_name = "TestCpp";
-	m_age = 25;
+int main() {
+    TestCpp first;
+    TestCpp second("Constructor");
+    TestCpp third("Custom", 23);
+    assert(first.Age()==22 && second.Age()==22 && third.Age()==23);
+    first.ShowInfo(); second.ShowInfo(); third.ShowInfo();
 }
+~~~
 
-TestCpp::TestCpp(std::string _name, int _age)
-{
-	m_name = _name;
-	m_age = _age;
-}
-```
-<br>
+출력은 TestCpp:22, Constructor:22, Custom:23 순서의 정보를 출력하고 소멸 메시지는 Custom, Constructor, TestCpp 역순이다. 문자열을 "NULL"로 바꾸거나 int에 NULL을 대입할 필요는 없다. std::string은 자동으로 내부 자원을 해제한다.
 
-이 생성자를 매개 변수와 함께 사용하는 방법은 아래와 같이 직접 초기화 형식의 초기화를 사용하면 됩니다. <br>
+## RAII와 예외 안전성
 
-```c++
-#include "TestCpp.h"
-
-int main()
-{
-	TestCpp _testCpp("name", 22);
-	_testCpp.ShowInfo();
-}
-```
-
-<br>
-
-
-#### 매개변수가 있지만 기본처럼 사용할 수 있는 생성자
----
-상기의 2가지 예제의 생성자를 아래와 같이 단순화 하는것도 가능합니다. <br>
-
-```c++
-#pragma once
-#include <iostream>
-
-class TestCpp
-{
-public:
-	TestCpp(std::string _name, int _age);
-	~TestCpp(); // 소멸자
-
-	void ShowInfo();
-public:
-	std::string m_name;
-	int m_age;
-
+~~~cpp
+#include <cassert>
+#include <memory>
+#include <stdexcept>
+struct Resource {
+    inline static int alive=0;
+    Resource(){ ++alive; }
+    ~Resource(){ --alive; }
 };
-
-/// <summary>
-/// 생성자
-/// </summary>
-/// <param name="_name"></param>
-/// <param name="_age"></param>
-TestCpp::TestCpp(std::string _name = "TestCpp", int _age = 22)
-{
-	m_name = _name;
-	m_age = _age;
-}
-
-/// <summary>
-/// 소멸자
-/// </summary>
-TestCpp::~TestCpp()
-{
-	m_name = "NULL";
-	m_age = NULL;
-	std::cout << "소멸자 호출, " << m_name << " : " << m_age << std::endl;
-}
-
-void TestCpp::ShowInfo()
-{
-	std::cout << m_name << " : " << m_age << std::endl;
-}
-```
-<br>
-
-main함수에서 호출 <br>
-
-```c++
-#include "TestCpp.h"
-
-int main()
-{
-	TestCpp _testCpp; // m_name = TestCpp, m_age = 22
-	TestCpp _testCpp("Constructor"); // m_name = Constructor, m_age = 22
-	TestCpp _testCpp("Constructor", 23); // m_name = Constructor, m_age = 23
-
-	_testCpp.ShowInfo();
-}
-```
-<br>
-
-### 소멸자
-
-```c++
-#pragma once
-#include <iostream>
-
-class TestCpp
-{
-public:
-	TestCpp(); // 생성자
-	~TestCpp(); // 소멸자
-
-	void ShowInfo();
-public:
-	std::string m_name;
-	int m_age;
-
+struct Owner {
+    std::unique_ptr<Resource> resource=std::make_unique<Resource>();
+    Owner(){ throw std::runtime_error("initialization failed"); }
 };
-
-/// <summary>
-/// 생성자
-/// </summary>
-TestCpp::TestCpp()
-{
-	m_name = "TestCpp";
-	m_age = 2;
+int main() {
+    try { Owner x; } catch(const std::runtime_error&) {}
+    assert(Resource::alive==0);
 }
+~~~
 
-/// <summary>
-/// 소멸자
-/// </summary>
-TestCpp::~TestCpp()
-{
-	m_name = "NULL";
-	m_age = NULL;
-	std::cout << "소멸자 호출, " << m_name << " : " << m_age << std::endl;
-}
-```
-<br>
+Owner 생성자의 본문이 실패하면 Owner 자체의 소멸자는 호출되지 않지만 완전히 초기화된 멤버 resource의 소멸자는 호출된다. 이를 활용해 파일, 메모리, mutex 등을 RAII 객체로 관리한다. base pointer로 derived 객체를 삭제하려면 base에 적절한 virtual destructor를 정의한다. 소멸자에서 예외를 밖으로 전달하는 것은 스택 풀기 과정에서 terminate를 일으킬 수 있으므로 피한다. Rule of Zero는 표준 소유 객체를 사용하여 별도 복사·이동·소멸 함수를 작성하지 않아도 되는 설계를 뜻한다.
 
-실행 결과
-
-```c++
-소멸자 호출, NULL : 0
-```
-
-<br>
-
-[Top](#){: .btn .btn--primary }{: .align-right}
+- [C++ draft class initialization](https://eel.is/c++draft/class.base.init)
+- [C++ draft destructor](https://eel.is/c++draft/class.dtor)

@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 04:40:00 +0900
 permalink: /c-sharp/csharp-interlocked-lock-race-condition/
 ---
 
@@ -102,6 +102,49 @@ volatile은 특정 메모리 순서와 읽기·쓰기 의미를 제공하지만 
 2. 단일 스레드 및 여러 병렬도에서 Interlocked와 lock을 각각 측정한다.
 3. 처리량과 지연뿐 아니라 최종 값 및 업무 불변식이 유지되는지 검사한다.
 4. 경쟁 상태 테스트를 반복하되 결과가 항상 성공한다고 코드 안전성을 증명한 것으로 판단하지 않는다.
+
+
+![공유 변수에서 읽기-수정-쓰기를 하나의 원자 연산으로 보호해야 한다.](/assets/images/editorial/csharp-csharp-interlocked-lock-race-condition-deep-dive.svg)
+
+*공유 변수에서 읽기-수정-쓰기를 하나의 원자 연산으로 보호해야 한다.*
+
+## 5. CAS로 상한 있는 카운터 구현하기
+
+단순 증가가 아니라 예를 들어 최대 100개까지만 슬롯을 예약해야 한다면 Interlocked.Increment 이후 되돌리는 방식은 중간 상태에서 상한을 초과할 수 있다. compare-and-swap 루프로 검사와 변경을 연결한다.
+
+~~~csharp
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+class Slots
+{
+    private int used;
+    public bool TryReserve(int capacity)
+    {
+        while (true)
+        {
+            int old = Volatile.Read(ref used);
+            if (old >= capacity) return false;
+            if (Interlocked.CompareExchange(ref used, old + 1, old) == old)
+                return true;
+        }
+    }
+    public int Used => Volatile.Read(ref used);
+}
+~~~
+
+테스트 메서드 내부에 다음을 작성한다.
+
+~~~csharp
+var slots = new Slots();
+int accepted = 0;
+Parallel.For(0, 1000, _ => {
+    if (slots.TryReserve(100)) Interlocked.Increment(ref accepted);
+});
+if (accepted != 100 || slots.Used != 100) throw new Exception("capacity");
+~~~
+
+실패한 CAS는 누군가 먼저 업데이트했다는 신호이므로 새 상태를 읽고 재시도한다. 루프는 경쟁이 극심하면 반복 비용이 증가하며 개별 쓰레드의 진행을 보장하지 않는다. capacity는 동일한 값으로 고정된다는 예제 계약이다. 여러 필드와 외부 I/O를 포함하면 CAS 하나로 업무 원자성을 확보할 수 없으므로 lock이나 DB 트랜잭션이 더 자연스럽다. 별도 인스턴스나 프로세스의 재고를 보호하려면 DB에서 조건부 UPDATE 같은 방법을 사용해야 한다.
 
 ## 참고 자료
 

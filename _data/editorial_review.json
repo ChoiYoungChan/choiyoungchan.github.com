@@ -2212,6 +2212,81 @@
       "path": "_posts/Code/python/2025-01-26-graph.md",
       "reviewed": "2027-01-02",
       "validation": "Python BFS paths and Dijkstra weighted test passed; original URL preserved; SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Unity/Unity/2024-11-13-mobile-optimaization.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity profiler guidance and texture memory estimate reviewed; runtime unavailable; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/CSharp/2026-12-31-csharp-interlocked-lock-race-condition.md",
+      "reviewed": "2027-01-02",
+      "validation": "CAS race-contract static review; .NET unavailable; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2025-01-12-unity-gradle-error.md",
+      "reviewed": "2027-01-02",
+      "validation": "official Gradle/AGP/JDK docs and diagnostic commands reviewed; Unity unavailable; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-ml-probability-calibration-ece-brier.md",
+      "reviewed": "2027-01-02",
+      "validation": "NumPy ECE bin tests passed; Brier .375; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-12-11-color_code.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity official color API and sample checked; 2 original images HTTP200; runtime unavailable; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/CSharp/2025-02-16-implicit-explicit.md",
+      "reviewed": "2027-01-02",
+      "validation": "Microsoft numeric conversion contract and explicit/checked examples reviewed; 2 original images HTTP200; runtime unavailable; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/AI/2024-03-20-machine-learning.md",
+      "reviewed": "2027-01-02",
+      "validation": "scikit-learn fixed-split accuracy 0.981/0.963; 5 original images HTTP200; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/CSharp/2026-12-31-csharp-span-memory-lifetime.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# frame parser boundaries statically checked; .NET unavailable; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2026-12-31-null-object-optional-dependency.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# failure and no-op contract static review; .NET unavailable; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-12-04-constructor_destructor.md",
+      "reviewed": "2027-01-02",
+      "validation": "two C++17 compiled/run; RAII exception and reverse destruction; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-02-13-observer.md",
+      "reviewed": "2027-01-02",
+      "validation": "two C++17 compiled/run; weak subscription lifetime; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-dl-gradient-clipping-exploding-gradients.md",
+      "reviewed": "2027-01-02",
+      "validation": "NumPy norm clipping tests passed; Torch unavailable; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/CSharp/2024-09-07-property.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# property and invalid-value contract static review; .NET unavailable; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/CSharp/2026-12-31-csharp-bounded-channel-backpressure.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# channel fault/producer cancellation static review; .NET unavailable; original URL preserved, new SVG XML validated; EN/JA sync deferred"
+    },
+    {
+      "path": "_posts/Code/CSharp/2026-12-31-csharp-cancellation-token.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# linked token and timeout classification static review; .NET unavailable; original URL preserved, new SVG XML validated; EN/JA sync deferred"
     }
   ]
 }
