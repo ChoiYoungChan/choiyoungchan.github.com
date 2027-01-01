@@ -1,8 +1,9 @@
 {%- assign selected_language = page.lang | default: 'ko' -%}
-{%- assign localized_path = page.url | replace: 'index.html', '' -%}
+{%- assign localized_path = page.url | replace: 'index.html', '' | replace: ' ', '%20' -%}
 {%- assign translated_group = nil -%}
 {%- for group in site.data.localization -%}
-  {%- if localized_path == group.ko or localized_path == group.en or localized_path == group.ja -%}
+  {%- assign ko_path = group.ko | replace: ' ', '%20' -%}
+  {%- if localized_path == ko_path or localized_path == group.en or localized_path == group.ja -%}
     {%- assign translated_group = group -%}{%- break -%}
   {%- endif -%}
 {%- endfor -%}

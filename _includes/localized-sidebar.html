@@ -11,7 +11,7 @@
         {% for item in items %}{% assign fields = item | split: ':' %}{% assign slug = fields[1] %}
         {% assign localized_count = 0 %}
         {% for group in site.data.localization %}
-          {% assign group_category = group.ko | remove_first: '/' | split: '/' | first | downcase %}{% if group_category == 'csharp' %}{% assign group_category = 'c-sharp' %}{% endif %}
+          {% assign group_category = group.en | remove_first: '/en/' | split: '/' | first | downcase | replace: '%20', '-' | replace: ' ', '-' %}{% if group_category == 'csharp' %}{% assign group_category = 'c-sharp' %}{% endif %}
           {% if group_category == slug and group[page.lang] %}{% assign localized_count = localized_count | plus: 1 %}{% endif %}
         {% endfor %}
         <ul><li><a href="{{ localized_home | relative_url }}#{{ slug }}">{{ fields[0] }} ({{ localized_count }})</a></li></ul>

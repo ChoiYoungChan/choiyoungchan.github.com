@@ -17,7 +17,7 @@
   <h3 class="archive__subtitle">{{ fields[0] }}</h3>
   {% assign category_count = 0 %}
   {% for group in local_groups %}
-    {% assign group_category = group.ko | remove_first: '/' | split: '/' | first | downcase %}{% if group_category == 'csharp' %}{% assign group_category = 'c-sharp' %}{% endif %}
+    {% assign group_category = group.en | remove_first: '/en/' | split: '/' | first | downcase | replace: '%20', '-' | replace: ' ', '-' %}{% if group_category == 'csharp' %}{% assign group_category = 'c-sharp' %}{% endif %}
     {% if group_category == slug and group[page.lang] %}
       {% assign local_url = group[page.lang] %}
       {% assign post = site.pages | where: 'url', local_url | first %}

@@ -422,5 +422,29 @@
     "ja": "/ja/c-sharp/csharp-interlocked-lock-race-condition/",
     "title_en": "C# Interlocked and lock: prevent race conditions on shared state",
     "title_ja": "C# Interlockedとlock：共有状態の競合を防ぐ"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-catalog-excel-csv/",
+    "en": "/en/micro-saas/tarkenil-catalog-excel-csv/",
+    "ja": "/ja/micro-saas/tarkenil-catalog-excel-csv/",
+    "title_en": "Create PDF catalogs and B2B line sheets from Excel and CSV with Tarkenil Catalog",
+    "title_ja": "Excel・CSVの商品一覧からPDFカタログと卸売用ラインシートを作成する：Tarkenil Catalog"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-proof-design-review/",
+    "en": "/en/micro-saas/tarkenil-proof-design-review/",
+    "ja": "/ja/micro-saas/tarkenil-proof-design-review/",
+    "title_en": "Manage design revisions, client feedback and approvals with Tarkenil Proof",
+    "title_ja": "デザイン修正・顧客フィードバック・承認を管理する：Tarkenil Proof"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qc-inspection-report/",
+    "en": "/en/micro-saas/tarkenil-qc-inspection-report/",
+    "ja": "/ja/micro-saas/tarkenil-qc-inspection-report/",
+    "title_en": "From shop-floor inspection records to PDF inspection reports with Tarkenil QC",
+    "title_ja": "製造現場の検査記録からPDF検査成績書まで：Tarkenil QC"
   }
 ]
