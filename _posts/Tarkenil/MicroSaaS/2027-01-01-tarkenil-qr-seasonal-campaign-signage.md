@@ -11,7 +11,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 10:11:01 +0900
-last_modified_at: 2027-01-01 10:11:01 +0900
+last_modified_at: 2027-01-02
 permalink: /micro-saas/tarkenil-qr-seasonal-campaign-signage/
 ---
 
@@ -47,4 +47,22 @@ Tarkenil QR은 QR 코드 및 디지털 메뉴를 만들고, 인쇄 후에도 연
 
 가령 QR 방문은 많은데 구매가 적다면 인쇄물 교체보다는 목적지의 가격이나 CTA가 명확한지 먼저 살펴볼 수 있습니다. 단, 정확한 방문자와 구매 전환 수치는 목적지에서 실제로 집계되는 분석 데이터로 판단해야 합니다.
 
+
+
+## 4. 인쇄 전에 비용과 전환 흐름 검토하기
+
+![한 번 인쇄한 QR이 동적 링크를 통해 서로 다른 캠페인으로 이동하는 구조](/assets/images/editorial/qr-campaign.svg)
+
+예를 들어 매장 5곳이 월별 포스터를 각 2장씩 제작할 경우, 한 장에 인쇄·교체 작업을 합쳐 8,000원이 든다고 가정하면 월 80,000원입니다. 기존 포스터를 계속 활용할 수 있는 캠페인이라면 교체 비용을 줄일 가능성이 있습니다. 단, 날짜와 가격이 포스터 자체에 적힌 경우에는 링크만 바꿔도 내용이 불일치하므로 디자인부터 분리해야 합니다. 실제 비용 절감은 인쇄 빈도와 요금제에 따라 검증합니다.
+
+QR 대상에 UTM을 붙인 캠페인 URL을 예시로 작성하면 다음과 같습니다.
+
+```text
+https://example.com/promo?utm_source=store&utm_medium=qr&utm_campaign=january
+```
+
+실제 매장 도메인으로 교체하고, 링크 변경 후 모바일 최종 화면과 캠페인 분석 데이터가 정상인지 확인합니다. 인쇄된 안내물 하나가 여러 URL로 바뀔 수 있는 동적 QR은 연결 서비스를 계속 사용할 수 있는 상태인지와 링크 유효성을 지속적으로 관리해야 합니다. 서비스가 종료되거나 계정이 만료되었을 때의 대안을 마련하면 장기 인쇄물 운영에 유리합니다.
+
 **[Tarkenil QR 공식 제품 페이지](https://qr.tarkenil.com/)** · [Tarkenil 공식 제품 목록](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

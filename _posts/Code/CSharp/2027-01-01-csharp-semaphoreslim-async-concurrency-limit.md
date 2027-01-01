@@ -11,7 +11,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 11:00:18 +0900
-last_modified_at: 2027-01-01 11:00:18 +0900
+last_modified_at: 2027-01-02
 permalink: /c-sharp/csharp-semaphoreslim-async-concurrency-limit/
 ---
 
@@ -62,3 +62,37 @@ Console.WriteLine(string.Join(", ", results));
 
 - [Microsoft Learn: SemaphoreSlim.WaitAsync](https://learn.microsoft.com/dotnet/api/system.threading.semaphoreslim.waitasync)
 - [C# Channel과 Backpressure](/c-sharp/csharp-bounded-channel-backpressure/)
+
+## 4. 실제 동시 실행 수를 계측하는 방법
+
+![동시 작업 슬롯 두 개와 대기 중인 요청](/assets/images/editorial/semaphore-two-slots.svg)
+
+기존 WorkAsync 본문에서 WaitAsync가 성공한 뒤 다음처럼 활성 작업 수를 기록할 수 있습니다.
+
+```csharp
+int active = 0;
+int peak = 0;
+object sync = new object();
+
+async Task<int> MeasuredAsync(int n, CancellationToken token)
+{
+    await gate.WaitAsync(token);
+    try
+    {
+        lock (sync) { active++; peak = Math.Max(peak, active); }
+        await Task.Delay(100, token);
+        return n * n;
+    }
+    finally
+    {
+        lock (sync) { active--; }
+        gate.Release();
+    }
+}
+```
+
+위 메서드는 기존 예제의 gate를 참조하므로 해당 프로그램에서 WorkAsync 대신 호출합니다. Task.WhenAll로 4개를 모두 기다린 뒤 peak를 출력하면 최대 2 이하라는 제한을 검증할 수 있습니다. 작업이 충분히 겹치는 환경에서는 2가 관찰됩니다.
+
+예를 들어 평균 응답 시간이 200ms이고 동시에 5개를 처리할 수 있다면 이상적인 안정 상태의 처리량은 약 25건/초입니다. 지연 분포, 서버 한도, 연결 재사용 등에 따라 실제 처리량은 달라집니다. 외부 서비스가 초당 10건을 허용한다면 동시성만 5로 제한해서는 부족합니다. 요청 속도 제한을 별도로 적용하고 재시도는 지터·최대 횟수를 정해 폭주를 피합니다.
+
+[Top](#){: .btn .btn--primary }{: .align-right}

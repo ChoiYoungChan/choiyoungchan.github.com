@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 12:00:10 +0900
-last_modified_at: 2027-01-01 12:00:10 +0900
+last_modified_at: 2027-01-02
 permalink: /micro-saas/tarkenil-invoice-project-milestone-billing/
 ---
 
@@ -49,4 +49,24 @@ Tarkenil Invoice는 청구서 작성·관리 도구다. 프로젝트 ID, 단계,
 
 ## 정산에 필요한 기록을 한눈에 정리하세요
 
+
+
+## 4. 실제 프로젝트별 미수금과 예정 금액 계산하기
+
+![계약액에서 입금·미수·미청구로 나눈 예시](/assets/images/editorial/invoice-milestones.svg)
+
+정산표에 A열 청구서 ID, B열 계약 ID, C열 청구액, D열 입금액, E열 지급기한을 두고 F열에 미수금, G열에 상태를 둡니다. 예를 들어 F2에는 `=MAX(0,C2-D2)`, G2에는 `=IF(F2=0,"완납",IF(AND(E2<>"",E2<TODAY()),"기한 초과","미수"))`를 입력할 수 있습니다. 입금액이 청구액을 넘는 경우에는 별도 과입금 또는 크레딧 항목으로 분리해야 합니다.
+
+| 단계 | 청구액 | 입금액 | 미수액 |
+| --- | ---: | ---: | ---: |
+| 착수 | 600 | 600 | 0 |
+| 중간 | 800 | 200 | 600 |
+| 최종 | 미청구 | 0 | 0 |
+
+이 경우 수령한 현금은 $800, 현재 미수금은 $600, 아직 발행하지 않은 계약금액은 $600입니다. 미수금과 미래 청구액을 구분해야 정확한 현금흐름 예측이 가능합니다.
+
+Invoice의 현재 문서 생성 기능을 활용하고, 위 관리표는 별도로 운용할 수 있는 일반적인 사례입니다. 실제 입금은 계좌나 결제기관 기록으로 확인합니다. [공식 제품 페이지](https://invoice.tarkenil.com/)에서 현재 지원하는 템플릿과 청구 관리 범위를 확인하세요.
+
 [**Tarkenil Invoice 공식 사이트**](https://invoice.tarkenil.com/) · [전체 제품 목록](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

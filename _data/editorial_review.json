@@ -1432,6 +1432,96 @@
       "path": "_posts/UE4/coding/2023-10-27-openlevel.md",
       "reviewed": "2027-01-01",
       "validation": "Epic official OpenLevel/UE4.27 docs checked; engine example not compiled"
+    },
+    {
+      "path": "_posts/Code/CSharp/2024-09-05-attribute-obsolete.md",
+      "reviewed": "2027-01-02",
+      "validation": "Article-specific example and concept reviewed; C#/Unity runtime or product workflow not executed"
+    },
+    {
+      "path": "_posts/Unity/coding/2023-02-15-unity-const-readonly.md",
+      "reviewed": "2027-01-02",
+      "validation": "Article-specific example and concept reviewed; C#/Unity runtime or product workflow not executed"
+    },
+    {
+      "path": "_posts/Code/Cpp/2022-11-21-variable-parameters.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 both examples compiled/executed"
+    },
+    {
+      "path": "_posts/Unity/Unity/2022-12-19-auto-localize.md",
+      "reviewed": "2027-01-02",
+      "validation": "Android official localization and Unity Gradle docs checked; legacy screenshots checked; Android build not run"
+    },
+    {
+      "path": "_posts/Git/2022-01-10-gitignore.md",
+      "reviewed": "2027-01-02",
+      "validation": "Git check-ignore tested in temporary repo; screenshots checked"
+    },
+    {
+      "path": "_posts/Code/CSharp/2023-01-10-sealed-class.md",
+      "reviewed": "2027-01-02",
+      "validation": "Article-specific example and concept reviewed; C#/Unity runtime or product workflow not executed"
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-04-05-tuple.md",
+      "reviewed": "2027-01-02",
+      "validation": "Article-specific example and concept reviewed; C#/Unity runtime or product workflow not executed"
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-08-12-delegate.md",
+      "reviewed": "2027-01-02",
+      "validation": "Article-specific example and concept reviewed; C#/Unity runtime or product workflow not executed"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-invoice-project-milestone-billing.md",
+      "reviewed": "2027-01-02",
+      "validation": "Article-specific example and concept reviewed; C#/Unity runtime or product workflow not executed; official product directory confirmed relevant product claims"
+    },
+    {
+      "path": "_posts/Unity/Unity/2023-01-19-multiselect-put-in-inspecter.md",
+      "reviewed": "2027-01-02",
+      "validation": "Article-specific example and concept reviewed; C#/Unity runtime or product workflow not executed"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-widgets-service-quote-calculator.md",
+      "reviewed": "2027-01-02",
+      "validation": "Added standard Python example executed; original framework example not rerun; official product directory confirmed relevant product claims"
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-dl-label-smoothing-cross-entropy.md",
+      "reviewed": "2027-01-02",
+      "validation": "Added standard Python example executed; original framework example not rerun"
+    },
+    {
+      "path": "_posts/Code/CSharp/2027-01-01-csharp-semaphoreslim-async-concurrency-limit.md",
+      "reviewed": "2027-01-02",
+      "validation": "Article-specific example and concept reviewed; C#/Unity runtime or product workflow not executed"
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-dl-gradient-accumulation-uneven-microbatches.md",
+      "reviewed": "2027-01-02",
+      "validation": "Added standard Python example executed; original framework example not rerun"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-asset-equipment-loan-return-log.md",
+      "reviewed": "2027-01-02",
+      "validation": "Independent loan-log workflow; public directory did not list Asset and direct website returned 403; availability explicitly unverified"
+    },
+    {
+      "path": "_posts/Code/python/2027-01-01-python-lru-cache-invalidation.md",
+      "reviewed": "2027-01-02",
+      "validation": "Added standard Python example executed; original framework example not rerun"
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-requirement-test-traceability.md",
+      "reviewed": "2027-01-02",
+      "validation": "Article-specific example and concept reviewed; C#/Unity runtime or product workflow not executed"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-qr-seasonal-campaign-signage.md",
+      "reviewed": "2027-01-02",
+      "validation": "Article-specific example and concept reviewed; C#/Unity runtime or product workflow not executed; official product directory confirmed relevant product claims"
     }
   ]
 }

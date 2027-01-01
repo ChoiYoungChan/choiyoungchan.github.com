@@ -11,68 +11,56 @@ toc: true
 toc_sticky: true
  
 date: 2023-02-15
-last_modified_at: 2023-02-15
+last_modified_at: 2027-01-02
 ---
 
-## 개요
----
-사용 형태로만 정의 하면 둘 다 변수를 변하지 못하는 변수로 만들어 주는 C#키워드입니다. <br>
-간단히 하자면, C++에서 const가 컴파일 상수 런타임 상수 둘다 처리 하는 키워드 였다면, C#에서는 확실하게 두개로 나눈것 이라고 이해하시면 됩니다.
-<br>
+## const와 readonly는 어떤 상황에서 사용하는가?
 
-### 차이점
----
-어느쪽이든 나중에 값을 변경할 수 없다 라는 공통점이 있긴 하지만, <br>
-컴파일 시 아니면 런타임 시 정수로 취급되는가, 유연성, 사용가능한 곳 등의 차이가 있습니다. <br><br>
+C#에서 const와 readonly는 값을 함부로 바꾸지 못하게 만드는 수단이지만, 값이 확정되는 시점과 사용 가능한 타입이 다릅니다. 둘 다 무조건 Stack 혹은 Heap에 저장된다고 분류하는 것은 정확하지 않습니다. 저장 방식은 값 타입, 참조 타입, 객체의 위치와 런타임 구현에 영향을 받습니다.
 
-### const에 관하여
----
-const는 컴파일시 상수로 취급되며, 변수 선언과 동시에 값을 할당하여 초기화 해야 합니다.<br>
+![컴파일 시 결정되는 const와 객체 생성 시 결정되는 readonly](/assets/images/editorial/const-readonly.svg)
 
-* 컴파일 타입의 상수입니다 (컴파일시 const 변수의 값을 가져옵니다)
-* 내장자료형 (정수형, 실수형, Enum, String)에 대해서만 사용 할 수 있습니다
-* 변수 선언과 동시에 값을 할당 해야합니다.
-* 메모리 할당 위치는 Stack Memory 이다. 단, static 선언을 하면 Heap Memory에 저장 가능합니다.
+| 특징 | const | readonly 필드 |
+| --- | --- | --- |
+| 값 결정 | 컴파일 시 상수식 | 선언 또는 해당 생성자 |
+| 인스턴스별 값 | 불가(멤버 상수는 암시적 static) | 가능 |
+| 타입 | 상수식으로 표현할 수 있는 타입 | 일반 필드 타입 |
+| 참조 대상 수정 | 상수 자체는 불변 | 참조 재할당 제한, 객체 자체는 가변 가능 |
 
-<br>
+## 실행 예시
 
-### readonly에 관하여
----
-readonly는 모든 자료형에 사용 할 수 있으며, 런타임에 이루어지므로 반드시 생성과 동시에 초기화 할 필요는 없습니다.<br>
-단, 생성자 단계에서 단 1번 할당을 통해 초기화 할 수 있습니다.<br>
+```csharp
+using System;
 
-* 런타임 상수입니다. (exe 또는 dll을 사용할 때 변수의 값을 가져옵니다.)
-* 모든 자료형에 사용 할 수 있으며, 생성과 동시에 초기화 할 필요는 없습니다.
-* 단, 생성자 단계에서 단 1번 할당을 통해 초기화 할 수 있습니다. 
-* 메모리 할당 위치는 Heap Memory입니다.
-<br>
-<br>
-
-
-## 사용법
----
-
-```c#
-public class Example : MonoBehaviour
+class GameRules
 {
-    // Define a const variable that cannot be changed at runtime
-    private const float PI = 3.14f;
+    public const int MaxLevel = 100;
+    public readonly float Speed;
+    public static readonly DateTime StartedAt = DateTime.UtcNow;
 
-    // Define a readOnly variable that can be changed at runtime
-    private readonly float speed = 5f;
-
-    private void Start()
+    public GameRules(float speed)
     {
-        // Attempting to change a const variable will result in a compile error
-        // PI = 3.14159f;
-
-        // Changing the value of a readOnly variable at runtime is allowed
-        speed = 10f;
+        Speed = speed;
+    }
+}
+class Program
+{
+    static void Main()
+    {
+        var easy = new GameRules(3.0f);
+        var hard = new GameRules(6.0f);
+        Console.WriteLine($"{GameRules.MaxLevel}, {easy.Speed}, {hard.Speed}");
+        // easy.Speed = 10; // 컴파일 오류
     }
 }
 ```
 
+출력은 최대 레벨 100과 서로 다른 속도 3, 6입니다. readonly 필드는 생성자 내부에서 여러 번 할당할 수 있습니다. 그러나 일반 메서드인 Start에서 변경할 수는 없습니다.
 
+## Unity에서의 활용
 
-<br>
+MonoBehaviour는 엔진이 생성·관리하는 컴포넌트이므로 Inspector 설정값은 일반적으로 `[SerializeField] private float speed = 5f;`처럼 직렬화 가능한 필드로 선언합니다. 런타임 상태는 별도 필드로 관리하고 외부에는 읽기 전용 프로퍼티를 제공할 수 있습니다. const와 readonly는 일반적으로 Unity의 필드 직렬화 대상이 아닙니다.
+
+공개 라이브러리에서 const는 사용하는 어셈블리에 값이 포함될 수 있으므로 값 변경 시 호출자의 재컴파일이 필요할 수 있습니다. 런타임에 갱신될 수 있는 공개 구성값은 static readonly 또는 프로퍼티를 검토합니다. readonly List<T>의 Add가 가능하다는 점도 기억해야 합니다. 참조와 내용의 불변성은 별개의 설계 문제입니다.
+
 [Top](#){: .btn .btn--primary }{: .align-right}

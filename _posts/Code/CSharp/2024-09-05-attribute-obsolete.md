@@ -11,57 +11,63 @@ toc: true
 toc_sticky: true
  
 date: 2024-09-05
-last_modified_at: 2024-09-05
+last_modified_at: 2027-01-02
 ---
 
-## 개요
----
-C#에서 Obsolete 속성은 더 이상 사용하지 않거나 권장하지 않는 코드 부분에 붙여 사용하는 속성입니다. <br>
-컴파일러는 이 속성이 붙은 멤버(메서드, 클래스, 필드 등)에 접근하려고 할 때 경고 또는 오류 메시지를 출력하여 개발자가 더 적절한 대체 방법을 사용하도록 유도합니다.<br><br>
+## ObsoleteAttribute는 무엇을 하는가?
 
-### 주요 목적
----
-* 코드 유지보수: 더 이상 사용되지 않는 코드를 명확하게 표시하여 코드베이스를 정리하고 유지보수를 용이하게 합니다.
-* 미래 호환성: 새로운 버전에서 제거될 예정인 기능을 미리 알리고, 개발자가 새로운 기능으로 마이그레이션하도록 안내합니다.
-* 코드 품질 향상: 더 나은 대체 방법을 제시하여 코드 품질을 향상시킵니다.<br><br>
+라이브러리를 배포한 뒤 API 이름이나 입력 형식을 개선할 때, 기존 사용자의 프로그램을 즉시 깨뜨리지 않고 이전 API의 사용 중단을 안내해야 합니다. C#의 ObsoleteAttribute는 멤버 또는 타입을 더 이상 사용하지 않는다는 의도를 컴파일러에 전달합니다. 자동으로 기존 메서드를 제거하거나 새 메서드로 대체하지는 않습니다.
 
----
-### 장단점
----
-#### 장점
-* 명확한 의도 표현: 코드를 사용하지 않도록 명확하게 의도를 전달합니다.
-* 코드 유지보수 용이: 더 이상 사용되지 않는 코드를 쉽게 식별하고 제거할 수 있습니다.
-* 미래 호환성 보장: 새로운 버전에서 코드가 변경될 때 발생할 수 있는 문제를 미리 방지합니다.<br>
+![기존 API를 경고 단계에서 오류 단계로 이전하는 흐름](/assets/images/editorial/csharp-obsolete.svg)
 
-#### 단점
-* 코드 복잡성 증가: 많은 Obsolete 속성을 사용하면 코드가 복잡해 보일 수 있습니다.
-* 기존 코드와의 호환성 문제: 기존 코드를 수정하지 않고 계속 사용해야 하는 경우 문제가 발생할 수 있습니다.<br><br>
+## 경고를 표시하는 단계
 
+```csharp
+using System;
 
-### 주의사항
----
-* 적절한 시기에 사용: 새로운 기능이 추가되거나 기존 기능이 변경될 때 적절한 시기에 Obsolete 속성을 적용해야 합니다.
-* 명확한 대체 방법 제시: Obsolete 메시지에 대체 방법을 명확하게 제시해야 합니다.
-* 점진적인 제거: 기존 코드와의 호환성을 고려하여 점진적으로 Obsolete 메서드를 제거하는 것이 좋습니다.<br><br>
-
-
-## 사용 예시
----
-
-```c#
-[Obsolete("Use the new CalculateArea(double radius) method instead.", true)]
-public double CalculateCircleArea(int radius)
+class Circle
 {
-    // ...
+    [Obsolete("Use CalculateArea(double radius) instead.", false)]
+    public static double CalculateCircleArea(int radius)
+        => CalculateArea(radius);
+
+    public static double CalculateArea(double radius)
+    {
+        if (radius < 0)
+            throw new ArgumentOutOfRangeException(nameof(radius));
+        return Math.PI * radius * radius;
+    }
 }
-
-public double CalculateArea(double radius)
+class Program
 {
-    return Math.PI * radius * radius;
+    static void Main()
+    {
+        Console.WriteLine(Circle.CalculateArea(2.5));
+    }
 }
 ```
-<br>
 
+새 API를 호출하면 원래 정수 단위에 한정되었던 입력을 실수로 전달할 수 있습니다. 예상 결과는 약 19.635입니다. 이전 메서드를 호출하는 코드는 여전히 컴파일할 수 있지만 경고가 발생합니다. 빌드 옵션이 경고를 오류로 처리한다면 컴파일이 실패할 수 있습니다.
 
-<br>
+## 오류로 전환하는 경우
+
+```csharp
+[Obsolete("Use CalculateArea(double radius) instead.", true)]
+public static double OldArea(int radius) => Math.PI * radius * radius;
+```
+
+위 메서드를 호출하면 컴파일 오류가 발생합니다. 이미 컴파일된 바이너리의 호출까지 자동 차단하는 것은 아니므로 호환성 또는 보안 제어로 간주해서는 안 됩니다.
+
+## 라이브러리 유지보수 사례
+
+| 릴리즈 | 정책 | 의미 |
+| --- | --- | --- |
+| v1.1 | 새 API 추가, 이전 API 경고 | 기존 클라이언트 유지 |
+| v2.0 | 계약에 맞게 오류 또는 제거 | 마이그레이션 필요 |
+| 이후 | 변경 기록 유지 | 구버전 고객 지원 |
+
+호출자 테스트, 변경 로그와 대체 메서드 문서를 먼저 준비하고, 공개 API 제거는 버전 정책에 따라 결정합니다. 이전 API에 직접 로직을 복제하기보다 가능하면 새 메서드를 호출하도록 위임하여 동작 차이를 줄입니다.
+
+참고: [Microsoft ObsoleteAttribute](https://learn.microsoft.com/ko-kr/dotnet/api/system.obsoleteattribute).
+
 [Top](#){: .btn .btn--primary }{: .align-right}

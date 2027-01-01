@@ -11,7 +11,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 10:11:01 +0900
-last_modified_at: 2027-01-01 10:11:01 +0900
+last_modified_at: 2027-01-02
 permalink: /ai/dl-label-smoothing-cross-entropy/
 ---
 
@@ -60,3 +60,30 @@ teacher의 클래스 간 관계를 보존해야 하는 지식 증류에서는 sm
 
 - [PyTorch CrossEntropyLoss](https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html)
 - [확률 calibration과 ECE](/ai/ml-probability-calibration-ece-brier/)
+
+## 4. 실제 gradient의 크기를 비교하기
+
+예를 들어 logits가 [3, 0, -1, -2]이면 첫 클래스의 softmax 확률은 약 0.930입니다. one-hot에 대한 첫 logit gradient는 약 -0.070이지만 ε=0.1의 평활화 목표 0.925에 대한 gradient는 약 +0.005입니다. 이미 충분히 큰 정답 확률을 더 올리기보다는 줄이는 방향으로 변화합니다.
+
+![one-hot 목표와 균등 혼합 목표의 확률 비교](/assets/images/editorial/label-smoothing.svg)
+
+PyTorch를 설치하지 않아도 softmax와 cross-entropy의 변화는 표준 Python으로 확인할 수 있습니다.
+
+```python
+import math
+z = [3., 0., -1., -2.]
+ex = [math.exp(v-max(z)) for v in z]
+p = [v/sum(ex) for v in ex]
+for eps in (0., .05, .1):
+    q = [(1-eps if k==0 else 0)+eps/4 for k in range(4)]
+    loss = -sum(a*math.log(b) for a,b in zip(q,p))
+    grad = [a-b for a,b in zip(p,q)]
+    print(round(loss,4), [round(v,4) for v in grad])
+    assert abs(sum(grad)) < 1e-12
+```
+
+엄밀히는 평활화된 목표 q에 대한 cross entropy H(q,p)는 H(q)+KL(q||p)로 분해됩니다. H(q)는 모델 파라미터와 무관하므로 고정 q에서 최적화 방향은 KL 감소와 같습니다. 다만 데이터가 복잡하고 정답 라벨 자체에 잡음이 있을 때 이론적 최소 확률만으로 실제 예측 결과를 결정할 수는 없습니다.
+
+평활화 목표로 훈련한 모델을 평가할 때는 일반 정답 라벨에 대한 NLL 및 분류 정확도를 동일한 평가 조건으로 비교합니다. ECE는 bin 수에 민감하므로 표본 수와 binning 정책도 고정합니다.
+
+[Top](#){: .btn .btn--primary }{: .align-right}

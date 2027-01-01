@@ -11,7 +11,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 10:11:01 +0900
-last_modified_at: 2027-01-01 10:11:01 +0900
+last_modified_at: 2027-01-02
 permalink: /micro-saas/tarkenil-widgets-service-quote-calculator/
 ---
 
@@ -47,4 +47,35 @@ Tarkenil 공식 제품 안내에 따르면 Widgets는 견적 계산기, FAQ, 영
 
 견적 계산기 사용 전후 실제 문의 중 서비스 지역, 옵션, 예산 범위가 확인된 비율을 비교합니다. 방문 수가 적으면 하루 결과만으로 판단하지 말고 충분한 기간을 확보합니다.
 
+
+
+## 4. 계산식과 경계 케이스를 먼저 검증하기
+
+![입력값이 예상가로 바뀌고 실제 문의로 연결되는 흐름](/assets/images/editorial/widget-quote.svg)
+
+아래는 Widgets 자체의 코드가 아니라 견적 규칙을 독립적으로 검증하는 Python 예제입니다. 실제 위젯에는 제공되는 설정 항목에 맞춰 동일한 규칙을 구성합니다.
+
+```python
+def estimate(additional_rooms: int, option: bool) -> int:
+    if not isinstance(additional_rooms, int) or not 0 <= additional_rooms <= 8:
+        raise ValueError("additional_rooms must be 0..8")
+    return 40000 + 15000 * additional_rooms + (20000 if option else 0)
+
+assert estimate(0, False) == 40000
+assert estimate(2, True) == 90000
+assert estimate(8, True) == 180000
+try:
+    estimate(9, False)
+except ValueError:
+    pass
+else:
+    raise AssertionError("out-of-range quantity accepted")
+```
+
+최소 금액, 일반적인 고객 사례, 최대 금액을 검증합니다. 고객이 예상가를 잘못 이해하지 않도록 현장 조건에 따른 추가 요금 가능성을 결과 근처에 표시합니다.
+
+문의 전환을 측정할 때는 계산기 사용 건수, 계산 후 문의 버튼 클릭, 실제 접수 완료를 구분합니다. 예를 들어 100명이 계산했고 15명이 문의를 완료했다면 계산 후 완료율은 15%입니다. 고객이 계산 과정에서 입력한 개인정보를 필수 이상으로 수집하지 않는 것도 중요합니다.
+
 **[Tarkenil Widgets 제품 페이지](https://widgets.tarkenil.com/)** · [공식 제품 목록](https://tarkenil.com/pages/software-products)
+
+[Top](#){: .btn .btn--primary }{: .align-right}

@@ -11,7 +11,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 10:11:01 +0900
-last_modified_at: 2027-01-01 10:11:01 +0900
+last_modified_at: 2027-01-02
 permalink: /python/python-lru-cache-invalidation/
 ---
 
@@ -61,3 +61,27 @@ assert tax.cache_info().currsize == 0
 
 - [Python functools 공식 문서](https://docs.python.org/3/library/functools.html#functools.lru_cache)
 - [LRU 자료구조](/data-structure/lru-cache-hashmap-linked-list/)
+
+## 4. 버전 키로 데이터 변경을 다루는 예제
+
+![캐시에서 데이터 버전이 다른 키를 분리하는 구조](/assets/images/editorial/lru-version.svg)
+
+```python
+from functools import lru_cache
+
+@lru_cache(maxsize=16)
+def price_with_discount(cents: int, rate: int, policy_version: int):
+    return cents * (100-rate) // 100
+
+assert price_with_discount(10000, 10, 1) == 9000
+assert price_with_discount(10000, 10, 1) == 9000
+assert price_with_discount(10000, 20, 2) == 8000
+assert price_with_discount.cache_info().hits == 1
+assert price_with_discount.cache_info().misses == 2
+```
+
+이 예에서는 계산 자체가 입력값에 의해 결정됩니다. 정책 버전 인자는 정책 변경 후 같은 인자 조합의 이전 캐시값을 재사용하지 않도록 설계할 때 유용합니다. 새로운 버전이 생겨도 이전 캐시가 즉시 삭제되는 것은 아니므로 maxsize를 제한하거나 변경 시 cache_clear로 정리합니다.
+
+캐시의 효용은 단순 hit 비율만으로 정해지지 않습니다. 예를 들어 원래 계산 시간 20ms, hit 처리 0.1ms, miss 20ms로 가정하고 hit 비율이 90%라면 평균 시간을 약 2.09ms로 예상할 수 있습니다. 실제 측정에서는 요청 분포, 메모리 크기, 워밍업을 같은 조건으로 비교합니다.
+
+[Top](#){: .btn .btn--primary }{: .align-right}

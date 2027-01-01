@@ -11,7 +11,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 11:32:34 +0900
-last_modified_at: 2027-01-01 11:32:34 +0900
+last_modified_at: 2027-01-02
 permalink: /ai/dl-gradient-accumulation-uneven-microbatches/
 ---
 
@@ -63,3 +63,24 @@ BatchNorm의 batch statistics, dropout, 랜덤 연산, floating-point 반올림 
 - [PyTorch autograd](https://docs.pytorch.org/docs/stable/autograd.html)
 - [PyTorch CrossEntropyLoss](https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html)
 
+## 4. 불균등 가중치가 만드는 오류를 수치로 확인하기
+
+![2+2+1 샘플을 전체 5개 기준으로 누적하는 과정](/assets/images/editorial/grad-accum.svg)
+
+샘플별 손실이 1, 2, 3, 4, 10이라고 가정합니다. 첫 두 microbatch 평균은 1.5, 3.5, 마지막 microbatch 평균은 10입니다. 평균의 단순 평균은 5이지만 전체 샘플의 정확한 평균은 4입니다.
+
+```python
+batches = [[1.,2.],[3.,4.],[10.]]
+n = sum(map(len,batches))
+means = [sum(b)/len(b) for b in batches]
+wrong = sum(means)/len(means)
+correct = sum(len(b)*m for b,m in zip(batches,means))/n
+assert wrong == 5 and correct == 4
+print(wrong, correct)
+```
+
+같은 가중치를 gradient에 적용해야 합니다. 전체 유효 토큰 수가 미리 알려진 경우 각 microbatch의 loss sum을 전체 토큰 수로 나누어 역전파합니다. 모를 경우 누적된 gradient를 optimizer step 이전에 올바른 분모로 정규화하는 설계를 검토합니다. class weight나 ignore_index가 있으면 분모는 단순한 배치 길이와 다를 수 있습니다.
+
+혼합 정밀도에서는 scaler를 사용하는 경우 누적이 끝난 뒤 unscale과 clipping, optimizer step을 수행합니다. DDP에서 rank별 유효 토큰 수가 불균등할 때는 전역 분모와 gradient averaging의 관계를 확인해야 합니다. 각 설정이 실제로 같은 학습 objective를 계산하는지는 작은 결정론적 모델의 gradient 비교 테스트로 검증할 수 있습니다.
+
+[Top](#){: .btn .btn--primary }{: .align-right}

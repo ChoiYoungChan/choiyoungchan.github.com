@@ -11,64 +11,56 @@ toc: true
 toc_sticky: true
  
 date: 2022-01-10
-last_modified_at: 2022-01-10
+last_modified_at: 2027-01-02
 ---
 
+## .gitignore로 무엇을 관리하는가?
 
-## .gitignore이란?
----
-GitHub의 원격 리포지토리에 로컬 리포지토리의 작업내용, 프로젝트를 올릴때 불필요한 파일들(로그파일, 유니티등 에디터 기본제공 라이브러리 등등)은 <u>올리지 않고 무시할 파일들 목록이 적힌 파일</u>
+.gitignore는 Git이 아직 추적하지 않는 파일 중 특정 패턴과 일치하는 파일을 기본적으로 무시하도록 하는 규칙 파일입니다. 빌드 출력, 캐시, IDE의 개인 설정 등 다시 만들 수 있는 파일을 커밋하지 않을 때 유용합니다. 이미 추적 중인 파일은 규칙을 추가하더라도 자동으로 추적 해제되지 않습니다.
 
----
+## 프로젝트를 만들 때 생성
 
-## .gitignor만들기
----
-만드는 방법은 크게 3가지가 있다.
-1. GitHub에서 리포지토리를 만들때 생성하는것
-2. 터미널에서 생성하는것
-3. 외부 사이트에서 생성하는것
- 
- <br>
+GitHub에서 저장소를 생성할 때 프로젝트 유형에 맞는 템플릿을 선택할 수 있습니다.
 
-### GitHub에서 리포지토리를 만들때 생성하는법 <br>
+![GitHub 새 저장소의 gitignore 템플릿 선택 화면](https://user-images.githubusercontent.com/40765022/148752883-c7697b8c-3fd4-4157-ab96-ad8b50be26c2.png)
 
-* 다음과 같이 리포지토리를 생성할 시에 ```.gitignore```파일을 만들 수 있다. <br> 
-'.gitignore template' 에서 유니티, UE4 같은 에디터의 템플렛을 설정할경우 해당 에디터나 템플렛의 기본 제공 라이브러리나 로그파일이 자동으로 gitignore파일에 작성된 상태로 생성이 된다. <br> 
-![gitignore_000](https://user-images.githubusercontent.com/40765022/148752883-c7697b8c-3fd4-4157-ab96-ad8b50be26c2.png)
-<br> 
-<br> 
+기존 저장소라면 최상위 디렉터리에 .gitignore를 직접 추가합니다. Windows에서 파일명이 .gitignore.txt가 되지 않도록 주의합니다.
 
-### 터미널에서 생성하는법 <br>
-* git프로젝트의 디렉터리에 들어가서 Git bash를 연 다음 아래의 명령어를 실행함으로서 ```.gitignore```파일을 생성할 수 있다. <br> 
-![gitignore_001](https://user-images.githubusercontent.com/40765022/148751318-a65f38e7-5eb2-4716-81c1-3ce30930041c.png) <br> 
- <br> 
-![gitignore_002](https://user-images.githubusercontent.com/40765022/148751360-d89b749a-b9dd-4c8b-b2db-59960038cee1.png) <br> 
-생성된 ```.gitignore```파일 <br> 
- <br> 
+![터미널에서 파일을 생성하는 예](https://user-images.githubusercontent.com/40765022/148751318-a65f38e7-5eb2-4716-81c1-3ce30930041c.png)
 
-### 외부 사이트에서 생성하는법 <br>
+![생성된 gitignore 파일](https://user-images.githubusercontent.com/40765022/148751360-d89b749a-b9dd-4c8b-b2db-59960038cee1.png)
 
-[GitIgnore.io](https://www.toptal.com/developers/gitignore) <br> <br>
-위의 사이트에 들어가서 프로젝트 언어, 에디터, 툴 별로 ```.gitignore```에 추가할 목록들을 생성할 수 있다. <br> <br>
+[GitIgnore.io](https://www.toptal.com/developers/gitignore) 같은 서비스에서 프로젝트 규칙 예시를 참조할 수 있습니다.
 
-![gitignore_003](https://user-images.githubusercontent.com/40765022/148751396-7af81d8b-41c3-4425-9444-cc7902121db6.png) <br>
-<br>
-만약 Unity와 php 등등을 사용하는 경우 검색, 추가한 후 생성 버튼을 눌러주면 된다. <br>
-그러면 텍스트들이 나오는데 복사하여 ```.gitignore```에 붙여넣으면된다.
+![프로젝트 유형별 ignore 목록 생성 화면](https://user-images.githubusercontent.com/40765022/148751396-7af81d8b-41c3-4425-9444-cc7902121db6.png)
 
+## Unity 프로젝트 예시
 
-
----
-## .gitignore적용하기  <br>
----
-아래의 코드를 이용하여 ```.gitignore``` 파일을 push해서 적용해주면 된다. <br>
-
-```
-$ git add .gitignore
-$ git commit -m "commit message" 
-$ git push
+```gitignore
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Bb]uild/
+*.csproj
+*.sln
+.env
+!.env.example
 ```
 
-<br>
+처음 다섯 규칙은 저장소 루트 기준 디렉터리 패턴입니다. 실제 Unity 프로젝트에서는 Assets, Packages, ProjectSettings 및 필요한 .meta 파일을 함께 커밋해야 다른 환경에서도 참조를 복원할 수 있습니다. .sln과 .csproj도 Unity가 생성하는 경우만 제외하고, 직접 관리하는 .NET 프로젝트의 원본이라면 제외하지 않습니다.
+
+## 규칙 결과 확인
+
+```bash
+git status --ignored
+git check-ignore -v Library/cache.bin
+git add .gitignore
+git commit -m "Ignore generated Unity files"
+```
+
+git check-ignore -v는 어느 규칙에 일치했는지 보여줍니다. 이미 커밋된 생성 파일을 더 이상 추적하지 않으려면 대상 확인 후 `git rm --cached path/to/file`을 사용합니다. 실제 로컬 파일은 유지되지만 저장소에서는 삭제 상태가 되므로 팀의 영향도 확인합니다.
+
+비밀키가 이전 커밋에 들어갔다면 .gitignore 추가만으로는 노출이 해결되지 않습니다. 해당 키를 폐기·교체하고 필요한 경우 이력 정리를 검토합니다. 참고: [Git gitignore 매뉴얼](https://git-scm.com/docs/gitignore).
 
 [Top](#){: .btn .btn--primary }{: .align-right}

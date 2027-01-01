@@ -11,90 +11,59 @@ toc: true
 toc_sticky: true
  
 date: 2022-11-21
-last_modified_at: 2022-11-21
+last_modified_at: 2027-01-02
 ---
 
-## 개념
----
-파라매터수를 동적으로 넣는 방법에 대해 알아보겠습니다. <br>
-실제 현장에서는 잘 사용되지 않는 방법이기 때문에 그냥 이러한 개념이다 라는 정도로만 짚고 넘어가 주셔도 상관없습니다. <br>
-(전 지금까지 한번도 못봤습니다.)
+## 가변 매개 변수의 두 방식
 
+C++에서 인자 수를 고정하지 않는 함수는 C 스타일 가변 인자(ellipsis)와 C++11 이후 variadic template로 구현할 수 있습니다. C 스타일 방식은 호출자가 정확한 타입과 개수를 지킨다는 전제가 필요합니다. 가변 인자 목록을 직접 메모리 포인터처럼 해석해서는 안 됩니다. va_list의 구현은 플랫폼과 ABI에 따라 달라집니다.
 
-## 사용법
----
+![개수에 따라 va_arg로 하나씩 읽는 흐름](/assets/images/editorial/cpp-varargs.svg)
 
-먼저 아래와 같이 <stdarg.h> 헤더를 사용하기때문에 include해줍니다.<br>
-```c++
-#include <stdarg.h>
-```
-상기의 헤더 파일에는 va_start를 포함한 몇몇가지가 정의 되어 있습니다.<br>
-가변 매개 변수를 사용하기 위해서는 그중 아래의 기능을 사용합니다.<br>
-* va_start
-* va_end
-* va_arg
-<br><br>
+## C 스타일 방식
 
-가변인자를 가지는 함수는 아래와 같이 매개변수를 고정인자와 가변인자를 넣어야합니다.<br>
-가변인자는 '...'으로 표현하며, 고정인자의 뒤에 와야 합니다. <br>
-```c++
-void AddWidget(int widget_count, ...)
-```
-<br>
+```cpp
+#include <cstdarg>
+#include <iostream>
 
-va_list는 가변인자의 주소를 나타내는 포인터 입니다.<br>
-va_start(va_list는, 고정인자)는 초기화 작업으로, 고정인자 바로 뒤에 가변인자를 배치하고 va_list에 첫 가변인자의 주소를 할당합니다.<br>
-```c++
-va_list _va_list;
-va_start(_va_list, widget_count);
-```
-<br>
-
-va_arg(va_list, 자료형)는 va_start로 할당한 va_list의 값(가변인자 값)을 리턴한 후 va_list의 주소를 자료형만큼 뒤로 이동시킵니다. <br>
-그렇게되면 다음 가변인자의 주소값이 va_list로 할당되고, 이를 가변인자 개수만큼 반복하여 모든 가변인자들을 출력할 수 있습니다. <br>
-```c++
-for(int i=0; i<widget_count; i++)
-{
-    int result_num = va_arg(_va_list, int);
-    printf("%d ", result_num);
+void AddWidget(int count, ...) {
+    va_list args;
+    va_start(args, count);
+    for (int i = 0; i < count; ++i)
+        std::cout << va_arg(args, int) << ' ';
+    va_end(args);
+    std::cout << '\n';
+}
+int main() {
+    AddWidget(0);           // 빈 줄
+    AddWidget(1, 10);       // 10
+    AddWidget(3, 10, 20, 30); // 10 20 30
 }
 ```
 
-마지막으로, va_end();는 va_list를 초기화하는 역할 입니다.
-```c++
-va_end(_va_list);
-```
+va_start는 가변 목록 순회를 시작하며 va_arg는 지정한 타입의 다음 값을 읽습니다. va_end는 순회를 종료합니다. float가 double로, 작은 정수형이 int로 승격되는 규칙을 준수해야 하며, 개수가 실제보다 크거나 읽는 타입이 올바르지 않으면 정의되지 않은 동작이 발생할 수 있습니다. printf처럼 형식 문자열로 타입을 전달하는 함수도 같은 문제를 갖습니다.
 
-전체 코드
-```c++
-#include <stdio.h>
-#include <stdarg.h>
+## C++17 가변 템플릿으로 타입 안전성 개선
 
-void AddWidget(int widget_count, ...)
-{
-    va_list _va_list;
-    va_start(_va_list, widget_count);
+```cpp
+#include <iostream>
 
-    for(int i=0; i<widget_count; i++)
-    {
-        int result_num = va_arg(_va_list, int);
-        printf("%d ", result_num);
-    }
-
-    va_end(_va_list);
+template<class... Args>
+void PrintAll(const Args&... args) {
+    ((std::cout << args << ' '), ...);
+    std::cout << '\n';
 }
 
-int main()
-{
-    AddWidget(0, 10); // print : 10
-    printf("\n");
-    AddWidget(1, 10, 20); // print : 10 20
-    printf("\n");
-    AddWidget(2, 10, 20, 30); // print : 10 20 30 
+int main() {
+    PrintAll(10, "stage", 2.5);
+    PrintAll();
 }
 ```
 
+컴파일러가 각 인자의 타입을 알고 스트림 삽입 가능 여부를 검사합니다. 첫 호출은 10 stage 2.5를 출력합니다. 템플릿은 인자 조합에 따라 인스턴스가 생성되므로 코드 크기도 고려합니다.
 
-<br>
+## 실무 적용 기준
+
+기존 C API나 ABI를 유지해야 하면 C 스타일 방식을 사용하되 타입과 개수를 계약으로 강제합니다. C++ 내부 함수, 로깅, 여러 타입의 인수 전달에는 가변 템플릿을 우선 검토합니다. 같은 타입의 가변 개수라면 vector나 initializer_list가 더 명확할 때도 있습니다. 정상 입력뿐 아니라 빈 인자, 최대 개수, 타입 불일치를 별도 검토합니다.
 
 [Top](#){: .btn .btn--primary }{: .align-right}
