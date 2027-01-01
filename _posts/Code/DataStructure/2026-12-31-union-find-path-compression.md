@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 03:15:00 +0900
 permalink: /data-structure/union-find-path-compression/
 ---
 
@@ -72,7 +72,7 @@ union by size만 적용하면 원소가 더 큰 트리 아래 연결될 때마�
 
 ## 3. 그래프에서 순환 확인하기
 
-무방향 그래프의 간선을 순차적으로 추가하면서 두 정점이 이미 연결되어 있다면 새 간선은 순환을 형성한다. 위 예제의 union은 이미 같은 집합이면 False를 반환한다. Kruskal 최소 신장 트리 알고리즘에서 가중치 오름차순 간선을 처리하고 union 성공 간선만 선택하는 데 활용된다.
+무방향 단순 그래프에서 새로운 간선을 추가할 때 두 정점이 이미 연결되어 있다면 새 간선은 순환을 형성한다. 자기 루프와 중복 간선은 그래프 모델에 따라 별도의 입력 규칙을 적용한다. 위 예제의 union은 이미 같은 집합이면 False를 반환한다. Kruskal 최소 신장 트리 알고리즘에서 가중치 오름차순 간선을 처리하고 union 성공 간선만 선택하는 데 활용된다.
 
 방향 그래프의 순환 검출에는 동일한 DSU 방식이 일반적으로 성립하지 않는다. 또 한 번 합친 연결 요소를 단순히 split할 수 없으므로 간선이 계속 삭제되는 문제는 다른 자료구조나 offline dynamic connectivity 같은 별도 알고리즘이 필요하다.
 
@@ -84,6 +84,61 @@ union by size만 적용하면 원소가 더 큰 트리 아래 연결될 때마�
 - 연속된 union으로 생성한 트리에서 find 호출 전후 부모 경로 길이를 비교.
 
 실무에서 대표 정점의 번호 자체가 외부 식별자라는 가정도 피한다. union 순서에 따라 대표는 달라질 수 있고 DSU의 목적은 루트 값의 동일성을 검사하는 것이다.
+
+
+
+![DSU / Kruskal — union(0,1) — union(1,2) — 0↔2 연결 · 반복 제외](/assets/images/editorial/union-find-path-compression-deep-dive.svg)
+
+*DSU / Kruskal 개념도 (설명용).*
+
+## 5. 최소 신장 트리에서 실제로 사용하는 흐름
+
+도시 4개를 최소 비용으로 연결한다는 가상의 예에서 Kruskal은 비용이 낮은 연결을 우선 선택하고 이미 연결된 정점 사이 간선을 제외한다. 앞의 DSU 구현을 재사용한다.
+
+~~~python
+def kruskal(n, edges):
+    d=DSU(n)
+    chosen=[]
+    for cost,u,v in sorted(edges):
+        if d.union(u,v):
+            chosen.append((cost,u,v))
+    if d.components!=1:
+        raise ValueError("disconnected graph")
+    return sum(w for w,_,_ in chosen),chosen
+
+edges=[(1,0,1),(2,1,2),(3,0,2),(4,2,3),(9,0,3)]
+cost,chosen=kruskal(4,edges)
+assert cost==7 and len(chosen)==3
+~~~
+
+(0,2) 비용 3의 간선은 이미 0→1→2 경로가 있어 제외되고 (2,3) 비용 4 간선을 선택한다. 여러 MST가 같은 최소 비용으로 존재할 수 있으므로 테스트는 선택 목록 하나에만 의존하지 않고 정점 연결, 간선 수 n−1 및 총 비용을 검증한다.
+
+## 6. 임의 입력을 BFS와 비교하는 회귀 테스트
+
+~~~python
+import random
+rng=random.Random(7)
+n=20
+d=DSU(n)
+adj=[set() for _ in range(n)]
+def reachable(a,b):
+    seen={a}; todo=[a]
+    while todo:
+        u=todo.pop()
+        for v in adj[u]-seen:
+            seen.add(v);todo.append(v)
+    return b in seen
+for _ in range(100):
+    a,b=rng.randrange(n),rng.randrange(n)
+    expected=not reachable(a,b)
+    assert d.union(a,b)==expected
+    adj[a].add(b);adj[b].add(a)
+    for _ in range(10):
+        x,y=rng.randrange(n),rng.randrange(n)
+        assert d.connected(x,y)==reachable(x,y)
+~~~
+
+이 검증은 1,000개 연결성 질의와 100개 merge 성공 여부를 독립적인 그래프 탐색과 비교한다. size는 루트에서만 의미 있는 값이므로 d.size[x]를 직접 읽지 않고 d.size[d.find(x)]를 확인한다.
 
 ## 참고 자료
 

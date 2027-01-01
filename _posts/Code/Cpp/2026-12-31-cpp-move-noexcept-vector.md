@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 03:15:00 +0900
 permalink: /cpp/cpp-move-noexcept-vector/
 ---
 
@@ -91,6 +91,56 @@ std::string result = std::move(source);
 ## 4. 검증 기준
 
 복사·이동 생성자 호출 횟수뿐 아니라 메모리 할당 수와 실행 시간을 측정한다. 최적화 옵션, 라이브러리와 데이터 크기를 동일하게 고정한다. 클래스는 가능하면 기본 타입의 소유권 규칙을 활용해 Rule of Zero를 지키고, 별도 자원 관리가 반드시 필요할 때만 복사·이동·소멸 계약을 직접 정의한다.
+
+
+
+![vector 이동 — 기존 요소 — noexcept → 이동 후보 — 예외 가능 → 복사 후보](/assets/images/editorial/cpp-move-noexcept-vector-deep-dive.svg)
+
+*vector 이동 개념도 (설명용).*
+
+## 5. 예외 보장에 따라 다른 재할당 경로를 재현한다
+
+다음 템플릿은 이동 생성자의 noexcept 조건을 바꾸면서 타입 특성과 실제 라이브러리의 재할당 결과를 비교한다.
+
+~~~cpp
+#include <vector>
+#include <utility>
+#include <type_traits>
+#include <cassert>
+#include <iostream>
+
+template<bool NoThrow>
+struct Value {
+    inline static int copies=0, moves=0;
+    int data=0;
+    explicit Value(int d):data(d){}
+    Value(const Value& x):data(x.data){ ++copies; }
+    Value(Value&& x) noexcept(NoThrow):data(x.data){ ++moves; }
+};
+int main(){
+    static_assert(std::is_same_v<
+        decltype(std::move_if_noexcept(std::declval<Value<true>&>())),
+        Value<true>&&>);
+    static_assert(std::is_same_v<
+        decltype(std::move_if_noexcept(std::declval<Value<false>&>())),
+        const Value<false>&>);
+    std::vector<Value<true>> a;
+    std::vector<Value<false>> b;
+    a.emplace_back(7); b.emplace_back(9);
+    a.reserve(a.capacity()+1);
+    b.reserve(b.capacity()+1);
+    assert(a[0].data==7 && b[0].data==9);
+    std::cout << Value<true>::copies << ',' << Value<true>::moves
+              << '\n' << Value<false>::copies << ','
+              << Value<false>::moves << '\n';
+}
+~~~
+
+이 예제를 g++ C++17 환경에서 실행했을 때 첫 타입은 0,1 (이동), 두 번째는 1,0 (복사)가 관찰되었다. 테스트에서 표준이 명시하는 타입 반환 및 데이터 보존을 assertion으로 검증하고 구현상 실제 이동/복사 횟수는 측정값으로 취급한다. 복사 불가능하며 이동이 실패할 수 있는 타입은 재할당 시 강한 예외 보장에 예외가 발생할 수 있다.
+
+## 6. 설계 시 주의점
+
+자원 관리 클래스는 기존 vector, unique_ptr, string 등의 이동 계약을 활용하도록 기본 생성자를 선호한다. 이동 후 소유권의 중복 해제나 내부 포인터의 수명 문제를 따로 검사한다. noexcept가 실제로 참인지 확인하지 않고 붙이면 라이브러리 최적화뿐 아니라 오류 전파 방식까지 바뀔 수 있다.
 
 ## 참고 자료
 

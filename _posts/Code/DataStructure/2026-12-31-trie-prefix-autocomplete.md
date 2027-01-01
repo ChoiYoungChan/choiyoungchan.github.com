@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 03:15:00 +0900
 permalink: /data-structure/trie-prefix-autocomplete/
 ---
 
@@ -94,6 +94,51 @@ assert trie.complete("z") == []
 유니코드에서는 화면상 같은 글자가 서로 다른 코드 포인트 조합으로 표현될 수 있다. 정규화(NFC 등)를 적용할 필요가 있는지 결정하고 삽입과 조회에 같은 정책을 적용한다. 영어의 대소문자 무시 검색이라면 casefold를 검토하되 원본 표시 문자열을 별도로 유지한다.
 
 실무 자동 완성은 사전 순서뿐 아니라 검색 빈도, 권한 및 문맥을 반영할 수 있다. prefix 후보의 랭킹을 계산하는 방식과 업데이트 비용을 별도로 설계한다.
+
+
+
+![Trie 삭제 — cat · catalog — cat terminal 제거 — catalog 경로 유지](/assets/images/editorial/trie-prefix-autocomplete-deep-dive.svg)
+
+*Trie 삭제 개념도 (설명용).*
+
+## 4. 삭제 시 공통 접두사를 보존한다
+
+cat과 catalog가 같은 경로를 공유하면 cat 삭제 시 c-a-t 노드를 제거해서는 안 된다. terminal 표시를 없애고 자식도 없는 노드만 역순으로 제거한다. 아래 함수를 앞의 Node와 Trie 클래스와 함께 사용한다.
+
+~~~python
+def delete(trie, word):
+    node=trie.root
+    path=[]
+    for ch in word:
+        child=node.children.get(ch)
+        if child is None:
+            return False
+        path.append((node,ch,child))
+        node=child
+    if not node.terminal:
+        return False
+    node.terminal=False
+    for parent,ch,child in reversed(path):
+        if child.terminal or child.children:
+            break
+        del parent.children[ch]
+    return True
+
+t=Trie()
+for word in ["cat","catalog","car"]:
+    t.insert(word)
+assert delete(t,"cat")
+assert not t.contains("cat") and t.contains("catalog")
+assert t.complete("ca")==["car","catalog"]
+assert not delete(t,"cat")
+assert delete(t,"catalog") and t.complete("ca")==["car"]
+~~~
+
+공간이 중요한 시스템에서는 Python 객체와 dictionary 오버헤드가 상당할 수 있다. 변경이 적은 키 사전에서는 정렬 배열을 사용하고, 문자열 비교 O(L)의 이분 탐색으로 시작 위치를 찾아 prefix가 일치하는 후보만 열거하는 방법도 적용할 수 있다.
+
+## 5. 동접과 랭킹 설계
+
+상위 5개 후보를 빈도로 정렬하려면 결과를 모두 열거하여 sort하는 방식과 각 prefix 노드에 top-k 캐시를 저장하는 방식이 있다. 전자는 갱신이 간단하지만 긴 prefix 후보 집합에서 느릴 수 있고 후자는 RAM과 갱신 부담이 늘어난다. 권한별로 결과가 다른 경우 권한 필터링 후 top-k를 구해야 한다. Unicode NFC와 casefold는 삽입 및 검색에 동일하게 적용하고 원래 보여줄 표기와 검색용 키를 구분한다.
 
 ## 참고 자료
 

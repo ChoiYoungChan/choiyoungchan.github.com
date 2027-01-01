@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 03:15:00 +0900
 permalink: /python/python-dataclass-frozen-slots/
 ---
 
@@ -102,6 +102,69 @@ def parse_key(payload: dict) -> ProductKey:
 대량의 단순 레코드에 slots를 적용할 때는 인스턴스 수를 동일하게 생성한 후 tracemalloc과 운영체제 RSS를 함께 측정한다. 객체 하나의 sys.getsizeof만으로는 연결된 dict나 다른 객체까지 모두 포함한 실제 메모리를 알기 어렵다. 상속, 직렬화 및 동적 속성 사용 여부도 검토한다.
 
 정리하면 dataclass는 코드 반복을 줄이지만 불변성과 입력 검증, 해시 계약은 프로그램 설계에서 명시해야 한다.
+
+
+
+![불변 설정 — before: retries=2 — replace(retries=3) — after=3, before=2](/assets/images/editorial/python-dataclass-frozen-slots-deep-dive.svg)
+
+*불변 설정 개념도 (설명용).*
+
+## 6. frozen과 replace로 변경 이력을 보존한다
+
+작업 설정을 수정할 때 이전 스냅샷을 보존하면 재시도 시 어떤 옵션을 사용했는지 확인할 수 있다. dataclasses.replace는 변경한 필드로 새 객체를 생성하며 __init__과 __post_init__ 검증도 다시 수행한다.
+
+~~~python
+from dataclasses import dataclass, replace
+@dataclass(frozen=True, slots=True)
+class Policy:
+    retries: int
+    tags: tuple[str,...]
+    def __post_init__(self):
+        if type(self.retries) is not int or self.retries < 0:
+            raise ValueError("nonnegative retry count required")
+        if not isinstance(self.tags,tuple) or not all(
+                isinstance(x,str) for x in self.tags):
+            raise ValueError("tuple of strings required")
+before=Policy(2,("standard",))
+after=replace(before,retries=3,tags=before.tags+("fast",))
+assert before.retries==2 and after.retries==3
+assert len({before,after})==2
+try:
+    replace(before,retries=-1)
+except ValueError:
+    pass
+else:
+    raise AssertionError("expected validation")
+~~~
+
+단순 replace는 다른 참조형 필드들을 깊게 복사하지 않는다. 불변 컨테이너를 사용하고 생성 시 실제로 검증해 외부 입력이 어노테이션을 위반하는 경우도 차단한다.
+
+## 7. 대량 레코드에서 메모리 측정
+
+~~~python
+from dataclasses import dataclass
+import tracemalloc
+@dataclass
+class Plain:
+    x: int
+    y: int
+@dataclass(slots=True)
+class Slotted:
+    x: int
+    y: int
+def memory(cls):
+    tracemalloc.start()
+    try:
+        items=[cls(i,i+1) for i in range(10000)]
+        size=tracemalloc.get_traced_memory()[1]
+        assert len(items)==10000
+        return size
+    finally:
+        tracemalloc.stop()
+print(memory(Plain), memory(Slotted))
+~~~
+
+두 클래스에 같은 인스턴스 수를 생성하며 리스트 및 정수 비용도 포함된다. 한 Python 실행 환경에서 Plain은 약 1,511,912 bytes, Slotted는 1,188,744 bytes로 측정되었다. 실제 메모리는 Python 버전과 구조에 따라 다르므로 특정 절감 비율을 보장하지 않는다. weakref, 상속과 동적 속성의 필요성을 같이 고려한다.
 
 ## 참고 자료
 

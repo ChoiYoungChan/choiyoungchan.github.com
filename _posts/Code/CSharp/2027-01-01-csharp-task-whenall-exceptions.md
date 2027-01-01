@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:35:12 +0900
-last_modified_at: 2027-01-01 00:35:12 +0900
+last_modified_at: 2027-01-02 03:15:00 +0900
 permalink: /c-sharp/csharp-task-whenall-exceptions/
 ---
 
@@ -66,7 +66,9 @@ await는 한 예외를 전파하지만 combined.Exception을 검사하면 여러
 업무가 독립적인 경우에는 성공한 작업까지 모두 버리는 대신 개별 작업 상태를 확인하거나, 예상 가능한 실패를 결과 객체로 바꾸는 접근이 적합할 수 있다.
 
 ```csharp
-record JobResult(string Id, bool Success, string? Error);
+using System;
+using System.Net.Http;
+using System.Threading.Tasks;
 
 static async Task<JobResult> TryJob(string id, Func<Task> job)
 {
@@ -80,6 +82,8 @@ static async Task<JobResult> TryJob(string id, Func<Task> job)
         return new JobResult(id, false, ex.Message);
     }
 }
+
+record JobResult(string Id, bool Success, string? Error);
 ```
 
 이 예는 예상 가능한 네트워크 예외만 분리한다. 모든 예외를 무조건 성공 상태로 바꾸면 장애가 감춰지고 재시도할 근거도 없어질 수 있다. 취소를 일반 실패와 동일하게 처리할지 여부 역시 호출 계약을 따른다.
@@ -98,6 +102,47 @@ WhenAll은 일부 실패를 감지했다고 나머지 작업을 자동으로 취
 4. 부분 성공의 재실행 시 중복 저장이나 외부 부작용이 없는지 검증.
 
 병렬 실행에서 중요한 것은 성공률과 처리 시간 뿐 아니라 실패한 단위 작업을 식별하고 복구할 수 있는가이다.
+
+
+
+![WhenAll 상태 — A: success (8) — B: faulted — C: canceled → 전체 faulted](/assets/images/editorial/csharp-task-whenall-exceptions-deep-dive.svg)
+
+*WhenAll 상태 개념도 (설명용).*
+
+## 5. 작업마다 성공·실패·취소의 식별자를 보존한다
+
+대량의 독립적인 HTTP 요청에서 성공한 작업까지 재시도하면 중복 청구나 중복 레코드를 만들 수 있다. 다음 .NET 8 예제는 네트워크 대신 의도된 세 상태를 만들어 각각 조사한다.
+
+~~~csharp
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+var jobs = new (string Id, Task<int> Work)[] {
+    ("A", Task.FromResult(8)),
+    ("B", Task.FromException<int>(new InvalidOperationException("bad"))),
+    ("C", Task.FromCanceled<int>(new CancellationToken(true)))
+};
+Task<int[]> all = Task.WhenAll(Array.ConvertAll(jobs, j => j.Work));
+try { await all; }
+catch (Exception) {
+    foreach (var j in jobs) {
+        if (j.Work.IsCompletedSuccessfully)
+            Console.WriteLine($"{j.Id}: {j.Work.Result}");
+        else if (j.Work.IsCanceled)
+            Console.WriteLine($"{j.Id}: canceled");
+        else
+            Console.WriteLine($"{j.Id}: {j.Work.Exception}");
+    }
+}
+if (!all.IsFaulted) throw new Exception("fault should win");
+~~~
+
+A는 8, B는 bad 실패, C는 취소로 분류되고 전체 작업은 faulted이다. Task.Result는 완료 성공이 확인된 작업에서만 읽는다. 실제 시스템에서는 job ID, 시도 횟수, HTTP 상태와 시간 등을 기록하되 인증 토큰과 고객 개인정보는 로그에 남기지 않는다.
+
+## 6. 병렬 작업의 수를 제한할 때
+
+WhenAll은 작업 수를 제한하지 않는다. 1만 건을 모두 즉시 생성하는 대신 SemaphoreSlim이나 bounded channel을 활용해 서버 동시 요청 한도, 메모리, 재시도 횟수를 조절한다. 요청이 취소됐다고 서버 측 처리가 반드시 취소되지는 않으므로, 외부 부작용은 idempotency key 및 조회로 확인한다. 작업 생성 자체가 throw할 수도 있으므로 배치 조립 단계와 await 단계의 오류를 구분한다.
 
 ## 참고 자료
 

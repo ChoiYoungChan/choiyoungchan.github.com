@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 03:15:00 +0900
 permalink: /ai/embedding-cosine-vs-dot-product/
 ---
 
@@ -104,6 +104,40 @@ print(dot(normalize([1, 0]), normalize([3, 4])))
 두 번째로 질의와 문서 벡터에 동일한 모델 및 정규화 방식을 사용합니다. 모델을 바꾸면 기존 인덱스를 다시 구축해야 할 수 있습니다.
 
 마지막으로 다른 모델의 점수를 직접 비교하거나 특정 점수 이상이면 반드시 의미가 같다고 간주하지 않습니다. 실제 질문과 정답 문서를 이용한 검색 품질 평가가 필요합니다.
+
+
+
+![벡터 유사도 — (1,0) · (3,4)=3 — cosine=0.6 — L2 정규화 후 순위 일치](/assets/images/editorial/embedding-cosine-vs-dot-product-deep-dive.svg)
+
+*벡터 유사도 개념도 (설명용).*
+
+## 검색 순위를 직접 측정하기
+
+정규화 벡터 u,v라면 ||u−v||²=2−2u·v이다. 따라서 단위 벡터끼리 계산할 때 cosine 내림차순, 내적 내림차순, 유클리드 거리 오름차순은 같은 순위를 만든다. 다음은 float64 NumPy로 실험한다.
+
+~~~python
+import numpy as np
+q=np.array([1.,0.])
+docs=np.array([[1.,0.],[3.,4.],[0.,2.]])
+def unit(v):
+    n=np.linalg.norm(v,axis=-1,keepdims=True)
+    if not np.isfinite(n).all() or np.any(n==0):
+        raise ValueError("invalid vector norm")
+    return v/n
+v=unit(docs); u=unit(q)
+similarity=v@u
+dist2=((v-u)**2).sum(1)
+assert np.allclose(dist2,2-2*similarity)
+assert np.array_equal(np.argsort(-similarity),np.argsort(dist2))
+assert list(np.argsort(-docs@q))==[1,0,2]
+assert list(np.argsort(-similarity))==[0,1,2]
+~~~
+
+동점은 index 또는 외부 문서 ID 등 명시적인 정책이 필요하다. 근사 최근접(ANN) 인덱스에서 양자화나 근사 탐색을 적용하면 이론상 동일한 거리여도 실제 순위가 달라질 수 있다.
+
+## 실전 RAG 평가 기준
+
+질의 100개에 정답 문서를 라벨링하고 각 거리 함수별 top-k 결과를 같은 조건에서 비교한다. 정답이 둘 이상인 경우 Recall@k는 회수한 정답 문서 수를 전체 정답 수로 나눈다. MRR은 첫 정답 순위의 역수를 평균한다. 유사도 0.8 같은 고정 값은 모델마다 분포가 달라 일괄 사용하기 어렵다. 인덱스 거리 방식과 정규화 정책을 모델 버전과 함께 기록하고 재색인 전후에 같은 평가셋으로 확인한다.
 
 ## 참고 자료
 

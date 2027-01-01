@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2022-12-10
-last_modified_at: 2022-12-10
+last_modified_at: 2027-01-02 03:15:00 +0900
 ---
 
 ## Dictionary란?
@@ -35,7 +35,7 @@ var 오브젝트명 = new Dictionary<Key데이터형, Value데이터형>();
 ``` 
 
 ```c#
-Dictionary<Key데이터형, Value데이터형> 오브젝트명 = new Dictionary<Key데이터형, Value데이터형>()
+Dictionary<Key데이터형, Value데이터형> 오브젝트명 = new Dictionary<Key데이터형, Value데이터형>();
 ``` 
 
 ```c#
@@ -77,7 +77,7 @@ namespace test
 }
 ```
 
-####  build result
+####  출력 예시 (순서는 계약상 보장되지 않음)
 
 ```
 Export Dictionary
@@ -122,7 +122,7 @@ namespace test
 }
 ```
 
-#### build result
+#### 출력 예시 (열거 순서는 계약상 보장되지 않음)
 
 ```
 1
@@ -182,6 +182,36 @@ searching Key
 searching Value
 Dog is already exist
 ```
+
+![Dictionary 키 — SKU-A: 3 — 같은 key 조회 — 수량 갱신: 5](/assets/images/editorial/csharp-dictionary-deep-dive.svg)
+
+*Dictionary 키 개념도 (설명용).*
+
+## 4. 키 조회·갱신에서 발생하는 예외를 예방한다
+
+Dictionary의 Add는 같은 key가 이미 있으면 ArgumentException을 발생시키고 인덱서는 없던 key를 읽을 때 KeyNotFoundException을 발생시킨다. TryGetValue는 존재 여부와 값을 한 번의 조회로 반환한다. 다음 예제는 대소문자가 다른 상품 코드를 같은 SKU로 처리하는 정책을 구현한다.
+
+~~~csharp
+using System;
+using System.Collections.Generic;
+var stock = new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
+stock.Add("SKU-A", 3);
+if (!stock.TryGetValue("sku-a", out int count) || count != 3)
+    throw new Exception("lookup failed");
+stock["sku-a"] = count + 2;
+if (stock.Count != 1 || stock["SKU-A"] != 5)
+    throw new Exception("duplicate key");
+if (stock.TryGetValue("SKU-B", out _))
+    throw new Exception("unexpected item");
+Console.WriteLine(stock["SKU-A"]); // 5
+~~~
+
+키 정책을 대소문자 무시로 선택하면 SKU-A와 sku-a를 같은 식별자로 취급한다. 식별자가 대소문자를 구분하는 업무에서는 Ordinal comparer를 사용한다. 문화권별 문자 비교가 필요한 이름 검색은 별도 정책을 설계한다.
+
+## 5. 자료구조 선택과 비용
+
+키 검색은 적절한 해시 분포를 가정하면 평균 O(1), ContainsValue는 일반적으로 O(n)이다. 키 타입의 Equals와 GetHashCode가 서로 일치해야 한다. key의 비교 기준을 바꾸는 mutable 객체는 저장 이후 조회를 깨뜨릴 수 있다. 출력 순서가 중요하다면 Dictionary 열거 순서에 기대지 말고 OrderBy 또는 SortedDictionary를 사용한다. 여러 스레드에서 쓰는 경우 일반 Dictionary는 동기화 없이 사용하지 않으며, ConcurrentDictionary의 복합 작업 계약도 확인한다. [Microsoft Dictionary 문서](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2)
+
 <br><br>
 
 [Top](#){: .btn .btn--primary }{: .align-right}

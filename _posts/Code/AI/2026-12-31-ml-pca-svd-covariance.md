@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 03:15:00 +0900
 permalink: /ai/ml-pca-svd-covariance/
 ---
 
@@ -79,6 +79,47 @@ print("reconstruction SSE:", sse)
 k=1, 2, …를 바꾸며 설명 분산 비율, 재구성 오차, 실제 하위 업무의 성능을 각각 측정한다. 목적이 분류라면 validation 분류 성능도 기준에 포함한다. 이상 탐지라면 정상 데이터에서 학습한 PCA 재구성 오차가 이상 샘플과 구분되는지 검증할 수 있지만 이 또한 실제 이상 데이터로 실험해야 한다.
 
 고유벡터의 부호는 임의적이고 고유값이 같은 부분 공간에서는 기저가 유일하지 않을 수 있다. 구현 비교 시 주성분 벡터가 문자 그대로 같아야 한다고 단정하지 않는다.
+
+
+
+![PCA 투영 — 분산이 큰 방향 — 작은 결함 축 제거 — 검증 목적 성능 확인](/assets/images/editorial/ml-pca-svd-covariance-deep-dive.svg)
+
+*PCA 투영 개념도 (설명용).*
+
+## 5. 설명 분산 비율이 높은데 업무 신호를 잃는 사례
+
+온도 변화가 큰 첫 센서와 작은 결함 신호를 담은 두 번째 센서를 가정하자. 첫 차원만 남기는 PCA는 데이터 분산 대부분을 설명하지만 결함 정보를 버릴 수 있다.
+
+~~~python
+import numpy as np
+X=np.array([[-10.,-.1],[-10.,.1],[10.,-.1],[10.,.1]])
+label=(X[:,1]>0).astype(int)
+mean=X.mean(0)
+_,s,Vt=np.linalg.svd(X-mean,full_matrices=False)
+z=(X-mean)@Vt[:1].T
+ratio=s[0]**2/(s**2).sum()
+assert ratio>.999
+assert z[0,0]==z[1,0] and label[0]!=label[1]
+assert z[2,0]==z[3,0] and label[2]!=label[3]
+print(ratio)
+~~~
+
+설명 분산 비율은 약 99.99%이지만 첫 센서 방향의 투영값만으로는 각 쌍의 이상 여부를 구분할 수 없다. 분류 모델의 성능, 재구성 오차, 이상 탐지 민감도를 실제 목적에 맞춰 함께 검증해야 한다.
+
+## 6. 공분산 직접 분해와 SVD 비교
+
+~~~python
+import numpy as np
+X=np.array([[1.,3.],[2.,5.],[4.,9.]])
+Y=X-X.mean(0)
+C=Y.T@Y/(len(X)-1)
+vals,vecs=np.linalg.eigh(C)
+_,s,Vt=np.linalg.svd(Y,full_matrices=False)
+assert np.allclose(vals[::-1],s**2/(len(X)-1))
+assert np.allclose(abs(vecs[:,-1]@Vt[0]),1.)
+~~~
+
+근접한 고유값의 경우 고유벡터 하나를 비교하는 것보다 부분 공간 projection 행렬을 비교하는 편이 낫다. d가 크면 공분산 d×d를 직접 만들 때 메모리 비용이 커져 SVD나 randomized SVD를 검토한다. 매우 큰 희소 데이터는 중심화가 희소성을 없앨 수 있으므로 TruncatedSVD 등 모델의 목적과 전처리에 맞는 대안을 선택한다.
 
 ## 참고 자료
 

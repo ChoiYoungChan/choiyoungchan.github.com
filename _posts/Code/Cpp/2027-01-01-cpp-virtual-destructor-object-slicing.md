@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 01:04:57 +0900
-last_modified_at: 2027-01-01 01:04:57 +0900
+last_modified_at: 2027-01-02 03:15:00 +0900
 permalink: /cpp/cpp-virtual-destructor-object-slicing/
 ---
 
@@ -98,6 +98,52 @@ for (const auto& task : tasks) task->run();
 - 값을 받는 함수에서 기반 클래스로 복사되어 slicing이 발생하는지 확인.
 - 컬렉션의 삭제 및 이동 시 객체가 한 번만 소멸하는지 검사.
 - AddressSanitizer와 컴파일러 경고를 이용해 수명 문제를 점검하되 진단에만 의존하지 않는다.
+
+
+
+![C++ 객체 소유 — unique_ptr<Job> — move: 소유권 이전 — 소멸자 1회 실행](/assets/images/editorial/cpp-virtual-destructor-object-slicing-deep-dive.svg)
+
+*C++ 객체 소유 개념도 (설명용).*
+
+## 5. 소유권이 있는 객체와 참조의 차이를 테스트한다
+
+작업 큐에서 파생 클래스의 파일 핸들 같은 리소스는 정확히 한 번만 정리되어야 한다. 출력 문자열뿐 아니라 정리 횟수를 검증하면 회귀 테스트에 활용할 수 있다.
+
+~~~cpp
+#include <cassert>
+#include <memory>
+#include <vector>
+
+struct Job {
+    virtual ~Job()=default;
+    virtual int execute() const=0;
+};
+struct ImportJob final : Job {
+    int& destroyed;
+    explicit ImportJob(int& d):destroyed(d){}
+    ~ImportJob() override { ++destroyed; }
+    int execute() const override { return 42; }
+};
+int main() {
+    int count=0;
+    {
+        std::vector<std::unique_ptr<Job>> jobs;
+        jobs.push_back(std::make_unique<ImportJob>(count));
+        assert(jobs[0]->execute()==42);
+        auto handle=std::move(jobs[0]);
+        assert(!jobs[0] && handle->execute()==42);
+        jobs.clear();
+        assert(count==0);
+    }
+    assert(count==1);
+}
+~~~
+
+unique_ptr을 이동하면 원소의 소유권만 바뀐다. jobs.clear는 빈 unique_ptr을 제거하며 handle 소멸 시 실제 파생 객체가 정리된다. 객체 자체를 동적으로 복제하는 기능이 필요하면 각 파생 타입이 자신의 동적 타입을 보존하는 virtual clone을 구현할 수 있다.
+
+## 6. 인터페이스의 삭제 계약
+
+공개 가상 소멸자와 보호 비가상 소멸자의 차이는 기반 포인터 삭제 허용 여부다. 다형적 소유 컨테이너는 보통 전자를 선택한다. 소유권이 없는 레퍼런스 컬렉션은 참조 대상의 수명이 모든 사용보다 길어야 한다. 값 의미론이 필요한 경우 std::variant처럼 타입 집합을 명시할 수 있는 대안을 평가하자.
 
 ## 참고 자료
 

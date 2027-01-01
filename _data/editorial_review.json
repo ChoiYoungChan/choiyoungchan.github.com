@@ -1972,6 +1972,96 @@
       "path": "_posts/Code/CSharp/2026-12-31-csharp-async-enumerable-streaming.md",
       "reviewed": "2027-01-02",
       "validation": "C# async iterator reviewed; .NET runtime unavailable; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Code/CSharp/2027-01-01-csharp-task-whenall-exceptions.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# three-state example reviewed; .NET not available; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-dl-adamw-decoupled-weight-decay.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python first-step and decay-product formula tested; PyTorch unexecuted; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-dl-batchnorm-layernorm-normalization-axes.md",
+      "reviewed": "2027-01-02",
+      "validation": "NumPy normalization axes and batch influence assertions passed; PyTorch unexecuted; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/Cpp/2027-01-01-cpp-virtual-destructor-object-slicing.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 polymorphic ownership/destruction compiled and ran; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Unity/coding/2023-02-15-serializefield.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity 2022.3 official serialization rules; Unity runtime unavailable; original SVG XML valid"
+    },
+    {
+      "path": "_posts/UE4/coding/2022-12-13-log.md",
+      "reviewed": "2027-01-02",
+      "validation": "UE4 logging corrected; Epic docs, 2 original image URLs HTTP200; UE unavailable; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/CSharp/2022-12-10-dictionary.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# Dictionary example reviewed; .NET unavailable; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-22-lambda.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python closure and tuple sorting assertions passed; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/Cpp/2026-12-31-cpp-move-noexcept-vector.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 traits and relocation compiled; counts 0,1 versus 1,0; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/python/2026-12-31-python-dataclass-frozen-slots.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python frozen replace and memory test executed; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-ml-pca-svd-covariance.md",
+      "reviewed": "2027-01-02",
+      "validation": "NumPy PCA low-variance signal counterexample and SVD comparison passed; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-embedding-cosine-vs-dot-product.md",
+      "reviewed": "2027-01-02",
+      "validation": "NumPy ranking equivalence assertions passed; original SVG XML valid"
+    },
+    {
+      "path": "_posts/UE4/coding/2023-10-25-bindaction.md",
+      "reviewed": "2027-01-02",
+      "validation": "invalid self-inheritance and continuous launch example replaced; UE4.27 docs, runtime unavailable; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-llm-kv-cache-prefill-decode-memory.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python cache-budget assertions passed; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2026-12-31-trie-prefix-autocomplete.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python trie insertion, autocomplete, deletion assertions passed; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2026-12-31-union-find-path-compression.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python Kruskal plus DSU 1000 BFS comparison assertions passed; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-20-module.md",
+      "reviewed": "2027-01-02",
+      "validation": "isolated Python module CLI and import test passed; pip install command illustrative; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2026-12-31-parametric-search-minimum-capacity.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python independent exhaustive partitions compared 200 seeded cases; original SVG XML valid"
     }
   ]
 }

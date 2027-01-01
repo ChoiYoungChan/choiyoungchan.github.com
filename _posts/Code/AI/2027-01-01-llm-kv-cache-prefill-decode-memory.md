@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 01:01:13 +0900
-last_modified_at: 2027-01-01 01:01:13 +0900
+last_modified_at: 2027-01-02 03:15:00 +0900
 permalink: /ai/llm-kv-cache-prefill-decode-memory/
 ---
 
@@ -66,6 +66,38 @@ cache가 있다고 decode 비용이 시퀀스 길이와 무관해지는 것은 �
 Cache 양자화, sliding-window attention, paged cache 등은 서로 다른 비용 절감 전략이다. 실제 토큰 보존 범위나 수치 정밀도를 변경하는 방식은 모델 품질에 영향을 줄 수 있기에 운영 요구에 맞는 검증이 필요하다.
 
 GPU 메모리 추정은 단위 GiB와 GB를 구분한다. 컨텍스트 상한, 동시 요청, 생성 길이를 함께 고려하여 메모리 부족을 예방하고 실제 추론 서버에서 관측값을 대조한다.
+
+
+
+![KV Cache 예산 — 128 KiB / token — 5120 tokens / 요청 — 8 요청 = 5 GiB](/assets/images/editorial/llm-kv-cache-prefill-decode-memory-deep-dive.svg)
+
+*KV Cache 예산 개념도 (설명용).*
+
+## 5. 동시 요청 예산으로부터 허용 컨텍스트 길이를 계산한다
+
+32 레이어, 8 KV head, 128 head dim, FP16 cache에서는 토큰당 2×32×8×128×2=131,072 bytes = 128 KiB이다. 프롬프트 4096 토큰, 최대 생성 1024 토큰이라면 한 요청 0.625 GiB이며 8개가 동시에 최대 길이에 도달하면 이론상 5 GiB가 필요하다.
+
+~~~python
+def max_tokens(cache_budget_gib, layers, heads, dim, elem_bytes):
+    return int(cache_budget_gib*1024**3)//(2*layers*heads*dim*elem_bytes)
+budget=max_tokens(5,32,8,128,2)
+assert budget==40960
+assert budget//8==5120
+print(budget)
+~~~
+
+이는 전체 cache에 실제 할당 가능한 5GiB라는 가정의 계산 예시다. GPU의 총 VRAM을 그대로 넣으면 가중치와 중간 활성값이 빠지므로 과대평가한다. paged cache는 블록 단위 반올림과 메타데이터가 추가되고, 길이가 서로 다른 요청의 합계 S_i가 정적 padding 전체 길이와 다를 수 있다.
+
+## 6. 성능 실험의 기록 단위
+
+| 조건 | 기록할 지표 |
+| --- | --- |
+| Prompt 512→4096 | TTFT, prefill peak memory |
+| 같은 prompt에서 생성 128→1024 | Decode tokens/s, 총 latency |
+| 동시 요청 1→8 | 각 요청 p95, 총 tokens/s, OOM |
+| GQA/MHA 서로 다른 모델 | KV head 수·품질·모델 크기를 함께 표기 |
+
+일반적으로 prefill은 많은 행렬 연산을 활용하고 decode는 매 단계 cache 접근을 반복한다. 다만 GPU·배치·커널 구현마다 병목은 달라지므로 항상 메모리 대역폭만 병목이라고 단정하지 않는다. 토큰 admission 제어로 최대 생성 길이까지 예산을 예약하면 동시 요청이 갑자기 메모리 한도를 초과하는 상황을 줄일 수 있으며, 예약은 실제 종료 시 반환한다.
 
 ## 참고 자료
 

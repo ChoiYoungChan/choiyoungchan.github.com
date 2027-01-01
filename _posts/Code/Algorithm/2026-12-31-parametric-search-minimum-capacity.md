@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 03:15:00 +0900
 permalink: /algorithm/parametric-search-minimum-capacity/
 ---
 
@@ -78,6 +78,58 @@ mid가 가능하면 정답은 mid 이하이므로 high=mid, 불가능하면 정�
 ## 4. 검증 방법
 
 작은 배열에 대해 가능한 모든 정수 용량을 최솟값부터 총합까지 검사하여 첫 feasible 결과와 이분 탐색 결과를 대조한다. 단일 상품, 모든 상품 무게 동일, 목표 일수가 상품 수보다 큰 경우를 포함한다. 데이터 범위가 큰 경우 정수 오버플로를 피하도록 합산과 mid 계산 방식도 확인한다.
+
+
+
+![용량 이분 탐색 — low=5 · high=15 — feasible(mid) — 최소 6: [1,2,3] [4] [5]](/assets/images/editorial/parametric-search-minimum-capacity-deep-dive.svg)
+
+*용량 이분 탐색 개념도 (설명용).*
+
+## 5. 최소 용량에서 실제 하루별 배치를 복원한다
+
+용량 숫자만으로는 작업자가 일정을 실행할 수 없다. 구한 최소 용량으로 순서를 유지하여 각 날짜별 상품 목록을 구성한다.
+
+~~~python
+def plan(weights,days):
+    cap=minimum_capacity(weights,days)
+    groups=[[]]
+    current=0
+    for w in weights:
+        if current+w>cap:
+            groups.append([])
+            current=0
+        groups[-1].append(w)
+        current+=w
+    assert len(groups)<=days
+    assert all(sum(g)<=cap for g in groups)
+    return cap,groups
+
+assert plan([1,2,3,4,5],3)==(6,[[1,2,3],[4],[5]])
+assert plan([2,8,4],5)==(8,[[2],[8],[4]])
+~~~
+
+조건이 정확히 D일 운행이 아니라 D일 이내라는 점을 구분한다. 위의 두 번째 입력처럼 상품보다 날짜가 많으면 빈 날짜가 생겨도 조건을 만족한다. 반드시 매일 운행해야 한다면 빈 날짜를 허용할지, 하나의 상품을 분할할 수 있는지 정책을 재정의한다.
+
+## 6. 작은 문제의 모든 분할을 검사한다
+
+~~~python
+import itertools,random
+def exhaustive(weights,days):
+    best=sum(weights)
+    for cuts in range(min(days-1,len(weights)-1)+1):
+        for split in itertools.combinations(range(1,len(weights)),cuts):
+            b=(0,)+split+(len(weights),)
+            best=min(best,max(sum(weights[i:j])
+                for i,j in zip(b,b[1:])))
+    return best
+rng=random.Random(14)
+for _ in range(200):
+    values=[rng.randint(1,10) for _ in range(rng.randint(1,8))]
+    days=rng.randint(1,10)
+    assert minimum_capacity(values,days)==exhaustive(values,days)
+~~~
+
+단순 그리디와 동일한 로직을 참조 구현으로 사용하면 같은 버그를 놓칠 수 있다. 여기서는 모든 가능한 분할을 독립적으로 열거해 정답을 대조한다. 실제 차량·상품에는 부피, 적재 방식, 시간 창, 여러 운전자의 일정 등 추가 제약이 존재한다. 그런 조건이 들어가면 predicate 단조성과 그리디 최적성이 유지되는지 먼저 증명해야 한다.
 
 ## 참고 자료
 
