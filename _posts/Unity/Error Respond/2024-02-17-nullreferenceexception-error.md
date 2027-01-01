@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-02-17
-last_modified_at: 2024-02-17
+last_modified_at: 2027-01-02 03:40:00 +0900
 ---
 
 ## NullReferenceException 개요
@@ -30,14 +30,14 @@ last_modified_at: 2024-02-17
 
   [예시]
   ```C#
-  MyClass myObject; // 객체 선언만 하고 초기화하지 않음
+  MyClass myObject = null; // null로 초기화
 
   myObject.MyMethod(); // NullReferenceException 발생!
   ```
 
   [해결]
   ```C#
-  MyClass myObject = new MyClass(); // 객체 생성 및 초기화
+  MyClass myObject = new MyClass(); // 일반 C# 클래스 초기화
 
   myObject.MyMethod(); // 정상 작동
   ```
@@ -77,29 +77,10 @@ last_modified_at: 2024-02-17
 * Unity에서 Access할 객체를 찾지 못한 경우
   Find를 포함하여 다른 Object에 Access할 때 해당 Object를 찾지 못하는 경우에 NullReferenceException이 발생 할 수 있습니다.<br> 
 
-  [예시]
-  ```C#
-  string FindName(int id)
-  {
-      // ... 특정 조건에서 null 반환 가능 ...
-      return null; 
-  }
-
-  string name = FindName(123);
-  int nameLength = name.Length; // name이 null이면 NullReferenceException 발생!
-  ```
-
-  [해결]
-  ```C#
-  string name = FindName(123);
-  if (name != null)
-  {
-      int nameLength = name.Length; // 안전하게 사용
-  }
-  ```
+  오브젝트 이름 검색이 실패하면 null을 반환할 수 있으므로 가능한 Inspector 참조나 TryGetComponent를 사용합니다.
 
  * 리플렉션 사용 시 잘못된 멤버 접근 <br>
-  리플렉션을 사용하여 객체의 멤버에 동적으로 접근할 때, 존재하지 않는 멤버에 접근하려고 하면 예외가 발생할 수 있습니다.
+  리플렉션을 사용하여 객체의 멤버에 동적으로 접근할 때, GetMethod 등이 반환한 null을 역참조하면 예외가 발생할 수 있습니다.
     * 설명: 리플렉션은 런타임에 타입 정보를 분석하고 조작하는 기능으로, 잘못 사용하면 예외를 발생시킬 수 있습니다.
     * 해결: 리플렉션을 사용할 때는 멤버의 존재 여부를 확인하는 등 주의를 기울여야 합니다.
 
@@ -124,5 +105,43 @@ last_modified_at: 2024-02-17
 * 단위 테스트: 코드의 각 부분을 테스트하여 오류를 조기에 발견합니다.
 
 <br>
+
+![누락된 참조와 파괴된 Unity 객체를 초기화 시점 및 생명주기로 구분한다.](/assets/images/editorial/error-respond-nullreferenceexception-error-deep-dive.svg)
+
+*누락된 참조와 파괴된 Unity 객체를 초기화 시점 및 생명주기로 구분한다.*
+
+## Unity에서 실제로 조사하는 순서
+
+Console의 스택 트레이스에서 가장 위에 있는 사용자 스크립트와 행 번호를 찾는다. a.b.c 형태는 한 줄에서 여러 참조를 역참조하므로 단계별로 쪼개 어떤 값이 null인지 확인한다. Prefab을 생성한 경우 Inspector에 연결된 씬 객체가 있는지, Initialize가 Awake/Start 중 언제 호출되는지 살핀다.
+
+~~~csharp
+using UnityEngine;
+[RequireComponent(typeof(Rigidbody))]
+public class Mover : MonoBehaviour
+{
+    private Rigidbody body;
+    void Awake()
+    {
+        if (!TryGetComponent(out body))
+        {
+            Debug.LogError("Rigidbody missing", this);
+            enabled = false;
+        }
+    }
+    void FixedUpdate()
+    {
+        if (body == null) return;
+        body.AddForce(Vector3.forward);
+    }
+}
+~~~
+
+UnityEngine.Object의 == null은 네이티브 객체가 파괴된 상태도 감지한다. 일반 C# 참조 비교와 다르며 ?. 또는 ?? 연산자는 Unity의 오버로드 된 비교를 호출하지 않는다. 씬 교체로 파괴된 컴포넌트는 OnDisable에서 이벤트를 해제하고 필요한 시점에 새로운 참조를 연결한다. MonoBehaviour는 new로 생성하지 않고 AddComponent 또는 Instantiate를 사용한다.
+
+선택적 컴포넌트는 null일 때 기능을 건너뛰어도 되지만 필수 컴포넌트라면 Awake에서 명확한 오류와 함께 해당 동작을 중지하는 편이 좋다. 무작정 모든 줄에 null 체크를 넣으면 결함이 가려져 잘못된 게임 상태가 계속될 수 있다.
+
+- [Unity Object equality](https://docs.unity3d.com/ScriptReference/Object-operator_eq.html)
+- [Unity TryGetComponent](https://docs.unity3d.com/ScriptReference/Component.TryGetComponent.html)
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

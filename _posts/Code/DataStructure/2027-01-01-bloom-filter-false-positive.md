@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:44:13 +0900
-last_modified_at: 2027-01-01 00:44:13 +0900
+last_modified_at: 2027-01-02 03:40:00 +0900
 permalink: /data-structure/bloom-filter-false-positive/
 ---
 
@@ -86,6 +86,31 @@ print("empirical FPR:", false_positives / 10000)
 대규모 캐시에서 key가 확실히 없는 경우 비싼 저장소 조회를 생략하고, 있을 수 있는 경우 정확한 저장소를 확인하는 데 유용할 수 있다. 권한 부여나 결제 처리처럼 반드시 정확한 결정을 요구하는 작업을 Bloom Filter의 양성 결과만으로 실행해서는 안 된다.
 
 삽입한 데이터에서는 false negative가 없는지 확인하고, 별도 미삽입 데이터로 false positive 비율을 측정한다. 메모리 크기와 해시 비용도 함께 비교한다.
+
+
+![Bloom filter의 양성은 존재 가능성이지 확정이 아니다.](/assets/images/editorial/datastructure-bloom-filter-false-positive-deep-dive.svg)
+
+*Bloom filter의 양성은 존재 가능성이지 확정이 아니다.*
+
+## 5. 용량 초과 실험과 비용 평가
+
+같은 필터에 설계 용량 대비 50%, 100%, 200%를 삽입하고 별도 10,000개의 미등록 키로 측정한다. 위 클래스 선언에 이어 실행한다.
+
+~~~python
+for count in [500, 1000, 2000]:
+    f = Bloom(1000, .01)
+    for i in range(count):
+        f.add(f"stored-{i}")
+    assert all(f.maybe_contains(f"stored-{i}") for i in range(count))
+    actual = sum(f.maybe_contains(f"probe-{i}") for i in range(10000))/10000
+    estimate = (1-math.exp(-f.k*count/f.m))**f.k
+    occupancy = sum(v.bit_count() for v in f.bits)/f.m
+    print(count, round(actual,4), round(estimate,4), round(occupancy,3))
+~~~
+
+이론적으로 1,000개에 1%를 목표로 하면 약 9,586bit, 즉 바이트 배열 약 1,199B와 해시 위치 7개가 필요하다. 실제 구성에서는 파이썬 객체, 해시 라이브러리 비용도 있다. 두 배 적재 시 이론 오탐율은 약 15.74%까지 상승한다. 고정 seed가 필요 없는 위 문자열 해시 예제에서는 500/1,000/2,000개 적재 후 10,000개 미등록 키의 오탐이 각각 0.03%, 0.98%, 15.39%로 측정됐다. 점유율이 예상보다 높으면 필터를 원본 키에서 재생성하는 시점과 새 필터 교체 시의 동시 쓰기를 설계해야 한다.
+
+요청 중 실제 존재하지 않는 비율이 90%, 오탐이 1%라고 가정하면 원본 저장소 조회를 약 89.1% 생략할 수 있다(비존재 90% × 99%). 실제 속도 개선은 해시 계산 및 네트워크 왕복 시간을 포함해 측정한다. 필터가 원본 저장소와 동기화되지 않으면 최근 삽입을 잘못 거부할 수 있으므로 부정 결과로 쓰기/조회 자체를 생략할 때 업데이트 순서를 명확히 한다.
 
 ## 참고 자료
 

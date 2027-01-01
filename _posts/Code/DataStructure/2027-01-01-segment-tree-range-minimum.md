@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:12:06 +0900
-last_modified_at: 2027-01-01 00:12:06 +0900
+last_modified_at: 2027-01-02 03:40:00 +0900
 permalink: /data-structure/segment-tree-range-minimum/
 ---
 
@@ -90,6 +90,34 @@ leaf 수는 n 이상이면서 2n 미만의 2의 제곱이다. 트리 구성은 O
 무작위 배열을 만든 뒤 한 원소를 수정할 때마다 여러 구간의 min(a[l:r])와 query 결과를 비교한다. 첫·마지막 요소와 빈 구간, 길이가 2의 제곱이 아닌 사례도 포함한다.
 
 점 갱신만 필요한 경우 이 구조로 충분하지만 구간 전체에 값을 더하거나 대입하려면 lazy propagation 등 추가 기법이 필요하다. 정적 최솟값 조회만 있는 경우에는 sparse table도 고려할 수 있다.
+
+
+![배열의 한 값이 변할 때 해당 leaf에서 root까지만 갱신한다.](/assets/images/editorial/datastructure-segment-tree-range-minimum-deep-dive.svg)
+
+*배열의 한 값이 변할 때 해당 leaf에서 root까지만 갱신한다.*
+
+## 4. 무작위 비교 테스트와 실제 쿼리 선택
+
+트리 구현의 버그는 2의 제곱이 아닌 크기에서 자주 발생한다. 다음은 표준 라이브러리만 사용해 작은 배열에서 질의 결과를 직접 비교하는 검증이다. 위 MinTree 선언에 이어 실행한다.
+
+~~~python
+import random
+rng = random.Random(31)
+for n in [1, 3, 5, 8, 17, 63]:
+    a = [rng.randint(-9, 9) for _ in range(n)]
+    tree = MinTree(a)
+    for _ in range(200):
+        i = rng.randrange(n)
+        a[i] = rng.randint(-100,100)
+        tree.update(i,a[i])
+        l,r = sorted(rng.choices(range(n+1), k=2))
+        assert tree.query(l,r) == min(a[l:r], default=inf)
+print("1200 comparisons passed")
+~~~
+
+n=1,000,000에서 트리 깊이는 약 20이다. 넓은 구간 질의는 최대 약 40개 노드 집계로 처리할 수 있지만, 직접 최솟값 탐색은 최악 1,000,000개 값을 확인한다. 점 갱신 자체는 배열에서 O(1), 트리에서는 O(log n)이다. 하지만 질의가 희소하고 변경이 거의 없다면 배열 자체가 더 단순하고 작다. sparse table은 정적 배열에서 O(n log n) 전처리 후 min O(1), Fenwick tree는 prefix 합에 효율적이지만 일반적인 임의 구간 min 및 값 증가·감소를 모두 처리하기 어렵다.
+
+입력에 NaN이 들어가면 min의 비교 순서에 따라 예상과 다른 결과를 얻을 수 있다. 센서 결측치는 None 등의 별도 표현으로 필터링하거나 결측치 자체를 별도 집계하는 정책을 선택한다. 동시에 여러 작성자가 트리를 수정할 때는 원자적인 전체 질의 스냅샷이나 잠금이 필요하다.
 
 ## 참고 자료
 

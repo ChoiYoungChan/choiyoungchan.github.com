@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 03:40:00 +0900
 permalink: /design-pattern/specification-pattern-business-rules/
 ---
 
@@ -87,6 +87,32 @@ if (selected.Length != 1 || selected[0].Sku != "A")
 - 같은 정책을 적용한 조회 결과와 업무 처리 결과의 일치.
 
 조회 시점에 통과한 조건이 실행 시점에도 유지된다는 보장은 없다. 재고 할당과 같은 경쟁 상태가 있는 작업은 별도의 트랜잭션 및 동시성 제어가 필요하다.
+
+
+![독립 업무 조건을 이름 있는 규칙으로 합성한다.](/assets/images/editorial/designpattern-specification-pattern-business-rules-deep-dive.svg)
+
+*독립 업무 조건을 이름 있는 규칙으로 합성한다.*
+
+## 5. 거절 사유를 잃지 않는 규칙 설계
+
+고객이 주문할 수 없을 때 단순 false는 UI에서 무슨 이유로 거절됐는지 설명하기 어렵다. 조건별로 식별자를 부여하고 평가 결과를 목록으로 수집하면 고객 안내와 업무 테스트에 활용할 수 있다.
+
+~~~csharp
+var rules = new (string Id, Spec<StockItem> Rule)[]
+{
+    ("OUT_OF_STOCK", new(x => x.Stock > 0)),
+    ("PRICE_LIMIT", new(x => x.Price <= 100m))
+};
+var item = new StockItem("D", 0, 130m);
+var reasons = rules.Where(x => !x.Rule.IsSatisfiedBy(item))
+                   .Select(x => x.Id).ToArray();
+if (!reasons.SequenceEqual(new[] {"OUT_OF_STOCK", "PRICE_LIMIT"}))
+    throw new Exception("reason mismatch");
+~~~
+
+이 코드는 모든 거절 이유를 모으므로 And로 연결한 조건의 단락 평가와는 다르다. 외부 API 호출이 있는 규칙을 무조건 모두 실행하면 비용 및 지연이 증가한다. 재고 가격 조회는 한 번 가져와 불변 입력 값으로 규칙 평가를 수행하고, 실제 주문을 확정할 때 조건부 UPDATE 또는 트랜잭션으로 재고를 다시 검증해야 한다.
+
+규칙 정의와 DB 조회식의 의미가 다를 수 있으므로 EF Core를 사용한다면 실제 생성 SQL을 검증한다. Expression 트리 합성에서는 두 lambda의 parameter identity를 동일하게 교체해야 한다. Compile()을 호출하여 delegate로 변경하면 DB가 번역하지 못하는 사례가 있으므로 번역 가능성과 메모리 내 테스트를 분리한다.
 
 ## 참고 자료
 

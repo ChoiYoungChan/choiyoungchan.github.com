@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 01:43:20 +0900
-last_modified_at: 2027-01-01 01:43:20 +0900
+last_modified_at: 2027-01-02 03:40:00 +0900
 permalink: /python/python-structured-logging-correlation-id/
 ---
 
@@ -93,6 +93,39 @@ ID는 외부 입력을 그대로 무제한 로그에 넣기보다 길이와 형�
 ## 4. 검증
 
 async 요청 두 개를 동시에 실행하고 각각의 started·completed 이벤트가 올바른 ID를 포함하는지 검사한다. 예외 경로에도 동일한 ID가 기록되며 context.reset이 실행되는지 확인한다. contextvars 값이 다른 프로세스나 명시적 스레드 풀로 자동 전달된다고 가정하지 않는다. 작업 큐 및 서비스 호출 경계를 지나갈 때는 필요한 추적 정보를 명시적으로 전달한다.
+
+
+![비동기 태스크마다 식별자를 유지하고 로그 핸들러에서 읽는다.](/assets/images/editorial/python-python-structured-logging-correlation-id-deep-dive.svg)
+
+*비동기 태스크마다 식별자를 유지하고 로그 핸들러에서 읽는다.*
+
+## 5. 실제 동시 실행 중 식별자가 섞이지 않는지 테스트
+
+로그를 문자열로 저장한 후 JSON으로 파싱하면 단순히 출력 순서를 보는 대신 각 요청의 이벤트 수와 순서를 검증할 수 있다. 위 예제의 main() 실행 부분 대신 다음 코드를 실행한다.
+
+~~~python
+import io
+from collections import defaultdict
+
+stream = io.StringIO()
+handler.setStream(stream)
+asyncio.run(main())
+events = defaultdict(list)
+for line in stream.getvalue().splitlines():
+    record = json.loads(line)
+    events[record["request_id"]].append(record["message"])
+assert dict(events) == {
+    "req-001": ["started", "completed"],
+    "req-002": ["started", "completed"],
+}
+assert request_id.get() == "-"
+~~~
+
+한 요청의 실패가 다른 요청의 ID를 덮는지 확인하려면 sleep 뒤 예외를 발생시키고 gather(return_exceptions=True)로 테스트한다. request_id.reset(token)은 try/finally 안에 있어야 한다. create_task는 생성 당시 context를 복사하므로 요청이 끝난 뒤에도 계속 동작하는 백그라운드 태스크는 별도의 작업 ID를 갖도록 생성한다.
+
+## 6. 상관 ID와 분산 추적 ID를 구분한다
+
+예를 들어 주문 저장 15ms, 외부 결제 확인 320ms, 응답 직렬화 3ms가 한 trace에 속한다면 총 지연 338ms 중 결제가 약 95%를 차지한다. duration_ms는 벽시계가 조정되는 경우를 피하기 위해 time.perf_counter()의 차이로 측정한다. correlation_id는 업무 요청을 묶고, span_id는 각 단계의 부모/자식 관계를 나타낸다. 재시도가 여러 번 발생했다면 같은 trace에서 서로 다른 attempt_id를 남겨 정상 1회 처리와 재시도를 구분한다. 추적 ID를 사용자 인증 식별자로 사용하지 않는다.
 
 ## 참고 자료
 

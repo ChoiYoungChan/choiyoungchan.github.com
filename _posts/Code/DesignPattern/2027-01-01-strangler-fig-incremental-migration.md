@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:48:17 +0900
-last_modified_at: 2027-01-01 00:48:17 +0900
+last_modified_at: 2027-01-02 03:40:00 +0900
 permalink: /design-pattern/strangler-fig-incremental-migration/
 ---
 
@@ -67,6 +67,34 @@ Shadow traffic으로 신규 조회 구현을 비교할 수 있지만 결제나 �
 ## 4. 언제 적절하지 않은가?
 
 작은 애플리케이션에서 기능과 사용자 데이터가 적고 호환성 검증이 간단하다면 한 번의 교체가 더 경제적일 수 있다. 반대로 경계 정의가 지나치게 잘게 쪼개지면 라우터, 네트워크 및 운영 복잡도가 늘어난다. 점진적 이전의 종료 조건과 각 모듈의 책임을 명확히 정의한다.
+
+
+![기능 단위 라우팅을 바꾸되 쓰기 책임은 명확히 유지한다.](/assets/images/editorial/designpattern-strangler-fig-incremental-migration-deep-dive.svg)
+
+*기능 단위 라우팅을 바꾸되 쓰기 책임은 명확히 유지한다.*
+
+## 5. 보고서 API를 이전하는 구체적인 사례
+
+가상의 일일 매출 보고서를 기존 서버에서 신규 서비스로 옮긴다고 하자. 초기 단계에서는 구버전이 주문 DB를 계속 소유하며 신규 서비스는 조회만 수행한다. 기준 데이터 1,000건 중 환불 40건과 경계일자 20건을 포함해 두 구현의 총매출, 세금, 환불액, 통화 단위, 정렬을 비교한다.
+
+~~~python
+from decimal import Decimal
+def legacy_total(rows):
+    return sum((Decimal(r["amount"]) for r in rows if r["paid"]), Decimal(0))
+def new_total(rows):
+    amounts = [Decimal(row["amount"]) for row in rows if row["paid"]]
+    return sum(amounts, Decimal("0"))
+fixtures = [
+    {"paid": True, "amount":"10.50"},
+    {"paid": False, "amount":"200"},
+    {"paid":True,"amount":"-2.00"},
+]
+assert new_total(fixtures) == legacy_total(fixtures) == Decimal("8.50")
+~~~
+
+실제 비교에선 기존 응답을 계약으로 정리하고 새 구현은 독립적으로 작성한다. 위 코드는 총액이라는 단일 계약을 어떻게 검증하는지 보여주는 최소 사례일 뿐이다. 오류율 기준을 이전 대비 +0.2%p, p95 지연 +20%로 정의하고 신규 경로 적용 후 관찰한다는 식으로 사전에 측정 방법을 정할 수 있다. 트래픽이 적으면 몇 분의 결과만으로 성공을 확정하지 않는다.
+
+데이터베이스 스키마는 expand → migrate → contract로 바꾼다. 새 컬럼을 먼저 추가하고 두 버전이 읽을 수 있는 기간을 거친 뒤 데이터를 보정하고, 구버전과 롤백 경로가 필요 없어진 시점에 오래된 컬럼을 제거한다. 작업 완료 조건에는 옛 경로 호출 0건, 데이터 교차 검증, 장애 복구 연습과 운영 문서가 포함된다.
 
 ## 참고 자료
 

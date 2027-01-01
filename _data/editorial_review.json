@@ -2062,6 +2062,81 @@
       "path": "_posts/Code/Algorithm/2026-12-31-parametric-search-minimum-capacity.md",
       "reviewed": "2027-01-02",
       "validation": "Python independent exhaustive partitions compared 200 seeded cases; original SVG XML valid"
+    },
+    {
+      "path": "_posts/Code/python/2027-01-01-python-structured-logging-correlation-id.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python concurrent JSON assertions passed; original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/CSharp/2024-09-11-substring.md",
+      "reviewed": "2027-01-02",
+      "validation": "Microsoft API contract corrected, C# snippets statically reviewed (runtime unavailable); original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/AI/2024-03-21-deep-learning.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python gradient descent passed; three original images HTTP200; original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/Cpp/2024-12-04-forward.md",
+      "reviewed": "2027-01-02",
+      "validation": "two C++17 compile/run tests passed; original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2027-01-01-segment-tree-range-minimum.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 1200 direct range comparisons passed; original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2026-12-31-bellman-ford-negative-cycle.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python affected-vertex assertion passed; original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2027-01-01-strangler-fig-incremental-migration.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python total reconciliation passed; original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2027-01-01-template-method-fixed-workflow.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# contract cases statically reviewed (runtime unavailable); original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Unity/Error Respond/2024-02-17-nullreferenceexception-error.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity official APIs verified, runtime unavailable; original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/AI/2026-12-31-llm-lora-low-rank-adaptation.md",
+      "reviewed": "2027-01-02",
+      "validation": "NumPy matrix equivalence passed; PyTorch runtime unavailable; original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/python/2027-01-01-python-atomic-file-save-os-replace.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python mocked replace failure and cleanup passed; original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2027-01-01-bloom-filter-false-positive.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 3 capacities + 30,000 absent-key queries; observed rates 0.0003,0.0098,0.1539; original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-dl-knowledge-distillation-temperature-kl.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python softmax KL checks passed; PyTorch runtime unavailable; original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2026-12-31-specification-pattern-business-rules.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# decision-reason examples statically reviewed (runtime unavailable); original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
+    },
+    {
+      "path": "_posts/Code/CSharp/2023-04-05-readonly.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# readonly/defensive copy statically reviewed (runtime unavailable); original intent/URL preserved; new SVG XML validated; EN/JA synchronization deferred"
     }
   ]
 }

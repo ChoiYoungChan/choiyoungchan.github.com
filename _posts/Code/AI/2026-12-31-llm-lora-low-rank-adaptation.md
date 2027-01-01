@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 03:40:00 +0900
 permalink: /ai/llm-lora-low-rank-adaptation/
 ---
 
@@ -88,6 +88,33 @@ QLoRA는 양자화 표현으로 사전학습 가중치를 저장하면서 LoRA�
 rank 4, 8, 16과 대상 모듈 조합을 바꾸어 검증 성능, 학습 메모리 최고점, 파일 크기 및 추론 속도를 비교한다. adapter의 학습률과 alpha도 함께 기록한다. 목표 데이터의 성능만 평가하지 않고 원래 모형의 중요한 기능이 얼마나 유지되는지도 검증한다.
 
 병합 시에는 원본 모델 버전, 어댑터 구성과 dtype이 일치해야 한다. 작은 출력 차이는 부동소수점 반올림에서 발생할 수 있고 양자화 모델에서는 병합·재양자화 방식에 따라 결과가 달라질 수 있다.
+
+
+![동결한 큰 행렬 대신 두 작은 어댑터 행렬을 학습한다.](/assets/images/editorial/ai-llm-lora-low-rank-adaptation-deep-dive.svg)
+
+*동결한 큰 행렬 대신 두 작은 어댑터 행렬을 학습한다.*
+
+## 4. 행렬 크기와 학습 메모리의 구체적인 계산
+
+FP16 가중치 16,777,216개는 32MiB, rank=8 어댑터 65,536개는 128KiB이다. Adam의 FP32 1차/2차 모멘트를 따로 저장한다고 가정하면 전체 파라미터에는 128MiB, 어댑터에만 적용하면 512KiB가 필요하다. 이는 해당 선형층의 예시이며 실제 학습 전체에는 활성값, 기울기, master weight, 통신 버퍼가 포함된다.
+
+PyTorch가 없는 환경에서도 NumPy로 병합의 수학적 의미를 검증할 수 있다.
+
+~~~python
+import numpy as np
+rng = np.random.default_rng(9)
+W = rng.normal(size=(8,16))
+A = rng.normal(size=(4,16))
+B = rng.normal(size=(8,4))
+x = rng.normal(size=(16,3))
+scale = 2/4
+separate = W @ x + scale*B @ (A @ x)
+merged = (W + scale*(B @ A)) @ x
+np.testing.assert_allclose(separate, merged, atol=1e-10)
+assert A.size+B.size == 96
+~~~
+
+rank를 키우면 표현 가능한 업데이트 범위가 넓어지지만 과적합, 메모리, 학습시간이 증가할 수 있다. 모든 projection에 적용하는 것과 일부 attention projection에 적용하는 것을 동일 토큰 예산에서 비교한다. 모델 병합 전후의 logits 차이, 생성 결과의 성능, base 모델 해시와 adapter configuration을 기록해야 재현 가능하다. 어댑터 가중치만으로 독립 실행되는 모델이 만들어지는 것은 아니다.
 
 ## 참고 자료
 

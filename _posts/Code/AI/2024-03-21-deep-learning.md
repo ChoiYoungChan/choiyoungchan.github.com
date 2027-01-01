@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-03-21
-last_modified_at: 2024-03-21
+last_modified_at: 2027-01-02 03:40:00 +0900
 ---
 
 ## Deep Learning 개념
@@ -20,14 +20,14 @@ last_modified_at: 2024-03-21
 인간의 뇌 신경망을 모방하여 다층 구조의 신경망을 통해 데이터를 처리하며, 방대한 양의 데이터를 학습하여 고도의 추론과 판단이 가능합니다.
 
 ### 처리방식
-* 순전파(Forward Propagation): 입력 데이터가 신경망을 따라 한 층씩 전파되면서 출력 값을 생성하는 과정입니다. 각 층에서 가중치와 편향을 곱하고 활성화 함수를 거쳐 다음 층으로 전달됩니다.
+* 순전파(Forward Propagation): 입력 데이터가 신경망을 따라 한 층씩 전파되면서 출력 값을 생성하는 과정입니다. 각 층에서 입력에 가중치를 곱하고 편향을 더한 뒤 활성화 함수를 거쳐 다음 층으로 전달됩니다.
 
-![Backpropagation](https://github.com/user-attachments/assets/09d0b465-6745-451d-8d8b-a3617830af75) <출처 geeksforgeeks><br> <br>
+![신경망 연산 설명 그림](https://github.com/user-attachments/assets/09d0b465-6745-451d-8d8b-a3617830af75) <출처 geeksforgeeks><br> <br>
 
 
-* 역전파(Backpropagation): 출력 값과 실제 값의 차이(오차)를 계산하고, 이 오차를 역으로 전파하여 각 층의 가중치와 편향을 수정하는 과정입니다. 이를 통해 모델이 오차를 줄이고 정확도를 높여나갑니다.
+* 역전파(Backpropagation): 출력 값과 실제 값의 차이(오차)를 계산하고, 이 연쇄법칙으로 손실의 기울기를 계산하는 과정입니다. 가중치 수정은 옵티마이저가 수행합니다. 이를 통해 모델이 오차를 줄이고 정확도를 높여나갑니다.
 
-![Forward_Propagation](https://github.com/user-attachments/assets/7a9234fc-c73a-4702-84c0-43ba3e78c87f) <출처 geeksforgeeks><br><br><br>
+![신경망 학습 설명 그림](https://github.com/user-attachments/assets/7a9234fc-c73a-4702-84c0-43ba3e78c87f) <출처 geeksforgeeks><br><br><br>
 
   
 ### 알고리즘
@@ -59,6 +59,42 @@ last_modified_at: 2024-03-21
 * 블랙박스 문제: 딥러닝 모델의 의사 결정 과정을 이해하기 어려워, 신뢰성에 대한 의문이 제기될 수 있습니다.
 * 과적합 문제: 훈련 데이터에 과도하게 적합되어 새로운 데이터에 대한 일반화 성능이 저하될 수 있습니다.
 
-<br> 
+<br>
+
+![순전파는 예측을 만들고 역전파는 손실의 기울기를 계산한다.](/assets/images/editorial/ai-deep-learning-deep-dive.svg)
+
+*순전파는 예측을 만들고 역전파는 손실의 기울기를 계산한다.*
+
+## 수학적으로 연결해 보기: 순전파에서 기울기까지
+
+입력 벡터 x와 은닉층 W1,b1, 출력층 W2,b2가 있을 때 h=ReLU(W1x+b1), logits=W2h+b2이다. 분류의 negative log likelihood는 -log p(y|x)이며 softmax와 교차 엔트로피를 결합해 수치적으로 안정적으로 계산한다. 역전파는 ∂L/∂W2와 ∂L/∂W1을 계산할 뿐이다. SGD의 갱신은 W←W−η∇L이다. 학습률 η가 너무 크면 최솟값 근처에서 진동하거나 발산할 수 있다.
+
+## Python으로 단일 뉴런의 학습을 검증
+
+아래는 y=2x라는 선형 관계를 MSE로 학습하는 가장 작은 예제이다. 다층 모델이 아니지만 같은 경사 하강 원리를 확인할 수 있다.
+
+~~~python
+x = [-2., -1., 1., 2.]
+y = [2*t for t in x]
+w = 0.
+def loss(w):
+    return sum((w*a-b)**2 for a,b in zip(x,y))/len(x)
+initial = loss(w)
+for _ in range(100):
+    grad = 2*sum(a*(w*a-b) for a,b in zip(x,y))/len(x)
+    w -= .1*grad
+assert loss(w) < 1e-12
+assert abs(w-2) < 1e-6
+print(initial, round(w, 6))
+~~~
+
+예상 출력은 10.0과 2.0이다. 비선형 분류(XOR)에는 단일 선형 모델로 충분하지 않으므로 은닉층과 비선형 활성화가 필요하다. 모든 층에 선형 함수만 두면 여러 행렬의 곱이 하나의 선형 변환과 같아진다.
+
+## 연구용 성능 비교
+
+같은 데이터 분할, 전처리, seed와 계산 예산에서 MLP와 CNN 등을 비교해야 한다. Train loss만 작고 validation loss가 상승하면 과적합을 의심한다. 의료·산업 영상에서는 동일 환자 또는 장비의 시계열이 훈련과 검증에 동시에 포함되지 않도록 그룹 분할한다. Accuracy 외에 클래스 불균형에는 F1/PR-AUC, 확률 신뢰성에는 calibration, 실제 배포에는 latency와 메모리도 함께 기록한다.
+
+- [Deep Learning, Goodfellow et al.](https://www.deeplearningbook.org/)
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

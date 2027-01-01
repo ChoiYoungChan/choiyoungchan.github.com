@@ -11,12 +11,12 @@ toc: true
 toc_sticky: true
  
 date: 2024-09-07
-last_modified_at: 2024-09-07
+last_modified_at: 2027-01-02 03:40:00 +0900
 ---
 
 ## 개요
 ---
-```Substring```은 C#의 string 클래스에서 제공하는 메서드로, 문자열의 지정된 위치에서 시작하여 지정된 길이만큼의 부분 문자열을 반환합니다. 원본 문자열은 변경되지 않고, 새로운 문자열 객체가 생성되어 반환됩니다.<br> 
+```Substring```은 C#의 string 클래스에서 제공하는 메서드로, 문자열의 지정된 위치에서 시작하여 지정된 길이만큼의 부분 문자열을 반환합니다. 원본 문자열은 변경되지 않습니다. 전체 범위 또는 빈 범위처럼 새 할당이 생략될 수 있는 경우도 있습니다.<br> 
 예를들자면 긴 빵에서 원하는 부분만 잘라내는 것과 같은 원리라고 생각하면 이해하기 쉬우실 겁니다.
 <br><br>
 
@@ -67,15 +67,15 @@ public class SubstringExample
         string sub3 = str.Substring(7, 2); // 인덱스 7부터 2개의 문자 추출
         Console.WriteLine(sub3); // 출력: C#
 
-        // startIndex가 문자열 길이보다 크거나 음수인 경우 ArgumentOutOfRangeException 발생
+        // startIndex가 문자열 길이와 같은 경계는 유효함
         try
         {
-            string sub4 = str.Substring(str.Length); // 문자열 길이와 같은 index를 넣으면 에러 발생
-            Console.WriteLine(sub4);
+            string sub4 = str.Substring(str.Length); // 문자열 길이와 같은 index는 빈 문자열
+            Console.WriteLine(sub4.Length); // 0
         }
         catch (ArgumentOutOfRangeException e)
         {
-            Console.WriteLine($"Error: {e.Message}"); // 출력: Index and length must refer to a location within the string.
+            Console.WriteLine($"Error: {e.Message}"); // 이 catch는 정상 경계에서는 실행되지 않습니다.
         }
 
         try
@@ -102,5 +102,35 @@ public class SubstringExample
 }
 ```
 <br><br>
+
+![시작 위치와 길이로 반열린 구간을 선택한다.](/assets/images/editorial/csharp-substring-deep-dive.svg)
+
+*시작 위치와 길이로 반열린 구간을 선택한다.*
+
+## 경계값과 유니코드: Length는 무엇을 세는가?
+
+.NET string의 인덱스는 UTF-16 코드 단위 기준이다. 길이 4인 "A😀B"에서 이모지는 두 코드 단위를 점유한다. Substring(1, 1)은 완전한 이모지가 아니라 surrogate 하나만 추출하므로 사용자에게 표시할 글자 수를 제한하는 용도로 사용하면 안 된다.
+
+~~~csharp
+using System;
+using System.Globalization;
+
+string s = "A😀B";
+Console.WriteLine(s.Length);              // 4
+Console.WriteLine(s.Substring(1, 2));      // 😀
+Console.WriteLine(s.Substring(s.Length).Length); // 0
+var elements = StringInfo.ParseCombiningCharacters(s);
+Console.WriteLine(elements.Length);       // 3
+~~~
+
+범위 조건은 0 ≤ startIndex ≤ Length 및 0 ≤ length ≤ Length-startIndex이다. 마지막에서 길이 0은 정상이며, 마지막에서 길이 1은 예외다. 문자열의 길이가 0이라면 (0,0)도 유효하다.
+
+## 대량 파싱에서의 할당 비용
+
+수십만 줄의 로그에서 숫자 필드를 추출할 때 Substring으로 임시 문자열을 생성하면 GC 부하가 생길 수 있다. C#의 ReadOnlySpan<char>를 지원하는 환경이라면 int.TryParse(line.AsSpan(start,length), out var value)처럼 범위를 참조해 파싱할 수 있다. Span은 원본에 대한 뷰이므로 수명 제한이 있으며 long-lived 저장에는 string이 필요하다. 파일 경로 처리는 구분자나 확장자 예외를 직접 계산하기보다 Path.GetFileName, Path.GetExtension을 사용한다.
+
+- [Microsoft String.Substring API](https://learn.microsoft.com/dotnet/api/system.string.substring)
+- [Microsoft StringInfo API](https://learn.microsoft.com/dotnet/api/system.globalization.stringinfo)
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

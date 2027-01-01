@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:28:29 +0900
-last_modified_at: 2027-01-01 00:28:29 +0900
+last_modified_at: 2027-01-02 03:40:00 +0900
 permalink: /ai/dl-knowledge-distillation-temperature-kl/
 ---
 
@@ -86,6 +86,33 @@ teacher의 출력은 일반적으로 학습 대상이 아니므로 gradient 계�
 Teacher와 Student의 클래스 정의가 다르면 logits를 직접 대조할 수 없다. LLM의 tokenizer와 vocabulary가 서로 다르면 동일 위치의 토큰 확률을 그대로 비교하는 것도 문제가 된다. 이때 시퀀스 차원의 출력 증류, 별도 alignment 또는 다른 학습 목표가 필요할 수 있다.
 
 증류 자체가 성능이나 라이선스의 재사용 권리를 보장하는 것은 아니다. Teacher 및 데이터 사용 조건을 확인하고 배포할 모델을 실제 목표 환경에서 검증한다.
+
+
+![정답의 hard label과 teacher의 soft distribution을 함께 학습한다.](/assets/images/editorial/ai-dl-knowledge-distillation-temperature-kl-deep-dive.svg)
+
+*정답의 hard label과 teacher의 soft distribution을 함께 학습한다.*
+
+## 5. 온도 변화와 기울기를 직접 관찰하기
+
+teacher의 logits가 [5, 2, 0]이면 T=1에서 첫 클래스의 확률이 매우 높지만 T=4에서는 차선 클래스의 정보도 커진다. 다음 순수 Python 예제는 stable softmax와 KL을 계산하며 PyTorch 없이도 분포 변화와 동일 분포의 KL=0을 확인할 수 있다.
+
+~~~python
+import math
+def softmax(a, t):
+    z = [x/t for x in a]
+    m = max(z)
+    e = [math.exp(x-m) for x in z]
+    return [x/sum(e) for x in e]
+def kl(p,q):
+    return sum(a*math.log(a/b) for a,b in zip(p,q) if a>0)
+p1 = softmax([5,2,0],1)
+p4 = softmax([5,2,0],4)
+assert p4[0] < p1[0] and p4[1] > p1[1]
+assert abs(kl(p4,p4)) < 1e-12
+print([round(x,3) for x in p1], [round(x,3) for x in p4])
+~~~
+
+Student logit z_s,i에 대해 T²KL의 기울기는 T(p_s,i−p_t,i)이다. 높은 T에서는 확률 차이가 대략 1/T 크기로 작아져 T² 보정이 없으면 gradient가 약해진다. Teacher의 잘못된 예측이 많다면 KL만 최소화하는 것이 오히려 해로울 수 있다. validation 기준으로 hard-only baseline과 비교하며 α=0, 0.25, 0.5, 0.75 등과 T=1,2,4를 탐색한다. 실제 모델의 추론 지연은 같은 장치, batch size, warm-up 조건에서 측정하며 Teacher 추론 비용은 학습 비용에 포함한다.
 
 ## 참고 자료
 

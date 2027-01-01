@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:37:49 +0900
-last_modified_at: 2027-01-01 00:37:49 +0900
+last_modified_at: 2027-01-02 03:40:00 +0900
 permalink: /python/python-atomic-file-save-os-replace/
 ---
 
@@ -89,6 +89,37 @@ POSIX 환경에서 교체 후 부모 디렉터리 fsync가 필요한 경우가 �
 ## 4. 동시 저장 문제
 
 두 프로세스가 동시에 같은 설정 파일을 교체하면 각각의 파일은 완전할 수 있지만 마지막 교체가 이전 변경을 덮을 수 있다. 여러 작성자를 지원해야 한다면 파일 잠금 또는 버전 기반 compare-and-swap 등의 설계가 필요하다. 이 방법은 다중 파일 전체의 데이터베이스 트랜잭션을 대체하지 않는다.
+
+
+![새 파일이 완성되기 전에는 읽는 쪽에서 기존 파일을 그대로 본다.](/assets/images/editorial/python-python-atomic-file-save-os-replace-deep-dive.svg)
+
+*새 파일이 완성되기 전에는 읽는 쪽에서 기존 파일을 그대로 본다.*
+
+## 5. 교체 실패와 디렉터리 동기화 테스트
+
+디스크 잠금이나 권한 때문에 replace가 실패했을 때 기존 데이터가 남고 임시 파일이 정리되는지 실제 파일을 이용해 확인한다. 위 save_json과 import에 이어 실행한다.
+
+~~~python
+from unittest.mock import patch
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as d:
+    p = Path(d) / "settings.json"
+    save_json(p, {"version": 1})
+    with patch("os.replace", side_effect=PermissionError("locked")):
+        try:
+            save_json(p, {"version": 2})
+        except PermissionError:
+            pass
+        else:
+            raise AssertionError("replace failure expected")
+    assert json.loads(p.read_text()) == {"version":1}
+    assert list(Path(d).iterdir()) == [p]
+~~~
+
+POSIX에서 전원 손실까지 고려한 저장은 replace 뒤 부모 디렉터리를 열어 fsync를 수행하는 방식도 사용한다. 단 디렉터리 fsync를 모든 OS와 파일시스템에서 동일하게 지원한다고 가정하면 안 된다. 교체 자체는 완료됐지만 디렉터리 동기화에서 오류가 발생하는 경우 호출자는 단순히 "저장되지 않음"이라고 단정하지 말고 실제 파일을 확인해야 한다.
+
+Windows에서 다른 프로세스가 파일을 삭제 공유 없이 열고 있다면 교체가 실패할 수 있다. 짧은 제한적 재시도와 오류 표시를 선택하되 무한 재시도하지 않는다. 여러 작성자가 version 검사 후 동시에 덮어쓰는 문제는 이 코드만으로 방지할 수 없으므로 버전 검사와 저장을 동일 잠금 안에서 수행하거나 SQLite 등 트랜잭션 저장소로 옮긴다.
 
 ## 참고 자료
 

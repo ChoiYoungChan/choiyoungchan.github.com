@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 03:40:00 +0900
 permalink: /algorithm/bellman-ford-negative-cycle/
 ---
 
@@ -82,6 +82,41 @@ V-1회 완화 후에도 개선되는 간선의 도착 정점에서 그래프 탐
 ## 5. 검증 전략
 
 무작위 소형 그래프에서 Floyd-Warshall과 결과를 비교하되 음수 사이클이 없는 경우만 유한 거리 비교에 사용한다. 연결되지 않은 정점, 중복 간선, 가중치 0, 시작점의 자기 루프를 추가한다. 정수 가중치라면 Python의 임의 정밀도 정수 덕분에 정수 오버플로가 없지만, 다른 언어에서는 INF와 가중치 합을 계산하기 전에 명시적인 범위 검사를 해야 한다.
+
+
+![도달 가능한 음수 사이클과 그 이후 정점에만 -∞가 적용된다.](/assets/images/editorial/algorithm-bellman-ford-negative-cycle-deep-dive.svg)
+
+*도달 가능한 음수 사이클과 그 이후 정점에만 -∞가 적용된다.*
+
+## 6. 영향받은 정점까지 구분하는 확장
+
+음수 사이클이 있다고 모든 목적지의 최단 비용이 무한히 감소하는 것은 아니다. 예를 들어 정점 4가 시작점에서 직접 비용 8로 도달 가능하지만 사이클에서 4로 향하는 경로가 없다면 비용 8은 유효하다. 기존 bellman_ford 결과를 활용해 영향을 받는 정점만 표시한다.
+
+~~~python
+from collections import deque
+def affected_vertices(n, edges, start):
+    dist, _ = bellman_ford(n, edges, start)
+    adjacency = [[] for _ in range(n)]
+    seeds = set()
+    for u,v,w in edges:
+        adjacency[u].append(v)
+        if dist[u] != inf and dist[u]+w < dist[v]:
+            seeds.add(v)
+    queue = deque(seeds)
+    while queue:
+        u = queue.popleft()
+        for v in adjacency[u]:
+            if v not in seeds:
+                seeds.add(v)
+                queue.append(v)
+    for v in seeds:
+        dist[v] = -inf
+    return dist
+edges = [(0,1,1),(1,2,2),(2,1,-3),(2,3,5),(0,4,8)]
+assert affected_vertices(6, edges, 0)==[0,-inf,-inf,-inf,8,inf]
+~~~
+
+거리의 세 상태는 유한값(정상 최단 거리), +∞(도달 불가), −∞(하한이 없음)이다. 자기 루프의 가중치가 음수면 즉시 해당 정점이 영향을 받는다. 이 확장은 기존 O(VE)에 O(V+E) 탐색을 추가하며, 별도의 전체 그래프 순환 검사로 바꾸지 않는다. 입력 edges를 여러 번 순회하므로 generator인 경우 먼저 list로 변환하거나 알고리즘 계약에서 재순회 가능함을 명시한다.
 
 ## 참고 자료
 

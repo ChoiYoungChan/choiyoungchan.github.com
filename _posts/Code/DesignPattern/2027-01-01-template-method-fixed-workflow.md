@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:16:01 +0900
-last_modified_at: 2027-01-01 00:16:01 +0900
+last_modified_at: 2027-01-02 03:40:00 +0900
 permalink: /design-pattern/template-method-fixed-workflow/
 ---
 
@@ -85,6 +85,39 @@ Template Method는 상속을 활용해 알고리즘의 구조를 공유하고 �
 - 렌더링 중 예외 발생 시 이후 파일 저장이나 상태 갱신이 잘못 진행되지 않는지.
 
 상속을 통한 공통화는 코드 중복을 없애는 수단이다. 검증, 오류 처리, 저장의 실제 업무 순서가 모든 구현에서 동일해야 한다는 전제를 먼저 확인한다.
+
+
+![고정된 공통 처리 흐름 안에서 구현별 확장 지점을 교체한다.](/assets/images/editorial/designpattern-template-method-fixed-workflow-deep-dive.svg)
+
+*고정된 공통 처리 흐름 안에서 구현별 확장 지점을 교체한다.*
+
+## 5. 잘못된 서브 클래스도 계약을 지키게 하는 테스트
+
+모든 exporter가 빈 입력과 빈 출력에 대해 같은 동작을 보이는지 확인한다. 기존 타입에 다음 실패 구현을 추가하여 부모 클래스의 공통 검증이 실제로 동작하는지 테스트할 수 있다.
+
+~~~csharp
+public sealed class BrokenExporter : ReportExporter
+{
+    protected override string Render(IReadOnlyList<int> values) => "";
+}
+// 별도 테스트 메서드 내부:
+static void CheckFailure<T>(Action action) where T : Exception
+{
+    try { action(); }
+    catch (T) { return; }
+    throw new Exception("Expected " + typeof(T).Name);
+}
+static void TestContract()
+{
+    ReportExporter broken = new BrokenExporter();
+    CheckFailure<InvalidOperationException>(() => broken.Export(new[]{1}));
+    CheckFailure<ArgumentException>(() => new CsvExporter().Export(Array.Empty<int>()));
+}
+~~~
+
+예외가 나면 결과를 저장하지 않는 것이 계약이라면 Export가 성공적으로 반환된 후에만 저장 계층을 호출한다. 입력 목록을 서브 클래스가 변경할 수 있다면 불변 복사본을 넘기거나 읽기 전용 계약을 명시한다. IReadOnlyList 자체는 가리키는 객체의 완전한 불변성을 보장하지 않는다.
+
+상속 없이도 Validate → render delegate → ValidateOutput의 순서를 고정한 함수로 동일한 흐름을 만들 수 있다. 실행 중에 렌더러와 저장기를 조합해야 한다면 delegate/Strategy가 간결하다. 부모 클래스의 public 메서드를 new로 숨기면 호출 대상의 정적 타입에 따라 다른 메서드가 실행될 수 있으므로 공통 계약은 ReportExporter 인터페이스를 통해 호출하도록 한다.
 
 ## 참고 자료
 
