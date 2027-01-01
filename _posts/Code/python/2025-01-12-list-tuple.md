@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-09-07
-last_modified_at: 2024-09-07
+last_modified_at: 2027-01-02
 ---
 
 # 파이썬 List와 Tuple 완벽 분석: 순서 있는 데이터 관리의 핵심, 초보자도 쉽게 이해하는 가이드
@@ -133,7 +133,7 @@ Tuple은 다음과 같은 상황에서 유용하게 사용됩니다.
 
 * **변경되면 안 되는 데이터 저장**: 프로그램 실행 중에 값이 변경되면 안 되는 데이터를 저장합니다.
 * **함수 반환 값**: 여러 개의 값을 반환하는 함수에서 Tuple을 사용할 수 있습니다.
-* **딕셔너리 키**: 딕셔너리의 키로 사용할 수 있습니다.
+* **딕셔너리 키**: 모든 원소가 해시 가능한 경우 딕셔너리의 키로 사용할 수 있습니다.
 
 ```python
 # 함수 예시
@@ -151,12 +151,41 @@ print(coordinates) # 출력: (37.5665, 126.9780)
 | 변경 가능성 | 변경 가능(mutable) | 변경 불가능(immutable) |
 | 생성 방법 | `[]` | `()` |
 | 요소 추가/삭제/수정 | 가능 | 불가능 |
-| 메모리 사용량 | Tuple보다 큼 | List보다 작음 |
-| 속도 | Tuple보다 느림 | List보다 빠름 |
+| 메모리 사용량 | 용량 확보 방식에 따라 달라짐 | 고정 길이 컨테이너 |
+| 속도 | 연산과 구현에 따라 다름 | 연산과 구현에 따라 다름 |
 
 ## 4. 결론
 
 List와 Tuple은 순서 있는 데이터를 다루는 데 필수적인 자료형입니다. List는 변경 가능한 데이터를 다룰 때, Tuple은 변경되면 안 되는 데이터를 다룰 때 유용하게 사용할 수 있습니다. 각 자료형의 특징과 활용법을 익히고, 필요에 따라 적절한 자료형을 선택하여 사용하면 더욱 효율적인 파이썬 코드를 작성할 수 있습니다.
 <br><br>
+
+## 5. 실무에서 가장 많이 혼동되는 복사와 불변성
+
+튜플은 요소의 참조를 바꿀 수 없지만 내부 참조가 가리키는 리스트까지 불변으로 만드는 것은 아니다. 리스트의 슬라이스도 원소를 재귀적으로 복제하지 않는다. 다음 예제는 설정의 복제본을 만들 때 원본도 바뀌는 문제와 해결책을 보여준다.
+
+![얕은 복사와 중첩 객체](/assets/images/editorial/python-list-tuple-deep-dive.svg)
+
+*list / tuple → 공유 참조 → 독립 깊은 복사*
+
+~~~python
+from copy import deepcopy
+base = [["A", 10], ["B", 20]]
+shallow = base[:]
+deep = deepcopy(base)
+shallow[0][1] = 99
+assert base[0][1] == 99
+assert deep[0][1] == 10
+pair = (base[0], "v1")
+pair[0].append("updated")
+assert base[0][-1] == "updated"
+try:
+    hash(pair)
+except TypeError:
+    print("unhashable tuple contents")
+print(base, deep)
+~~~
+
+새 리스트와 기존 리스트는 다른 외부 컨테이너지만, 얕은 복사에서는 내부 객체를 공유한다. 좌표처럼 각 원소까지 해시 가능한 경우에만 튜플을 dict의 키로 쓸 수 있다. 리스트 append는 일반적으로 분할상환 O(1), 중간 insert/pop은 O(n), 양쪽 끝에서 반복 삭제하는 큐는 collections.deque를 고려한다. 튜플이 항상 빠르거나 메모리가 적다는 보장은 없고, CPython 구현 및 원소·연산에 따라 측정해야 한다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

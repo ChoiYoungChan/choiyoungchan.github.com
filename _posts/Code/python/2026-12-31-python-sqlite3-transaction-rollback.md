@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02
 permalink: /python/python-sqlite3-transaction-rollback/
 ---
 
@@ -107,6 +107,44 @@ finally:
 SQLite는 동시에 활성화할 수 있는 쓰기 트랜잭션에 제한이 있으므로 트랜잭션을 오래 유지하면 다른 쓰기 작업이 대기하거나 실패할 수 있습니다. 데이터 변경은 짧게 처리하고 외부 HTTP 호출처럼 오래 걸리는 작업을 트랜잭션 내부에서 불필요하게 실행하지 않습니다. `BEGIN IMMEDIATE`는 쓰기 트랜잭션을 시작할 때 잠금을 획득하려고 시도합니다. 실제 파일 DB의 잠금 충돌에는 적절한 시간 제한 및 오류 처리도 필요합니다.
 
 Python 버전에 따라 sqlite3의 트랜잭션 제어 옵션과 기본값이 다를 수 있습니다. 이 예제에서는 명시적 SQL 제어를 사용하므로 자동 트랜잭션 모드와 혼합하지 않습니다. 또한 데이터베이스 롤백은 외부 API에서 이미 완료한 결제나 파일 전송을 자동 취소하지 않습니다. 외부 시스템의 처리 결과는 별도의 재시도 및 중복 방지 전략이 필요합니다.
+
+
+
+## 4. 전체 취소 대신 부분 작업을 복구하는 SAVEPOINT
+
+한 번의 배치에 필수 주문과 선택적인 메모가 섞여 있는 경우, 메모 기록 실패 때문에 주문 전체를 취소할 필요가 없는 업무 규칙도 있다. SQL SAVEPOINT는 현재 트랜잭션 안에 복구 위치를 둔다. 다음 실습에서는 성공 주문 하나를 남기되 중복 부가 기록만 취소한다.
+
+![트랜잭션 안의 SAVEPOINT](/assets/images/editorial/python-python-sqlite3-transaction-rollback-deep-dive.svg)
+
+*BEGIN → SAVEPOINT / rollback → COMMIT*
+
+~~~python
+import sqlite3
+db=sqlite3.connect(":memory:", isolation_level=None)
+db.execute("CREATE TABLE orders(id INTEGER PRIMARY KEY)")
+db.execute("CREATE TABLE notes(id INTEGER PRIMARY KEY)")
+db.execute("BEGIN")
+try:
+    db.execute("INSERT INTO orders VALUES (1)")
+    db.execute("SAVEPOINT optional_note")
+    try:
+        db.execute("INSERT INTO notes VALUES (1)")
+        db.execute("INSERT INTO notes VALUES (1)")
+    except sqlite3.IntegrityError:
+        db.execute("ROLLBACK TO optional_note")
+    finally:
+        db.execute("RELEASE optional_note")
+    db.execute("COMMIT")
+except Exception:
+    if db.in_transaction: db.execute("ROLLBACK")
+    raise
+assert db.execute("SELECT COUNT(*) FROM orders").fetchone()[0]==1
+assert db.execute("SELECT COUNT(*) FROM notes").fetchone()[0]==0
+print("orders=1 notes=0")
+db.close()
+~~~
+
+ROLLBACK TO는 저장점 이후 변경만 취소하며 트랜잭션을 끝내지 않는다. RELEASE 뒤 바깥 COMMIT까지 성공해야 영속화된다. 필수적인 재고 감소와 주문 등록이라면 기존 예제처럼 전체 롤백이 맞다. BEGIN IMMEDIATE가 잠금을 얻지 못하면 예외가 날 수 있으므로 짧은 재시도는 작업 전체를 단위로 하고, 이미 성공한 주문을 다시 처리하지 않도록 외부 요청 ID에 유일 제약을 둔다.
 
 ### 참고 자료
 

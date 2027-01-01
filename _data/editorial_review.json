@@ -2512,6 +2512,81 @@
       "path": "_posts/Code/python/2025-01-11-int-string.md",
       "reviewed": "2027-01-02",
       "validation": "Python Unicode/NFC·Decimal·입력 길이 검증 실행; 개별 설명 보강 및 SVG XML 검증"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-24-oop.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 실행: 음수·초과 출금 거절, 인스턴스 분리; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-12-16-mvc.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 컴파일·실행: 정상 4, 0으로 나누기 거절; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2023-07-23-abstract.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 컴파일·실행, 두 구현 계약 검증; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-12-list-tuple.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 실행: shallow/deep copy 및 해시 불가 확인; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/python/2026-12-31-python-sqlite3-transaction-rollback.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python SQLite 실행: 부분 롤백과 주문 유지; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-stack.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# 정적 검토: 정상/교차/언더플로/미닫힘 예제; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/Cpp/2024-12-03-fsm.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 컴파일·실행: 16개 상태×이벤트 조합 중 4개 전이 검증; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Tarkenil/Office/2027-01-01-tarkenil-office-spreadsheet-report-reconciliation.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 실행: 상쇄 오차 검출; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Git/2023-05-20-sourcetree.md",
+      "reviewed": "2027-01-02",
+      "validation": "임시 Git 저장소 실행: 두 부모 merge 및 파일 보존; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2027-01-01-tarkenil-catalog-dealer-price-version-control.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 실행: 가격 적용일 및 Decimal 반올림; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-dictionary.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# 정적 검토: 누락 키 기본값·중복 집계; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Unity/coding/2022-12-15-unity-csv.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity C# 정적 검토, CSV Python 왕복 검증; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-list.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# 정적 검토: Count/Capacity, 삭제 이동, 미검색 인덱스; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-12-18-flyweight.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 컴파일·실행: 10000개 객체에서 모델 2개 공유; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-array.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# 정적 검토: 인덱스 계산·범위·오버플로; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
     }
   ]
 }

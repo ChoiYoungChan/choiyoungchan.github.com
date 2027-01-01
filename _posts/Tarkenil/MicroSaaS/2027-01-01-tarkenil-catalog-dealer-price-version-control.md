@@ -11,7 +11,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 14:03:55 +0900
-last_modified_at: 2027-01-01 14:03:55 +0900
+last_modified_at: 2027-01-02
 permalink: /micro-saas/tarkenil-catalog-dealer-price-version-control/
 ---
 
@@ -75,6 +75,43 @@ Tarkenil Catalog는 Excel·CSV 상품 정보를 카탈로그, Line Sheet, 가격
 **Q. 가격표를 공유하면 거래가 확정되나?** 아니다. 최종 주문 수량, 재고, 결제 조건, 납품 조건을 별도로 확인한다.
 
 **Q. 할인 계산도 Catalog가 자동 처리하나?** 이 글의 할인 계산과 버전 관리 예시는 원본 스프레드시트 업무를 설명한다. 자동화 범위는 공식 제품 기능을 확인한다.
+
+
+
+## 6. 새 가격을 미리 입력해도 현재 가격표가 바뀌지 않게 만들기
+
+가격을 갱신할 때 기존 행을 덮어쓰지 않고, 날짜가 기준일 이하인 행 중 SKU별 최신 행만 선택한다. 같은 SKU·적용일에 서로 다른 값이 있으면 자동 선택하지 말고 수정해야 한다. 다음 예시는 원본에서 외부 가격표를 만들기 전 가격 선택만 독립적으로 검증한다.
+
+![가격 적용일 기반 출력 검증](/assets/images/editorial/microsaas-tarkenil-catalog-dealer-price-version-control-deep-dive.svg)
+
+*SKU + 버전 원본 → 기준일에 최신 유효 행 → 공개 단가만 내보내기*
+
+~~~python
+from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
+rows=[("BOX-01","2027-01-01","12.00","0.10"),
+      ("BOX-01","2027-02-01","13.00","0.10"),
+      ("BOX-02","2027-01-01","18.50","0.05")]
+def prices(asof):
+    current={}
+    seen=set()
+    for sku,day,base,discount in rows:
+        d=date.fromisoformat(day)
+        key=(sku,d)
+        if key in seen: raise ValueError("duplicate price version")
+        seen.add(key)
+        if d<=asof and (sku not in current or d>current[sku][0]):
+            unit=(Decimal(base)*(1-Decimal(discount))).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP)
+            current[sku]=(d,unit)
+    return {sku: str(value[1]) for sku,value in sorted(current.items())}
+assert prices(date(2027,1,31))["BOX-01"]=="10.80"
+assert prices(date(2027,2,1))["BOX-01"]=="11.70"
+assert prices(date(2027,1,31))["BOX-02"]=="17.58"
+print(prices(date(2027,2,1)))
+~~~
+
+출력은 BOX-01 11.70, BOX-02 17.58이다. 기준일에 아직 유효하지 않은 SKU는 출력에서 제외한다. 계약 가격 고정, 수량 구간 할인, 세금·배송비 규칙은 별도로 다룬다. 고객별 PDF나 링크에 내부 할인율이 노출되지 않는지 확인한 뒤 공유한다. Tarkenil Catalog는 공개 자료 제작 용도로 검토하며 위 스크립트가 제품에 내장되어 있다는 의미는 아니다.
 
 ## 거래처별 상품 자료의 일관성을 높이세요
 

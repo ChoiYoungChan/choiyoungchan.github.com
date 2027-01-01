@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2023-05-20
-last_modified_at: 2023-05-20
+last_modified_at: 2027-01-02
 ---
 
 # 소스트리(SourceTree) 사용 방법 완벽 총정리: 깃(Git) 버전 관리를 위한 강력한 GUI 도구
@@ -22,7 +22,7 @@ last_modified_at: 2023-05-20
 
 ### 1.1. 소스트리 다운로드 및 설치
 
-1.  소스트리 공식 웹사이트([https://www.sourcetreeapp.com/]([https://www.sourcetreeapp.com/))에서 운영체제에 맞는 설치 파일을 다운로드합니다.
+1.  소스트리 공식 웹사이트([SourceTree 공식 웹사이트](https://www.sourcetreeapp.com/))에서 운영체제에 맞는 설치 파일을 다운로드합니다.
 2.  다운로드한 설치 파일을 실행하고 안내에 따라 설치를 진행합니다.
 
 ### 1.2. 깃 설정
@@ -67,7 +67,7 @@ last_modified_at: 2023-05-20
 ### 2.5. 원격 저장소에서 풀
 
 1.  원격 저장소의 변경 사항을 로컬 저장소에 반영하려면 `풀` 버튼을 클릭합니다.
-2.  원격 저장소의 변경 사항이 로컬 저장소에 병합됩니다.
+2.  원격 변경을 가져온 뒤 설정에 따라 병합 또는 리베이스합니다.
 
 ## 3. 브랜치 관리
 
@@ -83,8 +83,8 @@ last_modified_at: 2023-05-20
 
 ### 3.3. 브랜치 병합
 
-1.  병합할 브랜치를 선택하고 `병합` 버튼을 클릭합니다.
-2.  병합할 브랜치를 선택하고 `병합` 버튼을 클릭하여 브랜치를 병합합니다.
+1.  변경을 받을 대상 브랜치를 먼저 체크아웃합니다.
+2.  병합할 원본 브랜치를 선택하고 `병합` 버튼을 클릭합니다.
 
 ## 4. 충돌 해결
 
@@ -120,5 +120,42 @@ last_modified_at: 2023-05-20
 
 소스트리는 깃 버전 관리를 쉽고 효율적으로 수행할 수 있도록 도와주는 강력한 도구입니다. 실제 업무에서도 많이 사용하기 때문에 꼭 사용법을 숙지하시는것이 좋습니다.
 <br><br>
+
+## 7. GUI에서 실수를 줄이는 Git 상태 확인
+
+버전에 따라 메뉴명이 다르므로 UI의 버튼보다 현재 체크아웃 브랜치와 그래프를 먼저 확인한다. Pull은 fetch 뒤 merge 또는 rebase를 실행할 수 있으며 단순 다운로드만 원하는 경우 Fetch를 사용한다. 변경된 파일의 diff를 검토한 뒤 필요한 파일만 Stage로 옮긴다. 아래는 별도 임시 저장소에서 SourceTree 병합과 같은 동작을 재현하는 명령이다.
+
+![SourceTree에서 브랜치 병합 방향 이해](/assets/images/editorial/git-sourcetree-deep-dive.svg)
+
+*feature: 작업 커밋 → main: 현재 브랜치 → merge: main 갱신*
+
+~~~bash
+#!/usr/bin/env bash
+set -eu
+repo=$(mktemp -d)
+trap 'rm -rf "$repo"' EXIT
+cd "$repo"
+git init -q -b main
+git config user.name Demo
+git config user.email demo@example.invalid
+echo base > base.txt
+git add base.txt
+git commit -qm initial
+git switch -qc feature
+echo feature > feature.txt
+git add feature.txt
+git commit -qm feature
+git switch -q main
+echo main > main.txt
+git add main.txt
+git commit -qm main
+git merge --no-ff feature -qm merge
+test $(git rev-list --parents -n1 HEAD | wc -w) -eq 3
+git log --oneline --graph --all
+test -f feature.txt && test -f main.txt
+~~~
+
+SourceTree에서는 feature를 만든 후 main으로 체크아웃하고 feature를 병합한다. 충돌이 생기면 양쪽 변경의 의미를 확인하고 해결한 파일을 Stage에 넣는다. 완료 전 git status와 diff를 확인한다. 이미 공동 작업자가 사용 중인 공유 브랜치를 무심코 rebase하거나 강제 push하지 않는다. 스태시는 기본적으로 추적되지 않은 파일을 포함하지 않을 수 있으므로 필요한 경우 해당 옵션을 확인한다. [Atlassian 브랜치 병합 가이드](https://support.atlassian.com/bitbucket-cloud/docs/use-sourcetree-brances-to-merge-an-update/).
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

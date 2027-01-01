@@ -1,6 +1,6 @@
 ---
 title: "[Design Pattern] 플라이웨이트 패턴(Flyweight Pattern)의 기본 개념 정리 (C++ 샘플코드 포함)"
-excerpt: Finite Flyweight Pattern
+excerpt: Flyweight Pattern
 
 categories:
   - Design Pattern
@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2025-01-15
-last_modified_at: 2025-01-15
+last_modified_at: 2027-01-02
 ---
 
 ## 플라이웨이트(Flyweight) 패턴이란?
@@ -23,7 +23,7 @@ last_modified_at: 2025-01-15
 ### 플라이웨이트(Flyweight) 패턴의 구성 요소
 ---
 * Flyweight (플라이웨이트): 공유될 수 있는 객체의 부분을 나타내는 인터페이스 또는 추상 클래스입니다. 내부 상태(Intrinsic State)를 저장합니다.
-* Concrete Flyweight(구체적인 플라이웨이트): ```Flyweight 인터페이스```를 구현하는 클래스입니다. 공유되는 객체의 실제 구현을 담당합니다. 모든 ```Concrete Flyweight```객체는 동일한 내부 상태를 공유합니다.
+* Concrete Flyweight(구체적인 플라이웨이트): ```Flyweight 인터페이스```를 구현하는 클래스입니다. 공유되는 객체의 실제 구현을 담당합니다. 같은 내부 상태를 필요로 하는 클라이언트는 동일 인스턴스를 공유할 수 있습니다.
 * Unshared Concrete Flyweight(공유되지 않는 구체적인 플라이웨이트 - 선택적): 공유될 수 없는 상태를 가진 객체를 나타냅니다. 플라이웨이트 패턴을 적용할 수 없는 경우에 사용됩니다.
 * Flyweight Factory(플라이웨이트 팩토리): 플라이웨이트 객체를 생성하고 관리하는 역할을 합니다. 이미 생성된 플라이웨이트 객체가 있다면 재사용하고, 없다면 새로 생성합니다.
 * Client(클라이언트): 플라이웨이트 객체를 사용하는 객체입니다. 외부 상태(Extrinsic State)를 플라이웨이트 객체에 전달하여 객체의 동작을 결정합니다.
@@ -127,5 +127,45 @@ int main() {
     return 0;
 }
 ```
+
+## 소유권이 안전한 팩토리와 실제 절감량
+
+원래 코드는 raw pointer를 직접 해제하기 때문에 팩토리 복사나 팩토리 이후 객체 사용 시 이중 해제/댕글링 문제가 생길 수 있다. 공유 상태를 const로 만들고 객체의 생존 기간을 shared_ptr로 관리하면 구현을 단순화할 수 있다. 서로 다른 내부 상태를 가진 객체는 당연히 다른 공유 인스턴스를 사용한다.
+
+![Flyweight: 불변 공유 데이터와 객체별 위치](/assets/images/editorial/designpattern-flyweight-deep-dive.svg)
+
+*10000개 배치 객체 → 공유 모델 2개 → 위치만 각자 저장*
+
+~~~cpp
+#include <cassert>
+#include <memory>
+#include <map>
+#include <vector>
+#include <string>
+struct Model { std::string name; };
+class Factory {
+    std::map<std::string,std::weak_ptr<const Model>> cache;
+public:
+    std::shared_ptr<const Model> get(const std::string& key) {
+        if(auto p=cache[key].lock()) return p;
+        auto p=std::make_shared<const Model>(Model{key});
+        cache[key]=p;
+        return p;
+    }
+};
+struct Item { std::shared_ptr<const Model> model; int x,y; };
+int main() {
+    Factory f;
+    std::vector<Item> objects;
+    for(int i=0;i<10000;++i)
+        objects.push_back({f.get(i%2?"oak":"pine"),i,0});
+    assert(objects[0].model==objects[2].model);
+    assert(objects[0].model!=objects[1].model);
+    assert(objects[0].x!=objects[2].x);
+}
+~~~
+
+예를 들어 모델 데이터가 각각 64 KiB라면 10,000개 복제는 약 625 MiB, 두 모델 공유는 128 KiB + 개별 위치/포인터/캐시 오버헤드다. 이 수치는 가정이며 실제 예제의 문자열 크기나 프로세스 메모리 측정값이 아니다. weak_ptr 캐시는 더 이상 참조되지 않는 모델을 해제할 수 있지만 만료된 키가 쌓이면 캐시 정리 정책이 필요하다. 스레드 동시 접근에서는 별도 잠금이 필요하다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

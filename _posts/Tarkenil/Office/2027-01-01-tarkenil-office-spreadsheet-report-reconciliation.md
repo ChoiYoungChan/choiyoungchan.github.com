@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 14:32:31 +0900
-last_modified_at: 2027-01-01 14:32:31 +0900
+last_modified_at: 2027-01-02
 permalink: /tarkenil-office/tarkenil-office-spreadsheet-report-reconciliation/
 ---
 
@@ -84,6 +84,29 @@ permalink: /tarkenil-office/tarkenil-office-spreadsheet-report-reconciliation/
 - **표시 자릿수를 줄여 정확도를 조절한다:** 표시 형식은 원본 값 자체를 바꾸지 않을 수 있다. 반올림 정책을 확정하고 계산 수치와 표시 수치를 구분한다.
 - **PDF가 열리니 발행 완료다:** PDF와 DOCX의 편집 호환성은 별개다. 실제 상대 환경에서 대표 파일을 검증한다.
 - **임시 원본을 계속 덮어쓴다:** 이전 보고서의 근거를 재현하기 어렵다. 확정 자료와 작업 중 자료를 분리한다.
+
+
+
+## 6. 총액이 같아도 틀리는 사례: 프로젝트별 차이 탐지
+
+Alpha의 거래 40만원을 Beta에 잘못 배정하면 전체 합계는 여전히 1,290만원이다. 원본 집계와 보고용 표를 프로젝트 ID로 연결하고 내보낸 값에서 원본 값을 뺀 차이 열을 만든다. 아래 독립 검증 예시에서는 Alpha와 Beta 각각의 오차가 반대이므로 합은 0이지만 보고서는 오류다. 수식 외에 동일 기준의 간단한 검증 스크립트를 사용할 수 있다.
+
+![총액 일치만으로 부족한 이유](/assets/images/editorial/office-tarkenil-office-spreadsheet-report-reconciliation-deep-dive.svg)
+
+*원본 12.9M → 프로젝트별 대사 → 차이 원인 0원*
+
+~~~python
+source = {"Alpha": 8400000, "Beta": 4500000}
+report = {"Alpha": 8000000, "Beta": 4900000}
+keys = source.keys() | report.keys()
+delta = {k: report.get(k,0)-source.get(k,0) for k in sorted(keys)}
+assert sum(delta.values()) == 0
+assert any(delta.values())
+print(delta)
+print("publish check:", all(v == 0 for v in delta.values()))
+~~~
+
+출력은 Alpha -400000, Beta 400000, publish check: False다. 실제 표에는 거래 ID별 중복 및 누락, 취소·정정 여부와 기간 경계도 기록한다. 단위 환산과 반올림 차이가 허용되는 경우에는 사전에 허용 오차와 단위를 설정하되 개별 차이를 합산해 상쇄하지 않는다. 이는 일반적인 대사 방법이며 개발 중인 Tarkenil Office의 기능을 확정하는 설명이 아니다.
 
 ## Tarkenil Office가 목표하는 문서 작업 방식
 
