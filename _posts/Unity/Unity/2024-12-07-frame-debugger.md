@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-06-20
-last_modified_at: 2024-06-20
+last_modified_at: 2027-01-02
 ---
 
 # 유니티 프레임 디버거(Frame Debugger) 완벽 가이드: 렌더링 파이프라인 분석의 핵심, 초보자도 쉽게 이해하는 방법
@@ -51,15 +51,15 @@ last_modified_at: 2024-06-20
 
 ### 3.3. 프레임 탐색
 
-* **프레임 선택**: 프레임 디버거 창 상단의 드롭다운 메뉴를 사용하여 분석할 프레임을 선택할 수 있습니다.
+* **프레임 선택**: 상단 대상 선택 메뉴로 분석할 에디터 또는 연결된 플레이어를 선택합니다. Enable 후 캡처된 프레임의 이벤트를 선택합니다.
 * **단계별 탐색**: 프레임 디버거 창의 왼쪽 패널에서 각 렌더링 단계를 순차적으로 탐색할 수 있습니다. 각 단계는 드로우 콜, 렌더 타겟 변경, 셰이더 설정 변경 등 다양한 정보를 포함합니다.
 * **정보 패널**: 선택된 렌더링 단계에 대한 상세 정보가 프레임 디버거 창의 오른쪽 패널에 표시됩니다. 여기에는 사용된 머티리얼, 셰이더, 텍스처, 드로우 콜 수 등이 포함됩니다.
 
 ### 3.4. 특정 오브젝트 분석
 
-1.  에디터 뷰포트에서 분석하고 싶은 게임 오브젝트를 선택합니다.
-2.  프레임 디버거 창에서 `Select Object` 버튼을 클릭합니다.
-3.  뷰포트에서 선택한 오브젝트를 클릭하면 해당 오브젝트의 렌더링과 관련된 렌더링 단계가 강조 표시됩니다.
+1.  이벤트 목록에서 Draw 이벤트를 선택합니다.
+2.  해당 이벤트의 렌더 결과와 상세 정보를 확인합니다.
+3.  이벤트에 대응하는 GameObject가 있는 경우 Hierarchy에서 강조된 항목을 확인합니다.
 
 ### 3.5. 렌더링 단계 정보 해석
 
@@ -82,5 +82,34 @@ last_modified_at: 2024-06-20
 
 투명 오브젝트는 렌더링 순서에 따라 올바르게 보이거나 보이지 않을 수 있습니다. 프레임 디버거를 사용하여 투명 오브젝트의 렌더링 순서를 확인하고, 필요한 경우 렌더링 순서를 조정하거나 블렌딩 설정을 변경하여 문제를 해결할 수 있습니다.
 <br><br>
+
+## 실무 절차: 머티리얼 변경이 병목인지 확인하기
+
+Frame Debugger는 특정 프레임 렌더링 이벤트를 단계별로 펼쳐 출력과 상태를 확인하는 도구다. GPU 시간 자체는 별도로 Profiler 및 플랫폼 GPU 분석으로 측정한다. Unity 2022.3/Unity 6에서 메뉴 위치와 이벤트 목록은 유사하지만 버전별로 UI가 다르므로 아래 공식 문서를 기준으로 한다.
+
+1. 동일 카메라·해상도에서 100개의 동일 메시와 머티리얼을 배치한다.
+2. Frame Debugger에서 Enable 후 이벤트 목록을 한 단계씩 이동하고 Game 뷰에서 누적 렌더 결과를 본다. 해당 이벤트와 Hierarchy의 오브젝트가 연결되면 강조 표시된다.
+3. Renderer.material을 개별 호출해 인스턴스를 만드는 경우와 Renderer.sharedMaterial을 읽어 공유하는 경우를 비교한다. 공유 자산의 값을 수정하는 실험은 별도 복제 자산에서 수행한다.
+4. 오브젝트를 하나 선택하고 다음 코드를 붙여 실제 공유 여부를 확인한다.
+
+![렌더링 이벤트와 프레임 시간의 차이](/assets/images/editorial/unity-frame-debugger-deep-dive.svg)
+
+*Capture A: 이벤트 → Capture B: 차이 → Profiler: ms 검증*
+
+~~~csharp
+using UnityEngine;
+public class MaterialProbe : MonoBehaviour {
+    [SerializeField] Renderer a;
+    [SerializeField] Renderer b;
+    void Start() {
+        if (!a || !b) return;
+        Debug.Log("same shared material: " +
+            (a.sharedMaterial == b.sharedMaterial));
+    }
+}
+~~~
+
+두 Renderer에 같은 자산을 넣었다면 예상 로그는 True다. 이것만으로 배칭이나 인스턴싱이 된다는 뜻은 아니다. SRP Batcher·GPU Instancing·정적 배칭의 조건이 다르고 그림자 패스와 추가 렌더 패스도 포함될 수 있다. 프레임 디버거를 끄고 고정 해상도·기기·워밍업 조건에서 CPU/GPU 프레임 시간을 비교한다. 60 FPS의 프레임 예산은 약 16.67ms, 120 FPS는 8.33ms다. [Unity Frame Debugger 창](https://docs.unity3d.com/kr/current/Manual/frame-debugger-window.html).
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

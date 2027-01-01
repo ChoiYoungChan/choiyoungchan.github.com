@@ -2587,6 +2587,81 @@
       "path": "_posts/Code/DataStructure/2023-09-23-array.md",
       "reviewed": "2027-01-02",
       "validation": "C# 정적 검토: 인덱스 계산·범위·오버플로; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2024-12-11-dirtyflag.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 실행: 1001회 조회 2회 재계산; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/AI/2023-04-08-gpt-api-in-unity.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python mock 실행, 최신 공식 API 문서, Unity 미실행; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-25-sorting.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 실행: 복합 키와 안정성 비교; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2024-10-27-dfs.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# 정적 검토; Python 동치 테스트; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/AI/2024-11-23-support-vector-machine.md",
+      "reviewed": "2027-01-02",
+      "validation": "scikit-learn 실제 실행: 고정 분할 linear/RBF; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Unity/Unity/2024-12-07-frame-debugger.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity 공식 문서·C# 정적 검토; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-21-exception-handling.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 임시 디렉터리 실행: 실패 시 원본 유지; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2027-01-01-binary-lifting-lowest-common-ancestor.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 원본 LCA + 9455개 쌍 대조; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-13-dictionary-bool.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 실행: 누락 vs 0/False, 동등 키; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2024-05-02-multiway-search-tree.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 탐색 12개 케이스 컴파일·실행; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2024-10-25-bfs.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# 정적 검토; Python 동치 거리·경로 검증; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/UE4/UE4/2023-08-18-character.md",
+      "reviewed": "2027-01-02",
+      "validation": "UE4.27 공식 문서 정적 검토; 엔진 미실행; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/AI/2025-01-10-reinforcement-neural-network.md",
+      "reviewed": "2027-01-02",
+      "validation": "NumPy TD 타깃 검증; SB3 예제 정적 검토; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2027-01-01-retry-exponential-backoff-full-jitter.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 시뮬레이션: 1000개 요청 구간 분산; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2024-11-15-kruskal.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python 100개 랜덤 그래프 완전 조합 비교; 원 C++ 컴파일; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
     }
   ]
 }

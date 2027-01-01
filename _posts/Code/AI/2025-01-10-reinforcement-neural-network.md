@@ -1,30 +1,30 @@
 ---
-title:  "[AI] 강화 학습 신경망(Reinforcement Neural Network)의 기본 개념 정리 (Python 샘플코드 포함)"
-excerpt: Reinforcement Neural Network
+title: "[AI] 심층 강화 학습(Deep Reinforcement Learning)과 DQN (Python 샘플코드 포함)"
+excerpt: Deep Reinforcement Learning and DQN
 
 categories:
   - AI
 tags:
-  - [AI, 강화 학습 신경망, Reinforcement Neural Network, RNN]
+  - [AI, 강화 학습 신경망, Deep Reinforcement Learning, DQN]
 
 toc: true
 toc_sticky: true
  
 date: 2024-11-12
-last_modified_at: 2024-11-12
+last_modified_at: 2027-01-02
 ---
 
-## 강화 학습 신경망(Reinforcement Neural Network)의 개념
+## 심층 강화 학습(Deep Reinforcement Learning)의 개념
 ---
-강화 학습 신경망(Reinforcement Neural Network, RNN)은 **강화 학습(Reinforcement Learning)**과 **심층 신경망(Deep Neural Network)**을 결합한 형태입니다. 강화 학습은 **에이전트(Agent)**가 **환경(Environment)**과 상호작용하며 **보상(Reward)**을 최대화하는 방향으로 학습하는 방식입니다. 마치 **"당근과 채찍"**을 통해 동물을 훈련시키는 것과 유사합니다. <br>
-RNN은 이러한 강화 학습 과정을 심층 신경망을 통해 더욱 효과적으로 수행합니다.
+심층 강화 학습(Deep Reinforcement Learning, DRL)은 **강화 학습(Reinforcement Learning)**과 **심층 신경망(Deep Neural Network)**을 결합한 형태입니다. 강화 학습은 **에이전트(Agent)**가 **환경(Environment)**과 상호작용하며 **보상(Reward)**을 최대화하는 방향으로 학습하는 방식입니다. 마치 **"당근과 채찍"**을 통해 동물을 훈련시키는 것과 유사합니다. <br>
+DRL은 이러한 강화 학습 과정을 심층 신경망을 통해 더욱 효과적으로 수행합니다.
 <br><br>
 
 ![Image](https://github.com/user-attachments/assets/58feb68d-1141-4548-a9af-e02a8e51ff72)<br>
 (출처 : https://www.researchgate.net/figure/Deep-reinforcement-learning-scheme-A-deep-neural-network-learns-the-policy_fig1_360910430)<br><br>
 
 
-### 강화 학습 신경망(Reinforcement Neural Network)의 특징
+### 심층 강화 학습(Deep Reinforcement Learning)의 특징
 ---
 * End-to-End 학습: 입력부터 출력까지 전체 과정을 신경망을 통해 직접 학습합니다.
 * 높은 표현력: 심층 신경망을 사용하여 복잡한 함수 관계를 표현할 수 있습니다.
@@ -32,7 +32,7 @@ RNN은 이러한 강화 학습 과정을 심층 신경망을 통해 더욱 효�
 * 현실 세계 문제 해결: 게임, 로봇 제어, 자연어 처리 등 다양한 현실 세계 문제 해결에 적용 가능합니다.
 <br><br>
 
-### 강화 학습 신경망(Reinforcement Neural Network)의 종류
+### 심층 강화 학습(Deep Reinforcement Learning)의 종류
 ---
 * Q-Learning: Q-value를 사용하여 최적의 행동을 학습하는 방법입니다.
 * Deep Q-Network (DQN): Q-Learning에 심층 신경망을 적용한 방법입니다.
@@ -40,7 +40,7 @@ RNN은 이러한 강화 학습 과정을 심층 신경망을 통해 더욱 효�
 * Actor-Critic: Actor와 Critic 두 개의 신경망을 사용하여 학습하는 방법입니다.
 <br><br>
 
-### 강화 학습 신경망(Reinforcement Neural Network)의 장단점
+### 심층 강화 학습(Deep Reinforcement Learning)의 장단점
 ---
 #### 장점
 * 높은 성능: 복잡한 문제를 해결하는 데 뛰어난 성능을 보입니다.
@@ -53,114 +53,65 @@ RNN은 이러한 강화 학습 과정을 심층 신경망을 통해 더욱 효�
 * 계산 비용: 학습에 많은 계산 비용이 소요될 수 있습니다.
 <br><br>
 
-### 강화 학습 신경망(Reinforcement Neural Network)의 과정
+### 심층 강화 학습(Deep Reinforcement Learning)의 과정
 ---
 1. 상태 관찰(Observation): 에이전트는 현재 환경 상태를 관찰합니다. 관찰 결과는 신경망의 입력으로 사용됩니다.
-2. 행동 선택(Action Selection): 신경망은 관찰 결과를 바탕으로 최적의 행동을 선택합니다.
+2. 행동 선택(Action Selection): 정책은 관찰 결과를 바탕으로 행동을 선택하며 탐색을 위해 무작위 행동도 사용합니다.
 3. 행동 수행(Action Execution): 에이전트는 선택된 행동을 실제로 수행합니다.
 4. 보상 획득(Reward Acquisition): 에이전트는 행동에 대한 보상 또는 벌칙을 받습니다.
 5. 학습(Learning): 에이전트는 받은 보상을 바탕으로 신경망의 가중치를 업데이트하여 행동 전략을 개선합니다.
 6. 반복(Iteration): 위 과정을 반복하며 학습을 진행합니다.
 <br><br>
 
-[PyTorch 활용, 각과정 샘플 코드]
-```python
-import torch
-import torch.nn as nn
-import torch.optim as optim
-import gym
 
-# 신경망 모델 정의
-class QNetwork(nn.Module):
-    def __init__(self, input_dim, output_dim):
-        super(QNetwork, self).__init__()
-        self.fc = nn.Sequential(
-            nn.Linear(input_dim, 128),
-            nn.ReLU(),
-            nn.Linear(128, 128),
-            nn.ReLU(),
-            nn.Linear(128, output_dim)
-        )
+## Gymnasium 및 Stable Baselines3 예제 (설치 후 실행)
 
-    def forward(self, x):
-        return self.fc(x)
+`pip install gymnasium stable-baselines3`로 실습 환경을 준비한다. 아래는 Gymnasium의 reset/step 반환 형식을 사용하고 학습과 평가 환경을 분리한다. 학습 횟수는 예제이며 실제 목표 성능은 여러 시드에서 평가한다.
 
-# 환경 생성
-env = gym.make('CartPole-v1')
-
-# 모델 생성
-input_dim = env.observation_space.shape[0]
-output_dim = env.action_space.n
-model = QNetwork(input_dim, output_dim)
-
-# 손실 함수 및 최적화 함수 정의
-criterion = nn.MSELoss()
-optimizer = optim.Adam(model.parameters(), lr=0.001)
-
-# 학습
-num_episodes = 1000
-for episode in range(num_episodes):
-    state = env.reset()
-    done = False
-    while not done:
-        # 행동 선택
-        state = torch.FloatTensor(state).unsqueeze(0)
-        q_values = model(state)
-        action = torch.argmax(q_values).item()
-
-        # 행동 수행 및 보상 획득
-        next_state, reward, done, _ = env.step(action)
-
-        # 학습
-        next_state = torch.FloatTensor(next_state).unsqueeze(0)
-        target_q_values = model(next_state).detach()
-        target_q_values[0][action] = reward + (1 - done) * 0.99 * torch.max(target_q_values)
-        loss = criterion(q_values, target_q_values)
-
-        optimizer.zero_grad()
-        loss.backward()
-        optimizer.step()
-
-        state = next_state
-
-    if episode % 100 == 0:
-        print(f"Episode: {episode}, Loss: {loss.item()}")
-
-env.close()
-```
-<br><br>
-
-### 강화 학습 신경망(Reinforcement Neural Network) 사용 시 주의사항
----
-* 환경 설정: 학습에 적합한 환경을 설정하는 것이 중요합니다.
-* 보상 함수 설계: 적절한 보상 함수를 설계해야 합니다.
-* 하이퍼파라미터 튜닝: 학습 효율을 높이기 위해 하이퍼파라미터를 적절하게 튜닝해야 합니다.
-* 안정적인 학습: 학습이 불안정하거나 발산하지 않도록 학습 과정을 안정화해야 합니다.
-<br><br> 
-
-## 예시
----
-[Python, Stable Baselines3 활용, DQN 알고리즘]
-```python
-import gym
+~~~python
+import gymnasium as gym
 from stable_baselines3 import DQN
+from stable_baselines3.common.evaluation import evaluate_policy
+train = gym.make("CartPole-v1")
+test = gym.make("CartPole-v1")
+try:
+    model = DQN("MlpPolicy", train, seed=42, verbose=0,
+                buffer_size=10000, learning_starts=500)
+    model.learn(total_timesteps=20000)
+    mean, std = evaluate_policy(model, test, n_eval_episodes=10,
+                                deterministic=True)
+    print(f"reward={mean:.1f} ± {std:.1f}")
+    obs, info = test.reset(seed=123)
+    action, _ = model.predict(obs, deterministic=True)
+    obs, reward, terminated, truncated, info = test.step(int(action))
+finally:
+    train.close()
+    test.close()
+~~~
 
-env = gym.make('CartPole-v1')
+20,000 step 만으로 문제 해결을 보장하지 않는다. 학습 시 epsilon 감소, target update 간격, replay buffer와 seed를 기록한다. Gymnasium의 종료와 시간 제한을 분리해야 한다. 실제 학습 성능은 이 문서의 검증 환경에서 측정하지 않았다.
 
-model = DQN('MlpPolicy', env, verbose=1)
-model.learn(total_timesteps=10000)
+## 신경망을 이용한 강화 학습: TD 타깃의 수식과 검증
 
-obs = env.reset()
-for i in range(1000):
-    action, _states = model.predict(obs)
-    obs, rewards, dones, info = env.step(action)
-    env.render()
-    if dones:
-        print("Episode finished after {} timesteps".format(i+1))
-        obs = env.reset()
-env.close()
-```
+RNN은 통상 Recurrent Neural Network(순환 신경망)의 약어다. 신경망을 사용하는 강화 학습은 Deep Reinforcement Learning(DRL)이라고 부르는 것이 명확하다. DQN은 현재 s의 행동 a에 대한 Q(s,a)를 타깃 y = r + γ(1−terminated) max_a' Q_target(s',a')에 가깝게 학습한다. 이전 코드처럼 다음 상태의 Q 벡터를 현재 상태의 전체 Q 벡터에 맞추면 다른 행동의 값까지 부적절하게 바뀐다. 아래는 타깃만 계산하는 독립 예제다.
 
-<br> 
+![DQN 학습의 올바른 TD 타깃](/assets/images/editorial/ai-reinforcement-neural-network-deep-dive.svg)
 
-[Top](#){: .btn .btn--primary }{: .align-right}
+*s,a,r,s' → r + γ max Qtarget(s') → Qonline(s,a) 오차*
+
+~~~python
+import numpy as np
+reward=np.array([1.,1.,-2.])
+terminated=np.array([False,True,False])
+next_q=np.array([[2.,4.],[7.,9.],[-1.,-3.]])
+target=reward+.9*(~terminated)*next_q.max(axis=1)
+assert np.allclose(target,[4.6,1.,-2.9])
+print(target)
+online=np.array([[3.,5.],[2.,0.],[-3.,2.]])
+action=np.array([0,1,0])
+chosen=online[np.arange(3),action]
+loss=np.mean((chosen-target)**2)
+print(round(loss,4))
+~~~
+
+출력 [4.6,1.0,-2.9]와 평균제곱 오차 1.19. terminated가 참인 실제 종결에서는 미래 보상을 제외한다. time-limit truncation은 환경 정의상 실제 종결이 아니므로 일반적으로 부트스트랩한다. DQN 구현은 경험 재생 버퍼, 별도 target network, epsilon-greedy 탐색, 독립 평가 환경이 중요하다. [DQN 논문](https://arxiv.org/abs/1312.5602), [Stable Baselines3 DQN](https://stable-baselines3.readthedocs.io/en/master/modules/dqn.html).

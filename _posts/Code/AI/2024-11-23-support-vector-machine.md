@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-11-12
-last_modified_at: 2024-11-12
+last_modified_at: 2027-01-02
 ---
 
 ## 서포트 벡터 머신(Support Vector Machine)의 개념
@@ -45,7 +45,7 @@ SVM은 데이터를 가장 효과적으로 분류하는 최적의 경계면을 �
 ---
 #### 장점
 * 높은 분류 정확도: 다양한 데이터셋에서 뛰어난 분류 성능을 보여줍니다.
-* 과적합 방지: 최대 마진을 가지는 경계면을 찾기 때문에 과적합(overfitting)을 방지할 수 있습니다.
+* 과적합 방지: 최대 마진을 가지는 경계면을 찾기 때문에 과적합을 완화하는 데 도움을 줄 수 있습니다.
 * 다양한 커널 함수: 다양한 커널 함수를 사용하여 비선형적인 데이터를 처리할 수 있습니다.
 
 #### 단점
@@ -59,71 +59,36 @@ SVM은 데이터를 가장 효과적으로 분류하는 최적의 경계면을 �
 
 1. 데이터 표현: 데이터를 벡터 공간에 점으로 표현합니다. 각 점은 데이터의 특징을 나타냅니다.
 2. 최적의 경계면 찾기: 데이터를 두 개의 클래스로 나누는 경계면을 찾습니다. 이때, 각 클래스와 경계면 사이의 거리를 최대한 멀리 떨어뜨리는 **최대 마진(maximum margin)**을 가지는 경계면을 찾습니다.
-3. 서포트 벡터: 경계면과 가장 가까운 데이터 포인트들을 **서포트 벡터(support vector)**라고 합니다. 이 서포트 벡터들이 경계면의 위치와 방향을 결정합니다.
+3. 서포트 벡터: 경계면의 마진에 닿거나 위반하는 등 최적화에서 활성화되는 데이터 포인트들을 **서포트 벡터(support vector)**라고 합니다. 이 서포트 벡터들이 경계면의 위치와 방향을 결정합니다.
 4. 커널 함수: 데이터가 선형적으로 분류되지 않을 경우, **커널 함수(kernel function)**를 사용하여 데이터를 고차원 공간으로 매핑합니다. 이 고차원 공간에서 선형 분류를 수행합니다.
 <br><br>
 
-[SVM 작동 과정 샘플 코드 (Python, scikit-learn 라이브러리 활용)]
-```python
-from sklearn import svm
+## 적용 시 주의사항
+
+하드/소프트 마진은 선형/비선형 커널 여부와 독립적인 구분이다. 완전 분리 가능해도 이상치에 민감하다면 소프트 마진이 적합할 수 있다. 최대 마진이 과적합을 무조건 방지하지는 않으며 C와 커널 선택에 따라 일반화 오차가 달라진다. 데이터 스케일링·교차검증·독립 테스트를 함께 고려한다. 아래 실험으로 실제 차이를 비교한다.
+
+## 실무 실험: 선형과 비선형 경계 비교
+
+소프트 마진 SVM의 목표는 1/2 ||w||² + C Σξ_i 를 최소화하면서 y_i(w·x_i+b) ≥ 1−ξ_i와 ξ_i≥0을 만족하는 것이다. C가 커지면 훈련 오차의 벌점이 커져 복잡한 경계가 선택될 수 있다. RBF 커널 exp(−γ||x−x'||²)는 γ가 클 때 가까운 표본에 집중한다. 점 네 개로는 모델 일반화 성능을 판단하기 어렵기 때문에 두 초승달 형태 데이터를 고정 seed로 만들고 훈련·테스트를 분리한다.
+
+![SVM 마진과 RBF 커널의 선택](/assets/images/editorial/ai-support-vector-machine-deep-dive.svg)
+
+*스케일링: train만 fit → C와 gamma 교차 검증 → 독립 test*
+
+~~~python
+from sklearn.datasets import make_moons
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from sklearn.metrics import balanced_accuracy_score
+X,y=make_moons(n_samples=600,noise=.18,random_state=42)
+xt,xv,yt,yv=train_test_split(X,y,test_size=.3,stratify=y,random_state=7)
+for kernel in ["linear","rbf"]:
+    model=make_pipeline(StandardScaler(),SVC(kernel=kernel,C=1,gamma="scale"))
+    model.fit(xt,yt)
+    print(kernel,round(balanced_accuracy_score(yv,model.predict(xv)),3),
+          model[-1].n_support_.sum())
+~~~
 
-# 데이터 준비
-X = [[0, 0], [1, 1], [2, 0], [3, 1]] # 특징 데이터
-y = [0, 1, 0, 1] # 레이블 (0 또는 1)
-
-# 데이터 분할
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
-
-# SVM 모델 생성 및 학습
-model = svm.SVC(kernel='linear') # 선형 커널 사용
-model.fit(X_train, y_train)
-
-# 예측
-y_pred = model.predict(X_test)
-
-# 평가
-accuracy = accuracy_score(y_test, y_pred)
-print("Accuracy:", accuracy)
-```
-<br><br>
-
-### 서포트 벡터 머신(Support Vector Machine)사용 시 주의사항
----
-* 데이터 전처리: SVM은 데이터의 스케일에 민감하므로, 데이터를 정규화하거나 표준화하는 것이 좋습니다.
-* 커널 선택: 적절한 커널 함수를 선택하는 것이 중요합니다. 데이터의 특성에 따라 다양한 커널 함수를 시도해보고 최적의 커널을 선택해야 합니다.
-* 하이퍼파라미터 튜닝: SVM 모델의 성능을 높이기 위해 하이퍼파라미터(C, gamma 등)를 적절하게 튜닝해야 합니다.
-<br><br>
-
-## 예시 코드
----
-```python
-from sklearn import svm
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score
-
-# 데이터 준비
-X = [[0, 0], [1, 1], [2, 0], [3, 1]] # 특징 데이터
-y = [0, 1, 0, 1] # 레이블 (0 또는 1)
-
-# 데이터 분할
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
-
-# 다양한 커널을 사용하여 SVM 모델 생성 및 학습
-kernels = ['linear', 'rbf', 'poly', 'sigmoid']
-for kernel in kernels:
-    model = svm.SVC(kernel=kernel)
-    model.fit(X_train, y_train)
-
-    # 예측
-    y_pred = model.predict(X_test)
-
-    # 평가
-    accuracy = accuracy_score(y_test, y_pred)
-    print(f"{kernel} 커널 사용 시 정확도: {accuracy}")
-```
-
-<br> 
-
-[Top](#){: .btn .btn--primary }{: .align-right}
+실제로 고정 seed 실험에서 balanced accuracy는 linear 0.894와 RBF 0.956, 서포트 벡터 수는 각각 134와 85였다. 이 수치는 해당 합성 데이터 분할에서의 측정값이며 일반화할 수 없다. 표준화는 학습 데이터에만 fit하게 Pipeline에 넣는다. C·gamma를 고를 때는 훈련 내부 교차검증을 사용하고 최종 시험 세트는 한 번 평가한다. 서포트 벡터는 마진에 걸리거나 침범한 사례도 포함한다. 데이터가 아주 크면 커널 SVC의 학습 비용이 커지므로 LinearSVC 또는 커널 근사를 검토한다. [scikit-learn SVM](https://scikit-learn.org/stable/modules/svm.html).

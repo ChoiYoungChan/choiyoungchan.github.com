@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 13:08:24 +0900
-last_modified_at: 2027-01-01 13:08:24 +0900
+last_modified_at: 2027-01-02
 permalink: /algorithm/binary-lifting-lowest-common-ancestor/
 ---
 
@@ -117,6 +117,40 @@ n=100,000이면 17개 행이 필요하다. 32비트 정수 배열로 저장하�
 이 테이블은 고정된 루트 트리를 가정한다. 간선 추가·삭제나 루트 변경 후 오래된 테이블을 사용하면 잘못된 결과가 나올 수 있다. DAG나 일반 그래프에서도 같은 정의를 그대로 적용할 수 없다. 동적 구조가 필요하면 갱신 비용과 다른 자료구조를 검토한다.
 
 배포 전 작은 랜덤 트리를 여러 개 만들고 모든 노드 쌍에 대해 부모 포인터 기반의 단순 알고리즘과 결과를 대조한다. 그 뒤 일자형·별형·균형 트리에서 전처리 시간, 질의 중앙값, 사용 메모리를 별도로 측정한다. 전처리 시간이 절약하는 전체 질의 시간을 넘는다면 단순 방법이 더 경제적이다.
+
+
+
+## 6. 무작위 트리에서 LCA 정답을 자동 비교하기
+
+작은 케이스의 단순 구현은 느려도 신뢰할 수 있는 기준값을 제공한다. 위 LCA 클래스를 같은 파일에 저장한 뒤 아래 코드를 추가한다. 임의로 생성하는 트리의 v번 노드는 0부터 v−1 사이 부모 하나를 가지므로 항상 연결되어 있고 사이클이 없다.
+
+![깊이 차이를 이진수로 분해](/assets/images/editorial/algorithm-binary-lifting-lowest-common-ancestor-deep-dive.svg)
+
+*depth 13 → 0 → 8 + 4 + 1 → 3회 테이블 조회*
+
+~~~python
+import random
+rng=random.Random(31)
+checks=0
+for n in range(1,31):
+    parent=[0]+[rng.randrange(v) for v in range(1,n)]
+    model=LCA(n,[(v,parent[v]) for v in range(1,n)])
+    for a in range(n):
+        ancestors={a}
+        x=a
+        while x:
+            x=parent[x]
+            ancestors.add(x)
+        for b in range(n):
+            y=b
+            while y not in ancestors:
+                y=parent[y]
+            assert model.query(a,b)==y
+            checks+=1
+print("LCA checks:",checks)
+~~~
+
+예상 출력 9,455건(1²+…+30²). LCA의 루트를 바꾸고 싶다면 기존 테이블로 lca(a,b), lca(a,r), lca(b,r) 세 후보 중 기존 루트에서 가장 깊은 조상을 선택할 수도 있다. 다만 실제 간선 변경은 기존 테이블을 무효화한다. 깊이 차이를 낮은 비트부터 올린 뒤 두 정점의 공통 조상 바로 아래까지 동시에 올리는 불변식이 핵심이다.
 
 ## 더 읽기
 

@@ -13,7 +13,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 13:33:25 +0900
-last_modified_at: 2027-01-01 13:33:25 +0900
+last_modified_at: 2027-01-02
 permalink: /design-pattern/retry-exponential-backoff-full-jitter/
 ---
 
@@ -115,6 +115,29 @@ A→B→C 각 계층이 최초 포함 3회 호출하면 최악의 경우 C 호�
 단위 테스트에서는 첫 성공, 첫 실패 후 성공, 마지막까지 실패, 예산 소진, 재시도 금지 오류를 별도로 확인한다. 통합 시험에서는 503과 제한시간 초과가 반복될 때 실제 호출 수가 제한 범위 안에 있는지, 동시 요청이 특정 시점에 몰리지 않는지를 기록한다.
 
 관측 지표는 최종 성공률, 최초 실패율, 전체 시도 수/요청 수, 최종 지연 p95·p99, 예산 초과 수다. 성공률만 높아지고 호출 비용과 지연이 급증했다면 개선이라고 보기 어렵다.
+
+
+
+## 6. 동시 재시도 분산을 수치로 검증하기
+
+첫 재시도 대기 상한이 1초인 1,000개 요청을 100ms 단위로 집계해 고정 대기와 Full Jitter를 비교해 보자. 실제 서버를 호출하지 않는 시뮬레이션이다.
+
+![Jitter 분산을 가상 실험으로 비교](/assets/images/editorial/designpattern-retry-exponential-backoff-full-jitter-deep-dive.svg)
+
+*1000 동시 요청 → 고정: 1개 구간 → Full jitter: 10개 구간*
+
+~~~python
+import random
+from collections import Counter
+rng=random.Random(42)
+fixed=Counter([9]*1000)
+jitter=Counter(min(9,int(rng.random()*10)) for _ in range(1000))
+assert sum(jitter.values())==1000
+print("fixed peak",max(fixed.values()))
+print("jitter peak",max(jitter.values()),sorted(jitter.items()))
+~~~
+
+고정 대기 peak=1000, 무작위 대기 peak=117로 실험에서 관측됐다. 고정 대기는 한 구간에 1,000개가 몰리고 jitter는 평균 100개씩 분산하지만 개별 구간의 수는 달라진다. 실제 트래픽에서는 실패 시각과 연결 비용도 영향을 준다. 재시도 총량을 낮추는 것이 아닌 실행 시간을 분산하는 것임을 구분한다. 위 retry 함수의 operation이 제한시간을 무시하면 전체 deadline을 넘길 수 있으므로 I/O 계층의 취소·timeout을 적용한다. Retry-After가 남은 시간보다 길면 지금 작업에서는 종료하고 이후 일정에 처리한다.
 
 ## 참고 자료
 

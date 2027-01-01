@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2023-08-18
-last_modified_at: 2023-08-18
+last_modified_at: 2027-01-02
 ---
 
 # 언리얼 엔진 캐릭터(Character in UE4) 완벽 가이드: 플레이어 움직임 구현의 핵심, 초보자도 쉽게 이해하는 방법
@@ -20,7 +20,7 @@ last_modified_at: 2023-08-18
 
 ## 1. 언리얼 엔진 4 캐릭터(Character)란 무엇인가?
 
-언리얼 엔진 4의 캐릭터 클래스는 폰(Pawn) 클래스를 상속받아 플레이어의 움직임을 위한 다양한 기능을 제공합니다. 폰 클래스는 게임 내에서 움직임을 가진 모든 액터의 기반이 되며, 캐릭터 클래스는 여기에 추가적으로 걷기, 뛰기, 점프 등 기본적인 움직임 기능을 내장하고 있습니다.
+언리얼 엔진 4의 캐릭터 클래스는 폰(Pawn) 클래스를 상속받아 플레이어의 움직임을 위한 다양한 기능을 제공합니다. 폰 클래스는 컨트롤러로 조종할 수 있는 액터의 기반이며, 캐릭터 클래스는 여기에 추가적으로 걷기, 뛰기, 점프 등 기본적인 움직임 기능을 내장하고 있습니다.
 
 ### 1.1. 주요 특징
 
@@ -126,5 +126,46 @@ void AMyCharacter::MoveRight(float AxisValue)
 
 비헤이비어 트리, 블랙보드 등을 사용하여 인공지능 캐릭터를 제어할 수 있습니다.
 <br><br>
+
+## UE4.27 실무: 카메라 방향과 캐릭터 이동을 일치시키기
+
+원래의 GetActorForwardVector는 캐릭터 자체의 방향을 사용한다. 3인칭에서 카메라가 다른 방향을 보면 입력에 대해 예상과 다른 이동이 발생할 수 있다. 아래는 기존 프로젝트에서 AMyCharacter의 선언이 이미 생성되고 MoveForward/MoveRight가 선언되어 있다는 전제의 .cpp 구현이다. 축 입력에는 DeltaTime을 곱하지 않는다. CharacterMovement가 프레임 시간과 가속을 처리한다.
+
+![카메라 방향과 캐릭터 이동을 분리](/assets/images/editorial/ue4-character-deep-dive.svg)
+
+*Controller yaw → 수평 방향 벡터 → CharacterMovement*
+
+~~~cpp
+#include "MyCharacter.h"
+#include "Components/InputComponent.h"
+#include "GameFramework/Controller.h"
+
+void AMyCharacter::SetupPlayerInputComponent(UInputComponent* Input)
+{
+    Super::SetupPlayerInputComponent(Input);
+    check(Input);
+    Input->BindAxis("MoveForward",this,&AMyCharacter::MoveForward);
+    Input->BindAxis("MoveRight",this,&AMyCharacter::MoveRight);
+    Input->BindAction("Jump",IE_Pressed,this,&ACharacter::Jump);
+    Input->BindAction("Jump",IE_Released,this,&ACharacter::StopJumping);
+}
+void AMyCharacter::MoveForward(float Value)
+{
+    if (Controller && Value != 0.f) {
+        FRotator Yaw(0.f,Controller->GetControlRotation().Yaw,0.f);
+        AddMovementInput(FRotationMatrix(Yaw).GetUnitAxis(EAxis::X),Value);
+    }
+}
+void AMyCharacter::MoveRight(float Value)
+{
+    if (Controller && Value != 0.f) {
+        FRotator Yaw(0.f,Controller->GetControlRotation().Yaw,0.f);
+        AddMovementInput(FRotationMatrix(Yaw).GetUnitAxis(EAxis::Y),Value);
+    }
+}
+~~~
+
+Project Settings > Input에서 MoveForward W/S (+1/−1), MoveRight D/A (+1/−1), Jump Space를 지정하고 GameMode의 Default Pawn Class 및 Possess 여부를 확인한다. 카메라 yaw=90°일 때 forward 입력은 월드 +Y 방향이다. 캐릭터 무브먼트의 orient-to-movement와 controller yaw 설정은 연출 방식에 맞춰 선택한다. 점프 해제 바인딩은 키를 길게 누르는 동작이 지속되는 문제를 방지한다. UE5 Enhanced Input 구조와 구분한다. [UE4.27 캐릭터 구현](https://dev.epicgames.com/documentation/en-us/unreal-engine/2---implementing-your-character?application_version=4.27).
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

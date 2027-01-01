@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-09-07
-last_modified_at: 2027-01-01 10:11:01 +0900
+last_modified_at: 2027-01-02
 ---
 
 # 파이썬 예외 처리(Exception Handling) 완벽 가이드: 안정적인 프로그램 작성을 위한 필수 기술, 초보자도 쉽게 이해하는 방법
@@ -56,7 +56,7 @@ except ZeroDivisionError:
 
 ### 3.2. 모든 예외 처리: except Exception
 
-`except Exception`을 사용하여 모든 예외를 처리할 수 있습니다. 하지만 특정 예외에 대한 처리가 필요하다면 구체적인 예외를 명시하는 것이 좋습니다.
+`except Exception`을 사용하여 일반 애플리케이션 예외를 처리할 수 있습니다. 하지만 특정 예외에 대한 처리가 필요하다면 구체적인 예외를 명시하는 것이 좋습니다.
 
 ```python
 try:
@@ -84,7 +84,7 @@ else:
 
 ### 3.4. finally 블록
 
-`finally` 블록은 예외 발생 여부와 상관없이 항상 실행됩니다. 파일 닫기, 네트워크 연결 종료 등 자원 해제에 사용됩니다.
+`finally` 블록은 예외 발생 여부와 상관없이 정상적인 스택 해제 과정에서 실행됩니다(강제 프로세스 종료 등은 예외). 파일 닫기, 네트워크 연결 종료 등 자원 해제에 사용됩니다.
 
 ```python
 try:
@@ -171,5 +171,41 @@ except ConfigError as exc:
 예외 처리기가 단순히 로그만 남긴 뒤 성공값을 반환하면 호출자는 장애를 구분할 수 없습니다. 처리할 수 있는 예외만 잡고, 그 외에는 `raise`로 원래 traceback을 유지합니다. 네트워크 재시도는 연결 장애 등 일시적 원인에 대해 횟수와 시간 제한을 정한 뒤 적용해야 합니다.
 
 참고: [Python 공식 튜토리얼: Errors and Exceptions](https://docs.python.org/3/tutorial/errors.html)
+
+## 8. 실패 원인별 상태를 보존하는 파일 작업
+
+예외 처리는 오류를 숨기는 기법이 아니라 실패 후에도 프로그램의 상태를 일관되게 만드는 방법이다. 예를 들어 설정 파일을 쓰다가 예외가 발생하면 기존 파일을 보존해야 한다. 같은 디렉터리의 별도 임시 파일을 사용해 쓰기와 검증이 끝난 뒤 교체한다.
+
+![예외가 발생해도 이전 파일을 유지하기](/assets/images/editorial/python-exception-handling-deep-dive.svg)
+
+*임시 파일 쓰기 → 검증 성공 → replace → 실패 → 임시 파일 정리*
+
+~~~python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import os
+def save(path, data):
+    tmp=path.with_suffix(".tmp")
+    try:
+        if not isinstance(data,str) or not data:
+            raise ValueError("empty config")
+        tmp.write_text(data,encoding="utf-8")
+        os.replace(tmp,path)
+    finally:
+        tmp.unlink(missing_ok=True)
+with TemporaryDirectory() as d:
+    p=Path(d)/"config.txt"
+    save(p,"old")
+    try: save(p,"")
+    except ValueError: pass
+    assert p.read_text()=="old"
+    save(p,"new")
+    assert p.read_text()=="new"
+    assert not p.with_suffix(".tmp").exists()
+    print("old preserved, new committed")
+~~~
+
+실제 서비스에서 고정 임시 파일명은 동시 쓰기와 충돌하므로 고유 임시 파일을 만들고 경쟁 쓰기에 대한 락 또는 버전 검사를 적용한다. os.replace는 같은 파일시스템 내 이름 교체를 제공하지만 전원 장애까지 보장하는 영속성은 별도의 파일·디렉터리 동기화 정책이 필요하다. Exception은 일반 애플리케이션 예외를 처리하지만 KeyboardInterrupt나 SystemExit는 BaseException 계열이어서 잡지 않는다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

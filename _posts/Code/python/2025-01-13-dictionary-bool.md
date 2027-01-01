@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-09-07
-last_modified_at: 2024-09-07
+last_modified_at: 2027-01-02
 ---
 
 # 파이썬 딕셔너리(Dictionary)와 Bool 완벽 가이드: 초보자도 쉽게 이해하는 핵심 개념 총정리
@@ -22,7 +22,7 @@ last_modified_at: 2024-09-07
 
 ### 1.1 딕셔너리란 무엇인가?
 
-딕셔너리는 키(Key)와 값(Value)의 쌍으로 이루어진 자료구조입니다. 마치 사전처럼 특정 키를 통해 연결된 값을 빠르게 찾을 수 있습니다. 딕셔너리는 순서가 없는 대신, 키를 통해 값에 직접 접근할 수 있어 효율적인 데이터 관리가 가능합니다.
+딕셔너리는 키(Key)와 값(Value)의 쌍으로 이루어진 자료구조입니다. 마치 사전처럼 특정 키를 통해 연결된 값을 빠르게 찾을 수 있습니다. 딕셔너리는 Python 3.7부터 삽입 순서를 보장하며, 키를 통해 값에 직접 접근할 수 있어 효율적인 데이터 관리가 가능합니다.
 
 ### 1.2 딕셔너리 생성 및 기본 사용법
 
@@ -92,9 +92,9 @@ print(data["name"])  # 출력: Bob
 
 ### 1.5 딕셔너리 사용 시 주의사항
 
-* 키는 불변(immutable) 자료형(문자열, 숫자, 튜플 등)만 사용할 수 있습니다.
+* 키는 해시 가능한 객체여야 합니다. 튜플도 원소가 모두 해시 가능해야 합니다.
 * 키는 중복될 수 없습니다.
-* 딕셔너리는 순서가 없으므로, 순서에 의존하는 작업은 적합하지 않습니다.
+* 삽입 순서와 정렬 순서는 별개이므로 정렬 필요 시 명시적으로 정렬합니다.
 
 ## 2. Bool: 참과 거짓을 표현하는 논리 자료형
 
@@ -126,7 +126,7 @@ print(not is_true)  # 출력: False
 파이썬에서는 다양한 값이 Bool 값으로 평가됩니다.
 
 * **False로 평가되는 값**: `False`, `None`, `0`, `0.0`, `''`, `[]`, `{}`, `()` 등
-* **True로 평가되는 값**: 위에서 언급한 False로 평가되는 값을 제외한 모든 값
+* **True로 평가되는 값**: 일반적으로 0이 아닌 수와 비어 있지 않은 컨테이너; 사용자 정의 객체는 __bool__ 또는 __len__에 따라 다릅니다.
 
 ```python
 print(bool(0))  # 출력: False
@@ -174,5 +174,35 @@ print(is_even(7))  # 출력: False
 
 파이썬 딕셔너리와 Bool은 파이썬 프로그래밍의 핵심적인 요소입니다. 딕셔너리는 효율적인 데이터 관리를 가능하게 하고, Bool은 프로그램의 흐름을 제어하는 데 필수적인 역할을 수행합니다.
 <br><br>
+
+## 실무 예제: 설정값 0을 기본값으로 덮어쓰지 않기
+
+dict.get과 or를 섞으면 값이 실제로 존재해도 False로 평가되는 정상 값이 덮어써질 수 있다. 0초 지연과 미설정 상태를 구분하는 설정 파서는 별도의 sentinel 객체로 누락을 표시한다.
+
+![누락, 0, False는 서로 다르다](/assets/images/editorial/python-dictionary-bool-deep-dive.svg)
+
+*키 존재 여부 → 값의 truthiness → 업무 규칙*
+
+~~~python
+missing=object()
+def delay(config):
+    value=config.get("delay",missing)
+    if value is missing:
+        return 30
+    if type(value) is not int or value<0:
+        raise ValueError("invalid delay")
+    return value
+assert delay({})==30 and delay({"delay":0})==0
+for v in (False,None,-1):
+    try: delay({"delay":v})
+    except ValueError: pass
+    else: raise AssertionError(v)
+d={True:"bool",1:"integer",1.0:"float"}
+assert len(d)==1
+print(delay({}),delay({"delay":0}),d)
+~~~
+
+출력 30 0 {True: 'float'}. bool은 int의 하위 타입이며 1, 1.0, True가 같은 해시와 동등성을 가지므로 dict의 같은 키로 취급된다. 키는 단순히 불변이 아니라 해시 가능해야 한다. 튜플 내부에 리스트가 있으면 해시할 수 없다. Python 3.7부터 삽입 순서는 보장되지만 정렬 순서는 아니다. and/or는 항상 bool을 반환하지 않고 선택된 피연산자를 반환한다. [Python 표준 타입](https://docs.python.org/3/library/stdtypes.html).
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}

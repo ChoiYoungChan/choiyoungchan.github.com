@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2025-01-15
-last_modified_at: 2025-01-15
+last_modified_at: 2027-01-02
 ---
 
 ## 더티플래그(DirtyFlag) 패턴이란?
@@ -44,14 +44,14 @@ last_modified_at: 2025-01-15
 
 #### 단점
 * 플래그 관리의 오버헤드: 플래그를 관리하는 추가적인 코드가 필요하며, 경우에 따라 미세한 성능 저하를 유발할 수 있습니다. 하지만, 대부분의 경우 연산 비용 절감 효과가 훨씬 크기 때문에 문제가 되지 않습니다.
-* 동시성 문제 고려: 멀티 스레드 환경에서 데이터를 공유하는 경우, 동시성 문제를 고려하여 플래그를 안전하게 관리해야 합니다. 예를 들어, 뮤텍스(mutex) 또는 아토믹 변수(atomic variable)를 사용하여 플래그에 대한 접근을 동기화해야 합니다.
+* 동시성 문제 고려: 멀티 스레드 환경에서 데이터를 공유하는 경우, 동시성 문제를 고려하여 플래그를 안전하게 관리해야 합니다. 예를 들어, 뮤텍스(mutex) 또는 아토믹 변수(atomic variable)를 사용하여 원본, 플래그 및 캐시 전체의 일관성을 보장해야 합니다.
 <br><br>
 
 
 ### 활용 예시
 ---
 * 3D 그래픽스: 오브젝트의 변환 행렬(transformation matrix)을 계산할 때, 오브젝트의 위치, 회전, 크기가 변경되었을 때만 행렬을 다시 계산합니다.
-* 게임 엔진: 게임 오브젝트의 물리 연산을 수행할 때, 오브젝트의 물리 속성이 변경되었을 때만 물리 시뮬레이션을 다시 수행합니다.
+* 게임 엔진: 게임 오브젝트의 물리 연산을 수행할 때, 정적인 파생 물리 데이터를 필요한 시점에만 갱신합니다. 시간에 따라 변화하는 물리 시뮬레이션 자체를 무조건 건너뛰면 안 됩니다.
 * UI 업데이트: UI 요소의 내용이 변경되었을 때만 UI를 다시 그립니다.
 * 데이터베이스 동기화: 로컬 데이터베이스와 서버 데이터베이스를 동기화할 때, 변경된 데이터만 서버에 전송합니다.
 <br><br>
@@ -118,5 +118,47 @@ int main() {
 }
 ```
 <br>
+
+## 실무 심화: 캐시 무효화와 동시성
+
+행렬처럼 여러 번 조회되는 파생 데이터에서는 변경과 계산을 분리하면 여러 변경을 한 번의 계산으로 합칠 수 있다. 아래는 정수 데이터의 합계를 캐시하는 예제로 재계산 횟수를 직접 관측한다. 반환은 복사된 값이므로 내부 캐시 참조가 변경되는 문제도 피한다.
+
+![변경 횟수와 실제 계산 횟수를 분리](/assets/images/editorial/designpattern-dirtyflag-deep-dive.svg)
+
+*set: dirty → get: 재계산 1회 → get: 캐시 재사용*
+
+~~~cpp
+#include <vector>
+#include <numeric>
+#include <cassert>
+#include <iostream>
+class Totals {
+    std::vector<int> values;
+    bool dirty=true;
+    long long cached=0;
+    int recomputed=0;
+public:
+    void add(int value) { values.push_back(value); dirty=true; }
+    long long sum() {
+        if(dirty) {
+            cached=std::accumulate(values.begin(),values.end(),0LL);
+            dirty=false; ++recomputed;
+        }
+        return cached;
+    }
+    int count() const { return recomputed; }
+};
+int main() {
+    Totals t;
+    t.add(10); t.add(20);
+    for(int i=0;i<1000;++i) assert(t.sum()==30);
+    t.add(5);
+    assert(t.sum()==35 && t.count()==2);
+    std::cout << t.count() << '\n';
+}
+~~~
+
+출력 2. 총 1,001번 조회지만 계산은 2번이다. 실제 비용은 변경·조회 비율과 계산 복잡도에 좌우된다. 부모 변환이 바뀔 때 자식 월드 행렬도 무효화해야 한다. 멀티스레드라면 플래그만 atomic으로 만들면 원본과 캐시 쓰기 사이에 경쟁이 발생하므로 일관된 스냅샷 또는 동일 락으로 원본·플래그·캐시를 보호한다. 원래 GetMatrix 포인터는 다음 갱신 때 값이 바뀌며 객체 수명 이후에는 유효하지 않다.
+
 
 [Top](#){: .btn .btn--primary }{: .align-right}
