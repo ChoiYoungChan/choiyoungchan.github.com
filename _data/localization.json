@@ -110,5 +110,37 @@
     "ja": "/ja/tarkenil-office/tarkenil-office-csv-monthly-kpi-report/",
     "title_en": "Build monthly KPI reports from CSV data: Tarkenil Office workflow",
     "title_ja": "CSVの実験・業務データから月次KPIレポートを作る：Tarkenil Office"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-sqlite-wal-snapshot-checkpoint/",
+    "en": "/en/python/python-sqlite-wal-snapshot-checkpoint/",
+    "ja": "/ja/python/python-sqlite-wal-snapshot-checkpoint/",
+    "title_en": "Python SQLite WAL: read snapshots and checkpoint trade-offs",
+    "title_ja": "Python SQLite WAL：読み取りスナップショットとチェックポイント"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-invoice-project-milestone-billing/",
+    "en": "/en/micro-saas/tarkenil-invoice-project-milestone-billing/",
+    "ja": "/ja/micro-saas/tarkenil-invoice-project-milestone-billing/",
+    "title_en": "Manage milestone billing for client projects with Tarkenil Invoice",
+    "title_ja": "プロジェクトの段階別請求書管理：Tarkenil Invoice"
+  },
+  {
+    "section": "technical",
+    "ko": "/data-structure/bloom-filter-false-positive/",
+    "en": "/en/data-structure/bloom-filter-false-positive/",
+    "ja": "/ja/data-structure/bloom-filter-false-positive/",
+    "title_en": "Bloom filters: memory-efficient membership queries and false positives",
+    "title_ja": "Bloom Filter：省メモリの存在判定と偽陽性確率"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qc-incoming-lot-nonconformance/",
+    "en": "/en/micro-saas/tarkenil-qc-incoming-lot-nonconformance/",
+    "ja": "/ja/micro-saas/tarkenil-qc-incoming-lot-nonconformance/",
+    "title_en": "Track nonconforming incoming lots and inspection records with Tarkenil QC",
+    "title_ja": "受入検査で不適合品を見逃さない記録管理：Tarkenil QC"
   }
 ]
