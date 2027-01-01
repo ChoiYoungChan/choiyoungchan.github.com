@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 02:45:00 +0900
 permalink: /cpp/cpp-vector-reserve-invalidation/
 ---
 
@@ -94,6 +94,64 @@ push_back은 평균적으로 상각 O(1)이다. 재할당 시에는 기존 요�
 ## 4. 안전성 테스트
 
 최대 크기를 고정하지 않고 10개부터 수십만 개까지 push하는 테스트를 구성하고, capacity가 바뀌는 지점을 기록한다. 포인터나 반복자를 장기 보관하는 코드가 있다면 재할당 직후 사용하는 경로가 없는지 검사한다. AddressSanitizer를 사용하면 해제된 이전 메모리를 읽는 일부 오류를 찾을 수 있으나 모든 iterator 오류를 검출하는 것은 아니다.
+
+
+
+![vector 저장소 — size 2 — reserve → 새 메모리 — ID로 다시 찾아오기](/assets/images/editorial/cpp-vector-reserve-invalidation-deep-dive.svg)
+
+*vector 저장소 개념도 (설명용).* 
+
+## 5. 반복자가 아니라 인덱스를 저장할 때도 주의한다
+
+재할당 직전 요소 위치를 인덱스로 기록하면 append 이후 같은 위치의 값을 다시 찾을 수 있다. 하지만 erase나 insert가 앞부분에서 일어나면 인덱스의 의미도 바뀐다. 다음 예제는 그 차이를 재현한다.
+
+{% raw %}
+~~~cpp
+#include <cassert>
+#include <vector>
+#include <algorithm>
+struct Item { int id; int price; };
+int main() {
+    std::vector<Item> items{{10,100},{20,200}};
+    const auto index = 1u;
+    items.reserve(items.capacity()+1);
+    assert(items.at(index).id == 20);
+    items.erase(items.begin());
+    assert(items.size() == 1);
+    const auto found = std::find_if(items.begin(),items.end(),
+        [](const Item& p){ return p.id == 20; });
+    assert(found != items.end() && found->price == 200);
+    assert(index >= items.size());
+}
+~~~
+{% endraw %}
+
+이 예제에서 재할당 전의 주소는 사용할 수 없지만 append만 한 경우 인덱스는 유지된다. 삭제 뒤에는 기존 인덱스 1을 사용할 수 없어 제품 ID를 기준으로 다시 조회한다. 장기 참조가 필요하면 저장소의 수명과 안정적 식별자라는 두 문제를 따로 해결한다.
+
+## 6. capacity 변화와 성능 실험
+
+~~~cpp
+#include <cassert>
+#include <vector>
+#include <iostream>
+int main() {
+    std::vector<int> values;
+    unsigned changes = 0;
+    for (int i=0; i<10000; ++i) {
+        auto old = values.capacity();
+        values.push_back(i);
+        changes += old != values.capacity();
+    }
+    std::vector<int> reserved;
+    reserved.reserve(10000);
+    auto cap = reserved.capacity();
+    for (int i=0; i<10000; ++i) reserved.push_back(i);
+    assert(reserved.capacity()==cap && values==reserved);
+    std::cout << changes << '\n';
+}
+~~~
+
+첫 번째 벡터의 변경 횟수는 구현마다 다르다. 두 번째는 사전 예약 용량 안에서 append하므로 추가 재할당이 없다. reserve는 메모리를 실제 확보하므로 데이터 규모를 예측할 수 없는데 무조건 최대값을 요청하면 낭비할 수 있다. shrink_to_fit도 비구속적인 요청이며 호출 시 재할당이 발생할 수 있다.
 
 ## 참고 자료
 

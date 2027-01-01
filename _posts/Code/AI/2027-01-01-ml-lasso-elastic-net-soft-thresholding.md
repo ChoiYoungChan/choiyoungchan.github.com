@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:50:57 +0900
-last_modified_at: 2027-01-01 00:50:57 +0900
+last_modified_at: 2027-01-02 02:45:00 +0900
 permalink: /ai/ml-lasso-elastic-net-soft-thresholding/
 ---
 
@@ -81,6 +81,40 @@ for reg in [Lasso(alpha=.1), ElasticNet(alpha=.1, l1_ratio=.5)]:
 α 및 ρ는 validation 또는 교차 검증으로 선택하고 테스트셋은 최종 평가에만 남긴다. 학습 표본을 bootstrap으로 여러 번 바꾼 뒤 계수가 0이 아닌 변수의 선택 빈도를 기록하면 안정성을 판단하는 데 도움이 된다.
 
 희소 계수는 인과관계의 증명을 뜻하지 않는다. 상관된 변수 중 하나가 0으로 선택되었다고 실제로 의미가 없다고 결론 내려서는 안 된다.
+
+
+
+![Soft thresholding — z = −2 → −1.3 — |z| ≤ 0.7 → 0 — z = 2 → 1.3](/assets/images/editorial/ml-lasso-elastic-net-soft-thresholding-deep-dive.svg)
+
+*Soft thresholding 개념도 (설명용).* 
+
+## 5. Soft thresholding을 미분으로 유도하기
+
+좌표 목적함수 f(w)=½(w−z)²+λ|w|에서 w>0이면 도함수가 w−z+λ이고, w<0이면 w−z−λ이다. w=0에서는 서브그래디언트가 [−z−λ, −z+λ]이므로 |z|≤λ이면 0이 최적이다. 예를 들어 z=2.0, λ=0.7이면 1.3; z=−0.5이면 0; z=−2.0이면 −1.3이다. Elastic Net의 직교 설계에서도 L1 임계화 후 L2 항에 의해 추가 축소된다.
+
+~~~python
+import numpy as np
+from sklearn.linear_model import Lasso, ElasticNet
+X = np.array([[1.,1.],[1.,-1.],[-1.,1.],[-1.,-1.]])
+y = X @ np.array([2., -.5])
+alpha = .7
+def soft(z, l):
+    return np.sign(z)*np.maximum(np.abs(z)-l, 0.)
+z = X.T @ y / len(y)
+l = Lasso(alpha=alpha, fit_intercept=False, tol=1e-12).fit(X,y)
+assert np.allclose(l.coef_, soft(z,alpha))
+rho=.5
+e = ElasticNet(alpha=alpha,l1_ratio=rho,
+               fit_intercept=False,tol=1e-12).fit(X,y)
+assert np.allclose(e.coef_, soft(z,alpha*rho)/(1+alpha*(1-rho)))
+print(l.coef_, e.coef_)
+~~~
+
+Lasso는 [1.3, 0]이고 Elastic Net은 약 [1.2222, −0.1111]이다. 두 해의 차이는 λ/α가 의미하는 벌점 구성이 다르기 때문이다. 상관된 설계에서는 각 좌표의 잔차를 다른 좌표와 함께 갱신해야 하므로 단순 공식만으로 전체 해를 얻을 수 없다.
+
+## 6. 실전 데이터 누수와 변수 안정성
+
+제품 불량 예측에서 두 센서가 같은 온도 현상을 측정하면 Lasso가 어느 센서를 선택할지는 표본에 따라 달라질 수 있다. StandardScaler와 회귀 모델을 Pipeline 안에 두고 교차검증의 각 fold에서 학습한다. 사전에 전체 데이터를 scaling하면 검증 데이터 통계가 학습에 포함된다. 예측 성능과 선택 변수 빈도를 각각 기록하고, 해석은 별도 실험과 업무 지식으로 검증한다.
 
 ## 참고 자료
 

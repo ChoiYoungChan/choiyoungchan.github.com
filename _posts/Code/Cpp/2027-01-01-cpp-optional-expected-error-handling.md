@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:00:00 +0900
-last_modified_at: 2027-01-01 00:00:00 +0900
+last_modified_at: 2027-01-02 02:45:00 +0900
 permalink: /cpp/cpp-optional-expected-error-handling/
 ---
 
@@ -96,6 +96,39 @@ from_chars는 일반적인 정수 파싱에서 선행 공백을 무시하지 않
 ## 4. 테스트
 
 경계값, 음수, 문자 혼합, 공백, 빈 문자열 및 숫자 범위 초과를 포함한다. 호출자 쪽에서 성공과 실패 경로가 각각 적절히 처리되는지 확인한다. 반환 타입이 오류를 표현하더라도 반드시 성공 여부를 검사해야 의미가 있다.
+
+
+
+![반환 계약 — parse_port — expected 성공/실패 — 오류 이유 분류](/assets/images/editorial/cpp-optional-expected-error-handling-deep-dive.svg)
+
+*반환 계약 개념도 (설명용).* 
+
+## 5. 호출자에게 실패 원인에 맞는 대응을 제공한다
+
+문자열로 받은 포트 번호를 처리할 때 비어 있음과 포트 범위 초과는 다른 문제다. 기존 parse_int 결과를 상위 함수에서 이어받는 예시다. 아래 코드를 앞의 parse_int 함수 및 ParseError enum이 있는 파일의 main 대신 사용한다.
+
+~~~cpp
+std::expected<unsigned, ParseError> parse_port(std::string_view text) {
+    auto number = parse_int(text);
+    if (!number) return std::unexpected(number.error());
+    if (*number < 1 || *number > 65535)
+        return std::unexpected(ParseError::OutOfRange);
+    return static_cast<unsigned>(*number);
+}
+int main() {
+    assert(parse_port("8080").value() == 8080);
+    assert(parse_port("65536").error() == ParseError::OutOfRange);
+    assert(parse_port("-1").error() == ParseError::OutOfRange);
+    assert(parse_port("abc").error() == ParseError::Invalid);
+    assert(parse_port("").error() == ParseError::Empty);
+}
+~~~
+
+성공값이 없는 상태에서 expected의 value()는 bad_expected_access 예외를 던질 수 있다. 예상 가능한 실패의 경우 if (!result)로 분류하고, 오류 값을 사용자 입력 안내나 진단 로그로 변환한다. 오류를 무조건 기본값으로 바꾸는 value_or는 기본값이 실제 업무 계약에 맞는 경우에만 사용한다.
+
+## 6. 선택과 비용
+
+optional<T>에는 T와 존재 여부를 저장할 공간이 필요하고 expected<T,E>도 값 또는 오류의 공간과 상태를 보관한다. 크기에는 alignment와 구현 차이가 있으므로 특정 크기를 가정하지 않는다. 실패가 흔한 파싱 루프와 예외적으로만 터지는 I/O 오류는 서로 다른 구조가 적합할 수 있다. 컴파일러가 C++23을 지원해도 라이브러리의 expected 지원이 다를 수 있으므로 실제 빌드에서 확인한다.
 
 ## 참고 자료
 

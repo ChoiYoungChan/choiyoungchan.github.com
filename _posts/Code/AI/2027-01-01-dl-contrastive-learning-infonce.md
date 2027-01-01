@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 01:25:07 +0900
-last_modified_at: 2027-01-01 01:25:07 +0900
+last_modified_at: 2027-01-02 02:45:00 +0900
 permalink: /ai/dl-contrastive-learning-infonce/
 ---
 
@@ -75,6 +75,36 @@ logits 행렬의 크기는 N×N이고 연산량은 임베딩 차원 d에 대해 
 학습 loss 감소뿐 아니라 분리된 query/document 테스트셋에서 Recall@k, MRR, nDCG 등 업무에 맞는 검색 지표를 측정한다. Train/test에 같은 원본의 augmentation이 섞이지 않도록 그룹 단위 분할한다.
 
 temperature, batch size, negative 선정 방식과 embedding 차원을 각각 바꾸어 실험한다. 검색 정확도와 인덱스 저장 공간, 추론 비용도 함께 검토한다.
+
+
+
+![InfoNCE — anchor u₁ — positive v₁ / negatives — softmax · loss](/assets/images/editorial/dl-contrastive-learning-infonce-deep-dive.svg)
+
+*InfoNCE 개념도 (설명용).* 
+
+## 5. temperature와 양성 순서의 효과를 직접 계산한다
+
+정규화된 4개의 단위벡터가 정확히 대응한다면 대각선 유사도는 1, 나머지는 0이다. 한 방향 손실은 log(1+3 exp(−1/τ))이고, 정답이 순열로 완전히 어긋나면 log(exp(1/τ)+3)이다. 넘침을 방지하려면 log-sum-exp를 사용한다.
+
+~~~python
+import math
+def loss(row, target, tau):
+    logits=[v/tau for v in row]
+    m=max(logits)
+    return m+math.log(sum(math.exp(x-m) for x in logits))-logits[target]
+for tau in (1.,.1,.01):
+    aligned=loss([1.,0.,0.,0.],0,tau)
+    wrong=loss([1.,0.,0.,0.],1,tau)
+    assert aligned < wrong
+    assert abs((wrong-aligned)-1/tau) < 1e-9
+    print(tau, round(aligned,6), round(wrong,6))
+~~~
+
+τ=1에서 약 0.7437 대 1.7437, τ=0.1에서 약 0.000136 대 10.000136이다. temperature가 작아진다고 항상 검색 성능이 좋아지는 것은 아니다. label이 틀렸거나 false negative가 존재하면 잘못된 대응을 강하게 밀어내게 된다. loss의 single-row gradient는 확률 p_j와 정답 표시 y_j의 차이이며 유사도에 대한 미분에는 1/τ가 곱해진다.
+
+## 6. 다중 양성 및 대규모 배치의 검증
+
+검색 쿼리마다 정답 문서가 여럿이면 여러 positive에 확률 질량을 할당하는 목표를 검토한다. 같은 원본 이미지를 분할해 train/test에 동시에 넣으면 일반화 성능이 과대평가된다. 학습과 평가 분리를 원본 ID 기준으로 유지한다. N=4096의 float32 logits 단일 행렬은 64MiB이며 역전파 저장 공간은 더 필요하다. 메모리가 부족하면 gradient accumulation이 음성 후보 집합을 확대하는 것과 동일하지 않다는 점도 고려한다.
 
 ## 참고 자료
 

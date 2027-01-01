@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2027-01-01 00:41:31 +0900
-last_modified_at: 2027-01-01 00:41:31 +0900
+last_modified_at: 2027-01-02 02:45:00 +0900
 permalink: /algorithm/floyd-warshall-all-pairs-shortest-path/
 ---
 
@@ -89,6 +89,56 @@ assert bad[3][3] == 0
 ## 5. 검증
 
 작은 무작위 그래프에서 음수 사이클이 없는 조건으로 시작점을 바꿔 Bellman-Ford를 실행해 각 행과 비교한다. 연결되지 않은 정점, 평행 간선, 0 가중치, 음수 자기 루프 및 사이클의 영향을 받지 않는 연결 요소를 포함한다.
+
+
+
+![최단 경로 — 0 → 1 (4) — 1 → 2 (−2) — 0 → 2 비용 2](/assets/images/editorial/floyd-warshall-all-pairs-shortest-path-deep-dive.svg)
+
+*최단 경로 개념도 (설명용).* 
+
+## 6. 실제 최단 경로까지 복원하기
+
+거리 2라는 숫자만으로는 어떤 정점을 통과해야 하는지 알 수 없다. 음수 사이클이 없는 경우 다음 행렬에 첫 번째 이동 정점을 기록한다. 0→2 직접 간선이 8이지만 0→1→2는 4−2=2이다.
+
+~~~python
+from math import inf
+def shortest_path(n, edges, s, t):
+    d = [[inf]*n for _ in range(n)]
+    nxt = [[None]*n for _ in range(n)]
+    for i in range(n):
+        d[i][i] = 0
+        nxt[i][i] = i
+    for u,v,w in edges:
+        if w < d[u][v]:
+            d[u][v], nxt[u][v] = w, v
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                alt=d[i][k]+d[k][j]
+                if alt < d[i][j]:
+                    d[i][j], nxt[i][j] = alt, nxt[i][k]
+    if any(d[k][k]<0 and d[s][k]!=inf and d[k][t]!=inf
+           for k in range(n)):
+        raise ValueError("path affected by negative cycle")
+    if nxt[s][t] is None:
+        return inf, []
+    path=[s]
+    while s!=t:
+        s=nxt[s][t]
+        path.append(s)
+    return d[path[0]][t], path
+
+assert shortest_path(3, [(0,1,4),(1,2,-2),(0,2,8)],0,2)==(2,[0,1,2])
+assert shortest_path(3, [],0,2)==(inf,[])
+try:
+    shortest_path(3,[(0,1,1),(1,1,-1),(1,2,1)],0,2)
+except ValueError:
+    pass
+else:
+    raise AssertionError("negative cycle")
+~~~
+
+경로 행렬도 O(V²) 공간이 추가되며, 1만 정점이면 거리 값만 1억 개다. 8바이트 double 배열로도 약 800MB이고 Python 객체나 별도 경로 행렬은 추가 비용을 요구한다. 밀집도와 질의 횟수를 고려해 알고리즘을 선택한다. 입력이 비음수·희소 그래프이고 특정 몇 개 출발지만 필요하다면 Dijkstra가 더 좋은 선택일 수 있다.
 
 ## 참고 자료
 

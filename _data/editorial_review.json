@@ -1882,6 +1882,96 @@
       "path": "_posts/Code/Algorithm/2023-04-05-binary-search.md",
       "reviewed": "2027-01-02",
       "validation": "C++17 lower bound and 300 randomized reference checks PASS; original explanatory SVG"
+    },
+    {
+      "path": "_posts/Code/python/2025-02-01-performance-optimization.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python timeit + tracemalloc ran matching totals; measured timings; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2027-01-01-cqrs-read-write-models.md",
+      "reviewed": "2027-01-02",
+      "validation": "SQLite idempotency assertion passed; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Code/python/2025-02-02-context-managers.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python exception and SQLite closing rollback assertions passed; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-ml-lasso-elastic-net-soft-thresholding.md",
+      "reviewed": "2027-01-02",
+      "validation": "scikit-learn orthogonal coefficients matched analytic solutions; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Git/2022-01-06-git-branch.md",
+      "reviewed": "2027-01-02",
+      "validation": "isolated git branch merge executed; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-proof-print-packaging-approval.md",
+      "reviewed": "2027-01-02",
+      "validation": "illustrative costs recalculated; official product directory verified; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Tarkenil/MicroSaaS/2026-12-31-tarkenil-catalog-wholesale-moq-line-sheet.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python MOQ rounding asserts, product directory verified; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Code/python/2026-12-31-python-decimal-money-rounding.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python Decimal rounding assert passed; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Code/Cpp/2024-12-10-istream-ostream.md",
+      "reviewed": "2027-01-02",
+      "validation": "two C++17 programs compiled and ran; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Git/2023-04-20-git-push-remote-host-error.md",
+      "reviewed": "2027-01-02",
+      "validation": "rewritten unsafe SSH instructions; GitHub official current fingerprint documentation; no real SSH changes; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2027-01-01-floyd-warshall-all-pairs-shortest-path.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python path and negative-cycle assertions passed; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Code/CSharp/2027-01-01-csharp-record-equality-with-shallow-copy.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# examples reviewed; .NET runtime unavailable; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Code/Cpp/2027-01-01-cpp-optional-expected-error-handling.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++23 expected parser compiled and ran; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Code/AI/2027-01-01-dl-contrastive-learning-infonce.md",
+      "reviewed": "2027-01-02",
+      "validation": "pure Python stable cross entropy verified; PyTorch example not executed; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Code/Cpp/2026-12-31-cpp-vector-reserve-invalidation.md",
+      "reviewed": "2027-01-02",
+      "validation": "two C++17 programs compiled and ran; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Code/python/2025-01-15-input-output.md",
+      "reviewed": "2027-01-02",
+      "validation": "two Python examples executed; original diagram XML valid"
+    },
+    {
+      "path": "_posts/UE4/UE4/2023-08-13-actor.md",
+      "reviewed": "2027-01-02",
+      "validation": "UE4.27 official documentation verified; UE runtime unavailable; original diagram XML valid"
+    },
+    {
+      "path": "_posts/Code/CSharp/2026-12-31-csharp-async-enumerable-streaming.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# async iterator reviewed; .NET runtime unavailable; original diagram XML valid"
     }
   ]
 }

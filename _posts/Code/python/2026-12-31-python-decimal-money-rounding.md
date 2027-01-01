@@ -12,7 +12,7 @@ tags:
 toc: true
 toc_sticky: true
 date: 2026-12-31
-last_modified_at: 2026-12-31
+last_modified_at: 2027-01-02 02:45:00 +0900
 permalink: /python/python-decimal-money-rounding/
 ---
 
@@ -88,6 +88,40 @@ assert obj["price"] == Decimal("12.345")
 - 저장 및 다시 읽은 데이터의 통화와 금액이 동일한지.
 
 금액 로직에서 Decimal은 표현과 연산 문제를 다루는 도구다. 어떤 단위로 얼마를 청구하며 언제 반올림하는지는 별도의 도메인 규칙으로 문서화한다.
+
+
+
+![금액과 반올림 — 0.06 × 8.25% — 항목별 $0.00 — 주문 합계 $0.01](/assets/images/editorial/python-decimal-money-rounding-deep-dive.svg)
+
+*금액과 반올림 개념도 (설명용).* 
+
+## 5. 통화 반올림과 합계 불일치 재현
+
+세금율 8.25%를 가정한 예제로, 소액 상품 2개의 항목별 세금과 총액 세금이 다른 상황을 계산한다. 이율과 반올림 방법은 설명용이며 실제 세금 산정 규칙과는 다를 수 있다.
+
+~~~python
+from decimal import Decimal, ROUND_HALF_UP, localcontext
+CENT = Decimal("0.01")
+def money(value):
+    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+with localcontext() as ctx:
+    ctx.prec = 28
+    prices = [Decimal("0.06"), Decimal("0.06")]
+    rate = Decimal("0.0825")
+    line_tax = sum(money(p*rate) for p in prices)
+    order_tax = money(sum(prices)*rate)
+    assert line_tax == Decimal("0.00")
+    assert order_tax == Decimal("0.01")
+    assert money(Decimal("-2.345")) == Decimal("-2.35")
+    print(line_tax, order_tax)
+~~~
+
+세금 정책이 주문 단위 반올림을 요구한다면 항목별 표시와 총액 사이 차액을 합의된 규칙으로 특정 항목에 배분해야 한다. 세금 신고·환불까지 원래 계산 기준을 유지하도록 거래 시점의 정책 버전과 통화 코드를 저장한다.
+
+## 6. 저장 형식과 경계값
+
+결제 API가 USD 금액을 cent 단위 정수로 요청할 때 Decimal("12.34")는 1234로 변환할 수 있다. 다만 2.345를 임의로 234 또는 235로 바꾸는 대신 제품 정책을 먼저 적용한다. 무한대·NaN은 금액으로 거부하고, 화폐가 서로 다른 수치는 환율과 기준시각 없이 더하지 않는다. 통화별 소수 자릿수와 DB numeric 정밀도를 명시하고, 저장·재조회·환불 시 합계가 일관되는지 확인한다.
 
 ## 참고 자료
 

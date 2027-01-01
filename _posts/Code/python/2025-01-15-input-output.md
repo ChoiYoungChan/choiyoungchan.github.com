@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-09-07
-last_modified_at: 2024-09-07
+last_modified_at: 2027-01-02 02:45:00 +0900
 ---
 
 # 파이썬 입력(Input)과 출력(Output) 완벽 가이드: 사용자 상호작용의 핵심, 초보자도 쉽게 이해하는 방법
@@ -123,6 +123,56 @@ print(f"사용자 정보: 이름={name}, 나이={age}, 도시={city}")
 ## 4. 결론
 
 파이썬의 입력과 출력은 사용자 상호작용을 가능하게 하는 핵심 기능입니다. `input()` 함수를 사용하여 사용자로부터 데이터를 입력받고, `print()` 함수를 사용하여 결과를 화면이나 파일에 출력할 수 있습니다. 문자열 포맷팅을 사용하면 더욱 깔끔하고 가독성 높은 출력을 만들 수 있습니다.
+
+![표준 입출력 — 입력 스트림 — 검증 및 계산 — stdout / stderr](/assets/images/editorial/input-output-deep-dive.svg)
+
+*표준 입출력 개념도 (설명용).* 
+
+## 5. 입력 검증을 포함한 계산기
+
+위의 기본 계산기는 입력값이 숫자가 아니거나 0으로 나눌 경우 예외가 발생한다. 입력 처리와 계산 자체를 분리하면 오류를 쉽게 테스트한다.
+
+~~~python
+import math
+def calculate(left, op, right):
+    a,b=float(left),float(right)
+    if not math.isfinite(a) or not math.isfinite(b):
+        raise ValueError("유한한 수를 입력하세요")
+    if op=="+": return a+b
+    if op=="-": return a-b
+    if op=="*": return a*b
+    if op=="/":
+        if b==0: raise ValueError("0으로 나눌 수 없습니다")
+        return a/b
+    raise ValueError("지원하지 않는 연산자")
+
+assert calculate("8","/","2")==4
+for args in [("a","+","2"), ("1","/","0"), ("nan","+","2")]:
+    try:
+        calculate(*args)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(args)
+~~~
+
+실제 콘솔에서는 try/except ValueError로 메시지를 안내하며 EOFError는 입력이 종료됐다는 뜻이므로 종료한다. float 결과가 overflow하여 inf가 되는 경우까지 거부해야 하는 업무에는 결과도 검사한다. 금융 금액이라면 Decimal 또는 최소 단위 정수를 사용한다.
+
+## 6. 표준 입력과 출력, 파일 입출력
+
+~~~python
+from io import StringIO
+def summarize(source, target):
+    values=[int(line.strip()) for line in source if line.strip()]
+    print(f"count={len(values)}, total={sum(values)}", file=target)
+src=StringIO("10\n20\n\n30\n")
+dst=StringIO()
+summarize(src,dst)
+assert dst.getvalue()=="count=3, total=60\n"
+~~~
+
+StringIO로 실제 파일 없이 테스트할 수 있다. 한글 파일은 open의 encoding="utf-8"을 명시하고, 대량 파일은 모든 값을 리스트에 저장하지 않고 합과 개수를 누적한다. 명령행 도구에서는 결과를 stdout, 오류 메시지를 stderr로 분리하면 파이프라인에서 다른 프로그램이 결과를 안전하게 처리할 수 있다.
+
 <br><br>
 
 [Top](#){: .btn .btn--primary }{: .align-right}
