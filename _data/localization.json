@@ -1817,7 +1817,7 @@
   },
   {
     "section": "technical",
-    "ko": "/ai/hidden-markov-model/",
+    "ko": "/ai/hidden-Markov-model/",
     "en": "/en/ai/hidden-markov-model/",
     "ja": "/ja/ai/hidden-markov-model/",
     "title_en": "Hidden Markov models (HMM): forward evaluation, Viterbi decoding and learning in Python",
@@ -2014,5 +2014,277 @@
     "ja": "/ja/algorithm/spanning-tree/",
     "title_en": "Spanning trees and minimum spanning trees: Kruskal vs Prim (C++)",
     "title_ja": "全域木と最小全域木：クラスカル法とプリム法（C++）"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/sorting/",
+    "en": "/en/python/sorting/",
+    "ja": "/ja/python/sorting/",
+    "title_en": "Python sorting: built-in tools and five classic sorting algorithms",
+    "title_ja": "Pythonソート：組み込み機能と5種類の基本アルゴリズム"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/graph/",
+    "en": "/en/python/graph/",
+    "ja": "/ja/python/graph/",
+    "title_en": "Python graphs: adjacency representations, traversal, shortest paths and visualization",
+    "title_ja": "Pythonグラフ：隣接表現、探索、最短経路、可視化"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/heap/",
+    "en": "/en/python/heap/",
+    "ja": "/ja/python/heap/",
+    "title_en": "Python heaps and priority queues with heapq",
+    "title_ja": "Python Heapとheapq：優先度付きキューの基本"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/map/",
+    "en": "/en/python/map/",
+    "ja": "/ja/python/map/",
+    "title_en": "Python map(): lazy transformations across one or more iterables",
+    "title_ja": "Python map()：一つ以上のイテラブルの遅延変換"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/searching/",
+    "en": "/en/python/searching/",
+    "ja": "/ja/python/searching/",
+    "title_en": "Python searching: membership, linear search, binary search and hash tables",
+    "title_ja": "Python検索：所属確認、線形探索、二分探索、ハッシュテーブル"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/asynchronous/",
+    "en": "/en/python/asynchronous/",
+    "ja": "/ja/python/asynchronous/",
+    "title_en": "Python asynchronous programming: asyncio, coroutines and non-blocking I/O",
+    "title_ja": "Python非同期プログラミング：asyncio、コルーチン、非ブロッキングI/O"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/performance-optimization/",
+    "en": "/en/python/performance-optimization/",
+    "ja": "/ja/python/performance-optimization/",
+    "title_en": "Python performance optimization: measure algorithms, loops, memory and profile results",
+    "title_ja": "Python性能最適化：アルゴリズム、ループ、メモリ、プロファイリング"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/context-managers/",
+    "en": "/en/python/context-managers/",
+    "ja": "/ja/python/context-managers/",
+    "title_en": "Python context managers: reliable resource management with with",
+    "title_ja": "Python Context Manager：withによる確実なリソース管理"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-web/",
+    "en": "/en/python/python-web/",
+    "ja": "/ja/python/python-web/",
+    "title_en": "Python web development: build with Django, Flask and FastAPI",
+    "title_ja": "Python Web開発：Django、Flask、FastAPIで構築する"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/list-comprehension/",
+    "en": "/en/python/list-comprehension/",
+    "ja": "/ja/python/list-comprehension/",
+    "title_en": "Python list comprehensions: transform, filter and flatten data efficiently",
+    "title_ja": "Pythonリスト内包表記：変換・フィルタ・平坦化を簡潔に記述する"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/supervised-learning/",
+    "en": "/en/ai/supervised-learning/",
+    "ja": "/ja/ai/supervised-learning/",
+    "title_en": "Supervised learning: classification, regression, preprocessing and deployment",
+    "title_ja": "教師あり学習：分類・回帰・前処理・デプロイ"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/unsupervised-learning/",
+    "en": "/en/ai/unsupervised-learning/",
+    "ja": "/ja/ai/unsupervised-learning/",
+    "title_en": "Unsupervised learning: clustering, dimensionality reduction and association rules",
+    "title_ja": "教師なし学習：クラスタリング・次元削減・連関規則"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/semisupervised-learning/",
+    "en": "/en/ai/semisupervised-learning/",
+    "ja": "/ja/ai/semisupervised-learning/",
+    "title_en": "Semi-supervised learning: self-training, co-training and graph label propagation",
+    "title_ja": "半教師あり学習：自己学習・Co-Training・グラフラベル伝播"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/reinforcement-learning/",
+    "en": "/en/ai/reinforcement-learning/",
+    "ja": "/ja/ai/reinforcement-learning/",
+    "title_en": "Reinforcement learning: agents, policies, rewards and tabular Q-learning",
+    "title_ja": "強化学習：エージェント・方策・報酬・表形式Q学習"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/stl/",
+    "en": "/en/cpp/stl/",
+    "ja": "/ja/cpp/stl/",
+    "title_en": "The C++ Standard Template Library: containers, algorithms and iterators",
+    "title_ja": "C++ Standard Template Library：コンテナ、アルゴリズム、イテレータ"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/fsm/",
+    "en": "/en/cpp/fsm/",
+    "ja": "/ja/cpp/fsm/",
+    "title_en": "Finite State Machines in C++: states, events and transitions",
+    "title_ja": "C++ の有限状態機械（FSM）：状態、イベント、遷移"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/forward/",
+    "en": "/en/cpp/forward/",
+    "ja": "/ja/cpp/forward/",
+    "title_en": "C++ perfect forwarding with std::forward: forwarding references and overloads",
+    "title_ja": "C++ 完全転送 std::forward：転送参照とオーバーロード"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/bits-stdc/",
+    "en": "/en/cpp/bits-stdc/",
+    "ja": "/ja/cpp/bits-stdc/",
+    "title_en": "C++ bits/stdc++.h: convenience, portability and safer alternatives",
+    "title_ja": "C++ bits/stdc++.h：便利さ、移植性、安全な代替"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/istream-ostream/",
+    "en": "/en/cpp/istream-ostream/",
+    "ja": "/ja/cpp/istream-ostream/",
+    "title_en": "C++ istream and ostream: console input, formatting and file I/O",
+    "title_ja": "C++ istream と ostream：コンソール入力、書式指定、ファイル入出力"
+  },
+  {
+    "section": "technical",
+    "ko": "/data%20structure/array/",
+    "en": "/en/data-structure/array/",
+    "ja": "/ja/data-structure/array/",
+    "title_en": "Arrays: contiguous storage, constant-time indexing and fixed capacity",
+    "title_ja": "配列：連続メモリ、定数時間の添字アクセスと固定長"
+  },
+  {
+    "section": "technical",
+    "ko": "/data%20structure/dictionary/",
+    "en": "/en/data-structure/dictionary/",
+    "ja": "/ja/data-structure/dictionary/",
+    "title_en": "Dictionary data structures: key-value maps and practical lookup trade-offs",
+    "title_ja": "辞書型データ構造：キーと値のマップ、検索時の選択基準"
+  },
+  {
+    "section": "technical",
+    "ko": "/data%20structure/graph/",
+    "en": "/en/data-structure/graph/",
+    "ja": "/ja/data-structure/graph/",
+    "title_en": "Graph data structures: vertices, edges, adjacency lists and matrices",
+    "title_ja": "グラフデータ構造：頂点、辺、隣接リストと隣接行列"
+  },
+  {
+    "section": "technical",
+    "ko": "/data%20structure/hashmap/",
+    "en": "/en/data-structure/hashmap/",
+    "ja": "/ja/data-structure/hashmap/",
+    "title_en": "Hash maps: hashing, collisions and key-value lookup with C# Hashtable",
+    "title_ja": "ハッシュマップ：ハッシュ、衝突、C# Hashtableでのキー検索"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/ai-term-organization/",
+    "en": "/en/ai/ai-term-organization/",
+    "ja": "/ja/ai/ai-term-organization/",
+    "title_en": "AI terminology glossary: machine learning, neural networks, NLP and evaluation",
+    "title_ja": "AI用語集：機械学習・ニューラルネットワーク・NLP・評価"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/ml-dl-diff/",
+    "en": "/en/ai/ml-dl-diff/",
+    "ja": "/ja/ai/ml-dl-diff/",
+    "title_en": "Machine learning vs deep learning: differences in data, features, models and compute",
+    "title_ja": "機械学習と深層学習の違い：データ・特徴量・モデル・計算資源"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/ai-model_dev_sequence/",
+    "en": "/en/ai/ai-model_dev_sequence/",
+    "ja": "/ja/ai/ai-model_dev_sequence/",
+    "title_en": "AI model development workflow: data collection, storage, preprocessing, analysis and training",
+    "title_ja": "AIモデル開発の流れ：データ収集・保存・前処理・分析・学習"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/behaviour-tree/",
+    "en": "/en/ai/behaviour-tree/",
+    "ja": "/ja/ai/behaviour-tree/",
+    "title_en": "Behavior trees for game AI: selectors, sequences and Unity C# implementation",
+    "title_ja": "ゲームAIのBehavior Tree：Selector・SequenceとUnity C#実装"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/singleton-pattern/",
+    "en": "/en/unity-code/singleton-pattern/",
+    "ja": "/ja/unity-code/singleton-pattern/",
+    "title_en": "Four singleton implementations in Unity: C#, MonoBehaviour and generics",
+    "title_ja": "UnityのSingleton Pattern：通常・MonoBehaviour・ジェネリックの4種類"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/unity-object_pool/",
+    "en": "/en/unity-code/unity-object_pool/",
+    "ja": "/ja/unity-code/unity-object_pool/",
+    "title_en": "Object pooling in Unity: manual queues and UnityEngine.Pool",
+    "title_ja": "UnityのObject Pool：Queueによる自作とUnityEngine.Pool"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/unity-random-pos/",
+    "en": "/en/unity-code/unity-random-pos/",
+    "ja": "/ja/unity-code/unity-random-pos/",
+    "title_en": "Instantiate and reposition GameObjects at random coordinates in Unity",
+    "title_ja": "Unityでランダム座標への生成と既存GameObjectの位置変更を行う"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/unity-observer-pattern/",
+    "en": "/en/unity-code/unity-observer-pattern/",
+    "ja": "/ja/unity-code/unity-observer-pattern/",
+    "title_en": "Observer Pattern in Unity with C# events and lifecycle-safe listeners",
+    "title_ja": "UnityのObserver Pattern：C#イベントとライフサイクルに合う購読"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/unity-decorator-pattern/",
+    "en": "/en/unity-code/unity-decorator-pattern/",
+    "ja": "/ja/unity-code/unity-decorator-pattern/",
+    "title_en": "Decorator Pattern in Unity: compose logging, timing and reusable behavior",
+    "title_ja": "UnityのDecorator Pattern：ログ・計測・機能を組み合わせる"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/unity-json/",
+    "en": "/en/unity-code/unity-json/",
+    "ja": "/ja/unity-code/unity-json/",
+    "title_en": "Read and write JSON in Unity with JsonUtility and Newtonsoft.Json",
+    "title_ja": "UnityでJSONデータを読み書きする：JsonUtility・Newtonsoft.Json"
+  },
+  {
+    "section": "technical",
+    "ko": "/unity%20code/unity-delegate/",
+    "en": "/en/unity-code/unity-delegate/",
+    "ja": "/ja/unity-code/unity-delegate/",
+    "title_en": "Unity delegates: named methods, lambdas, Action, Func and UnityAction",
+    "title_ja": "UnityのDelegate：名前付きメソッド・Lambda・Action・Func・UnityAction"
   }
 ]
