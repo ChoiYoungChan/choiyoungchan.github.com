@@ -238,5 +238,37 @@
     "ja": "/ja/micro-saas/tarkenil-invoice-invoice-number-payment-tracking/",
     "title_en": "Manage invoice numbers and payment status for small businesses: Tarkenil Invoice",
     "title_ja": "小規模事業者の請求番号と入金管理：Tarkenil Invoice"
+  },
+  {
+    "section": "technical",
+    "ko": "/data-structure/heap-lazy-invalidation-priority-updates/",
+    "en": "/en/data-structure/heap-lazy-invalidation-priority-updates/",
+    "ja": "/ja/data-structure/heap-lazy-invalidation-priority-updates/",
+    "title_en": "Mutable-priority task queues: heap lazy invalidation and compaction",
+    "title_ja": "優先度が変わるタスクキュー：ヒープの遅延無効化とメモリ管理"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-catalog-dealer-price-version-control/",
+    "en": "/en/micro-saas/tarkenil-catalog-dealer-price-version-control/",
+    "ja": "/ja/micro-saas/tarkenil-catalog-dealer-price-version-control/",
+    "title_en": "Prevent outdated dealer price lists with Tarkenil Catalog",
+    "title_ja": "取引先別の価格表の混乱を防ぐ：Tarkenil Catalogで価格版を管理"
+  },
+  {
+    "section": "technical",
+    "ko": "/c-sharp/csharp-record-equality-with-shallow-copy/",
+    "en": "/en/c-sharp/csharp-record-equality-with-shallow-copy/",
+    "ja": "/ja/c-sharp/csharp-record-equality-with-shallow-copy/",
+    "title_en": "C# record vs class: value equality and the shallow-copy trap of with",
+    "title_ja": "C# record と class：値の等価性と with の浅いコピーの落とし穴"
+  },
+  {
+    "section": "office",
+    "ko": "/tarkenil-office/tarkenil-office-calibration-report-workflow/",
+    "en": "/en/tarkenil-office/tarkenil-office-calibration-report-workflow/",
+    "ja": "/ja/tarkenil-office/tarkenil-office-calibration-report-workflow/",
+    "title_en": "Tarkenil Office workflow: connect calibration measurements to spreadsheet and document reports",
+    "title_ja": "Tarkenil Officeの業務例：精密測定機器の校正結果をExcel・文書報告書につなぐ"
   }
 ]
