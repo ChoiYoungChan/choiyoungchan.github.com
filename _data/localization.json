@@ -470,5 +470,45 @@
     "ja": "/ja/unity-error-respond/nullreferenceexception-error/",
     "title_en": "Unity NullReferenceException: causes, debugging, and durable fixes",
     "title_ja": "UnityのNullReferenceException：主な原因・調査・再発防止"
+  },
+  {
+    "section": "technical",
+    "ko": "/c-sharp/csharp-span-memory-lifetime/",
+    "en": "/en/c-sharp/csharp-span-memory-lifetime/",
+    "ja": "/ja/c-sharp/csharp-span-memory-lifetime/",
+    "title_en": "C# Span<T> and Memory<T>: avoid copies and respect lifetime boundaries",
+    "title_ja": "C# Span<T>とMemory<T>：配列コピーの削減と寿命・非同期境界"
+  },
+  {
+    "section": "technical",
+    "ko": "/c-sharp/csharp-dotnet-di-service-lifetime/",
+    "en": "/en/c-sharp/csharp-dotnet-di-service-lifetime/",
+    "ja": "/ja/c-sharp/csharp-dotnet-di-service-lifetime/",
+    "title_en": ".NET dependency injection lifetimes: transient, scoped and singleton",
+    "title_ja": ".NET DIのサービス寿命：Transient・Scoped・Singletonの選択"
+  },
+  {
+    "section": "technical",
+    "ko": "/c-sharp/csharp-linq-deferred-multiple-enumeration/",
+    "en": "/en/c-sharp/csharp-linq-deferred-multiple-enumeration/",
+    "ja": "/ja/c-sharp/csharp-linq-deferred-multiple-enumeration/",
+    "title_en": "C# LINQ deferred execution: avoid accidental multiple enumeration",
+    "title_ja": "C# LINQの遅延実行と多重列挙：重複コストを避ける"
+  },
+  {
+    "section": "technical",
+    "ko": "/c-sharp/csharp-nullable-reference-types-flow/",
+    "en": "/en/c-sharp/csharp-nullable-reference-types-flow/",
+    "ja": "/ja/c-sharp/csharp-nullable-reference-types-flow/",
+    "title_en": "C# nullable reference types: flow analysis and explicit null contracts",
+    "title_ja": "C# Nullable Reference Types：null状態分析とAPI契約"
+  },
+  {
+    "section": "technical",
+    "ko": "/c-sharp/csharp-task-whenall-exceptions/",
+    "en": "/en/c-sharp/csharp-task-whenall-exceptions/",
+    "ja": "/ja/c-sharp/csharp-task-whenall-exceptions/",
+    "title_en": "C# Task.WhenAll exceptions: inspect every parallel failure",
+    "title_ja": "C# Task.WhenAllの例外処理：並列処理の失敗をすべて把握する"
   }
 ]
