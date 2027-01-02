@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2022-01-27
-last_modified_at: 2022-01-27
+last_modified_at: 2027-01-02
 ---
 
 ## 싱글톤 패턴(Singleton Pattern)이란?
@@ -23,7 +23,7 @@ last_modified_at: 2022-01-27
 ---
 싱글톤 패턴을 사용하는 이유는 여러 가지가 있지만, 주로 다음과 같은 상황에서 유용합니다.
 
-* 하나의 인스턴스만 필요한 경우: 시스템 설정, 데이터베이스 연결, 로깅 관리자 등 시스템 전반에서 하나의 객체만 공유해야 하는 경우가 있습니다. 이 경우 싱글톤 패턴을 사용하면 메모리 낭비를 방지하고 데이터의 일관성을 유지할 수 있습니다. 마치 하나의 수도 계량기로 여러 가구의 물 사용량을 측정하는 것과 같습니다.
+* 하나의 인스턴스만 필요한 경우: 시스템 설정, 불변 설정, 로깅 관리자 등 시스템 전반에서 하나의 객체만 공유해야 하는 경우가 있습니다. 이 경우 싱글톤 패턴을 사용하면 메모리 낭비를 방지하고 데이터의 일관성을 유지할 수 있습니다. 마치 하나의 수도 계량기로 여러 가구의 물 사용량을 측정하는 것과 같습니다.
 
 * 전역적인 접근이 필요한 경우: 시스템의 여러 부분에서 특정 객체에 접근해야 하는 경우가 있습니다. 싱글톤 패턴을 사용하면 전역 변수를 사용하는 것보다 안전하고 효율적으로 객체에 접근할 수 있습니다. 마치 마을 광장에 있는 시계탑처럼, 마을 어디에서든 시간을 확인할 수 있도록 하는 것과 같습니다.
 
@@ -58,172 +58,69 @@ last_modified_at: 2022-01-27
 * 테스트의 어려움: 인터페이스를 사용하여 싱글톤 객체를 추상화하고, 테스트 시에는 Mock 객체를 사용하여 테스트를 진행할 수 있습니다. 마치 분리 가능한 부품으로 구성된 기계처럼, 각 부품을 독립적으로 테스트할 수 있습니다.
 
 * 멀티 스레드 환경에서의 문제
-  * 정적 변수 초기화: C++11 이상에서는 정적 변수의 초기화가 스레드 안전하게 보장되므로, 앞서 보여드린 예제 코드처럼 static 변수를 사용하여 싱글톤을 구현하면 스레드 안전성을 확보할 수 있습니다.
+  * 정적 변수 초기화: C++11 이상에서는 정적 변수의 초기화가 스레드 안전하게 보장되므로, 앞서 보여드린 예제 코드처럼 함수 지역 static의 초기화는 스레드 안전하지만 상태 변경에는 별도 동기화가 필요합니다.
   * 뮤텍스(Mutex) 사용: 뮤텍스를 사용하여 싱글톤 객체에 대한 접근을 동기화할 수 있습니다. 하지만 과도한 동기화는 성능 저하를 초래할 수 있으므로 주의해야 합니다.
 
 * 객체 지향 원칙 위반 가능성: 싱글톤의 사용을 신중하게 결정하고, 객체 지향 원칙을 준수하는 다른 디자인 패턴을 고려하는 것이 좋습니다.
 
 <br><br>
 
-## 예시 코드
----
-싱글톤 패턴을 구현하는 방법은 여러가지가 있으나 기본적으로 Static형 인스턴스를 1개 생성한다는점에서 공통점이 있습니다.
-<br> <br> 
+![Thread A / B → static 초기화 1회 → 동일 인스턴스 → atomic 갱신 8000](/assets/images/editorial/designpattern-singleton-deep-dive.svg)
 
-[기본형]
-```C++
+## 초기화의 스레드 안전성과 객체 사용의 스레드 안전성은 다르다
+
+C++11 이후 함수 지역 static의 초기화는 한 번만 완료됩니다. 그러나 초기화 후 인스턴스의 mutable 상태를 여러 스레드가 갱신하는 것은 별도 문제입니다. 따라서 아래 예제에서는 카운터에 atomic을 적용합니다. 복사와 이동, 외부 소멸을 막고, 프로세스 종료 시 자동 소멸하도록 합니다. C++11 이전 예제로 잘못 표기된 std::mutex 방식(실제로 C++11 도입)과 호출자가 delete하는 구현은 제거했습니다. delete 후 내부 포인터가 남으면 use-after-free가 발생합니다.
+
+### 설계 선택
+설정 객체가 불변이면 공유 const 참조를 사용하는 것이 좋습니다. DB는 단일 연결 대신 연결 풀의 수명을 관리하고, 테스트에서는 인터페이스 또는 생성자 주입을 사용합니다. DLL 경계나 여러 프로세스에서 하나라는 보장까지 제공하지는 않습니다. 종료 시 다른 static 객체에서 이미 파괴된 인스턴스를 호출하지 않도록 의존 수명을 관리합니다.
+
+### 예제: 8개 스레드가 각각 1000회 갱신
+
+
+```cpp
+#include <atomic>
+#include <cassert>
 #include <iostream>
-
-class Singleton {
-private:
-    // 생성자를 private으로 선언하여 외부에서 객체 생성을 막습니다.
-    Singleton() {
-        std::cout << "Singleton 생성자 호출" << std::endl;
-    }
-
-    // 복사 생성자와 복사 할당 연산자를 삭제하여 복제를 막습니다.
-    Singleton(const Singleton&) = delete;
-    Singleton& operator=(const Singleton&) = delete;
-
+#include <thread>
+#include <vector>
+class Counter {
+    std::atomic<int> value{0};
+    Counter()=default;
+    ~Counter()=default;
 public:
-    // 정적 메서드를 통해 유일한 인스턴스를 반환합니다.
-    static Singleton& getInstance() {
-        // static 변수를 사용하여 스레드 안전성을 보장합니다 (C++11 이상).
-        static Singleton instance;
-        return instance;
+    Counter(const Counter&)=delete;
+    Counter& operator=(const Counter&)=delete;
+    static Counter& instance(){
+        static Counter c;
+        return c;
     }
-
-    void doSomething() {
-        std::cout << "Singleton 객체의 doSomething() 메서드 호출" << std::endl;
-    }
+    void add(){value.fetch_add(1,std::memory_order_relaxed);}
+    int get() const {return value.load(std::memory_order_relaxed);}
 };
-
-int main() {
-    // getInstance() 메서드를 통해 싱글톤 객체에 접근합니다.
-    Singleton& instance1 = Singleton::getInstance();
-    instance1.doSomething();
-
-    Singleton& instance2 = Singleton::getInstance();
-    instance2.doSomething();
-
-    // instance1과 instance2는 동일한 객체를 가리킵니다.
-    if (&instance1 == &instance2) {
-        std::cout << "instance1과 instance2는 동일한 객체입니다." << std::endl;
-    }
-
-    return 0;
+int main(){
+    std::vector<std::thread> pool;
+    for(int i=0;i<8;++i) pool.emplace_back([]{
+        for(int j=0;j<1000;++j) Counter::instance().add();
+    });
+    for(auto& t:pool)t.join();
+    assert(Counter::instance().get()==8000);
+    std::cout<<Counter::instance().get()<<"\n";
 }
 ```
 
-[정적 멤버 변수와 정적 메서드를 사용하는 C++11 이전의 방식]
-```C++
-#include <iostream>
-#include <mutex>
+예상 출력은 `8000`입니다. relaxed는 단일 카운터의 원자적 연산에 충분하지만 다른 데이터의 공개 순서를 보장하지 않습니다. 공유 상태 여러 개를 하나의 불변식으로 갱신한다면 mutex 등으로 묶어야 합니다.
 
-class Singleton {
-private:
-    Singleton() {
-        std::cout << "Singleton 생성자 호출" << std::endl;
-    }
+### 의존성 주입과의 비교: 테스트 격리
 
-    Singleton(const Singleton&) = delete;
-    Singleton& operator=(const Singleton&) = delete;
+예를 들어 요청 단위의 작업이 로그를 기록한다고 할 때, 전역 로그인스턴스에 직접 기록하면 테스트끼리 출력이 섞일 수 있습니다. 호출하는 클래스 생성자에서 로그 인터페이스 참조를 받으면 운영에서는 동일 로그 싱크를 공유하고, 테스트는 메모리 싱크를 각각 제공합니다. 인스턴스가 한 개라는 요구와 접근 지점이 전역이어야 한다는 요구는 서로 다릅니다.
 
-    static Singleton* instance;
-    static std::mutex mutex; // 뮤텍스 추가
+| 요구 | 선택 |
+|---|---|
+| 프로세스 내부 불변 설정 하나 | static const 또는 범위가 명확한 공유 객체 |
+| 요청마다 다른 사용자 설정 | 요청 스코프 주입 |
+| 여러 작업자에게 공유되는 연결 풀 | 수명 관리 객체와 동기화 |
+| 여러 프로세스간 유일한 작업 | 외부 저장소의 원자적 제약 또는 lease |
 
-public:
-    static Singleton* getInstance() {
-        std::lock_guard<std::mutex> lock(mutex); // 뮤텍스 잠금
-        if (instance == nullptr) {
-            instance = new Singleton();
-        }
-        return instance;
-    }
-
-    void doSomething() {
-        std::cout << "Singleton 객체의 doSomething() 메서드 호출" << std::endl;
-    }
-};
-
-Singleton* Singleton::instance = nullptr; // 정적 멤버 변수 초기화
-std::mutex Singleton::mutex; // 뮤텍스 초기화
-
-int main() {
-    Singleton* instance1 = Singleton::getInstance();
-    instance1->doSomething();
-
-    Singleton* instance2 = Singleton::getInstance();
-    instance2->doSomething();
-
-    if (instance1 == instance2) {
-        std::cout << "instance1과 instance2는 동일한 객체입니다." << std::endl;
-    }
-
-    delete instance1; // 명시적인 해제 필요! (주의!)
-    return 0;
-}
-```
-<br>
-
-[Meyers Singleton - 정적 지역 변수를 이용한 방식]
-```C++
-#include <iostream>
-
-class Singleton {
-private:
-    // 기본 생성자 (private으로 선언하여 외부에서 직접 생성을 막음)
-    Singleton() {
-        std::cout << "Singleton 생성자 호출" << std::endl;
-    }
-
-    // 복사 생성자 삭제
-    Singleton(const Singleton&) = delete;
-
-    // 복사 할당 연산자 삭제
-    Singleton& operator=(const Singleton&) = delete;
-
-    // 이동 생성자 삭제 (필요에 따라 구현 가능)
-    Singleton(Singleton&&) = delete;
-
-    // 이동 할당 연산자 삭제 (필요에 따라 구현 가능)
-    Singleton& operator=(Singleton&&) = delete;
-
-public:
-    // 유일한 인스턴스를 반환하는 정적 메서드
-    static Singleton& getInstance() {
-        static Singleton instance; // 정적 지역 변수. 이 부분이 핵심!
-        return instance;
-    }
-
-    void doSomething() {
-        std::cout << "Singleton 객체의 doSomething() 메서드 호출" << std::endl;
-    }
-
-    // 필요에 따라 소멸자를 private으로 선언할 수 있지만,
-    // 대부분의 경우 기본 소멸자로 충분합니다.
-    ~Singleton() {
-        std::cout << "Singleton 소멸자 호출" << std::endl;
-    }
-};
-
-int main() {
-    // getInstance()를 통해 싱글톤 객체에 접근
-    Singleton& instance1 = Singleton::getInstance();
-    instance1.doSomething();
-
-    Singleton& instance2 = Singleton::getInstance();
-    instance2.doSomething();
-
-    // instance1과 instance2는 같은 객체를 가리킴
-    if (&instance1 == &instance2) {
-        std::cout << "instance1과 instance2는 동일한 객체입니다." << std::endl;
-    }
-
-    return 0;
-}
-```
-
-<br>
+Singleton 자체는 분산 잠금이나 중복 처리 방지 기능이 아닙니다. 예제의 8000 확인 또한 프로세스 내부 동시 갱신만 보장합니다.
 
 [Top](#){: .btn .btn--primary }{: .align-right}

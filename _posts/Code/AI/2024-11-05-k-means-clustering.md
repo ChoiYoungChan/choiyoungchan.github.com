@@ -11,12 +11,12 @@ toc: true
 toc_sticky: true
  
 date: 2024-11-12
-last_modified_at: 2024-11-12
+last_modified_at: 2027-01-02
 ---
 
 ## K-평균 클러스터링(K-Means Clustering)의 개념
 ---
-머신러닝의 중요한 비지도 학습 알고리즘 중 하나인 K-평균 클러스터링(K-Means Clustering)은 주어진 데이터를 K개의 클러스터(cluster), 즉 그룹으로 나누는 알고리즘입니다. 여기서 "K"는 사용자가 미리 지정해야 하는 클러스터의 개수를 의미합니다. 이 알고리즘의 목표는 각 클러스터 내의 데이터들 사이의 거리는 가깝게, 서로 다른 클러스터에 속한 데이터들 사이의 거리는 멀게 만드는 것입니다. 마치 학교에서 학생들을 키 순서대로 여러 그룹으로 나누는 것과 유사합니다. 키가 비슷한 학생들끼리 같은 그룹에 속하게 되고, 키 차이가 많이 나는 학생들은 다른 그룹에 속하게 되는 것이죠.
+머신러닝의 중요한 비지도 학습 알고리즘 중 하나인 K-평균 클러스터링(K-Means Clustering)은 주어진 데이터를 K개의 클러스터(cluster), 즉 그룹으로 나누는 알고리즘입니다. 여기서 "K"는 사용자가 미리 지정해야 하는 클러스터의 개수를 의미합니다. 이 알고리즘의 목표는 각 클러스터 내의 데이터들 사이의 거리는 가깝게, 클러스터 내부의 중심까지 제곱거리 합을 최소화하는 것입니다. 클러스터 간 거리를 직접 최대화하지는 않습니다. 마치 학교에서 학생들을 키 순서대로 여러 그룹으로 나누는 것과 유사합니다. 키가 비슷한 학생들끼리 같은 그룹에 속하게 되고, 키 차이가 많이 나는 학생들은 다른 그룹에 속하게 되는 것이죠.
 
 좀 더 정확히 말하면, K-평균 알고리즘은 각 클러스터의 중심(centroid)과 클러스터에 속한 데이터 포인트들 간의 거리 제곱합을 최소화하는 방식으로 작동합니다.
 <br><br>
@@ -54,103 +54,10 @@ K-평균 클러스터링은 다음과 같은 단계를 반복합니다.
 ---
 적절한 K 값을 선택하는 것은 K-평균 클러스터링에서 매우 중요합니다. 대표적인 방법은 다음과 같습니다.
 
-* 엘보우 방법 (Elbow Method): K 값을 변화시키면서 각 K 값에 대한 클러스터 내 제곱합(Within-Cluster Sum of Squares, WCSS)을 계산합니다. WCSS 값이 급격히 감소하다가 완만하게 변하는 지점(엘보우 포인트)의 K 값을 최적의 K 값으로 선택합니다.
+* 엘보우 방법 (Elbow Method): K 값을 변화시키면서 각 K 값에 대한 클러스터 내 제곱합(Within-Cluster Sum of Squares, WCSS)을 계산합니다. WCSS 값이 급격히 감소하다가 완만하게 변하는 지점(엘보우 포인트)의 K 값을 후보로 선택합니다.
 * 실루엣 분석 (Silhouette Analysis): 각 데이터 포인트의 실루엣 계수를 계산하여 클러스터링의 적합성을 평가합니다. 실루엣 계수는 -1부터 1 사이의 값을 가지며, 1에 가까울수록 클러스터링이 잘 되었다는 것을 의미합니다.
 
 <br>
-
-### K-평균 클러스터링(K-Means Clustering)의 과정
----
-
-예시를 위해 공통으로 사용할 2차원 가상 데이터를 생성합니다.
-
-가상데이터 생성
-```python
-import numpy as np
-import matplotlib.pyplot as plt
-from sklearn.datasets import make_blobs
-
-# 가상 데이터 생성 (3개의 클러스터)
-X, y = make_blobs(n_samples=300, centers=3, random_state=42, cluster_std=0.6)
-
-# 데이터 시각화
-plt.scatter(X[:, 0], X[:, 1])
-plt.title("Generated Data")
-plt.show()
-```
-<br>
-
-1. 초기 중심(Centroid) 선택 (Initial Centroid Selection)<br>
-K개의 클러스터 중심을 임의로 선택합니다. 여기서는 데이터 포인트 중에서 K개를 무작위로 선택하는 방법을 사용하겠습니다. k-means++ 초기화는 sklearn의 KMeans에서 기본으로 사용되므로, 여기서는 기본적인 무작위 선택을 보여드리겠습니다.
-```python
-import random
-
-def initialize_centroids(X, k):
-    """데이터 X에서 k개의 중심을 무작위로 선택합니다."""
-    indices = random.sample(range(len(X)), k) # 중복 없이 k개 선택
-    centroids = X[indices]
-    return centroids
-
-k = 3 # 클러스터 개수
-initial_centroids = initialize_centroids(X, k)
-
-print("초기 중심:", initial_centroids)
-
-# 초기 중심 시각화
-plt.scatter(X[:, 0], X[:, 1])
-plt.scatter(initial_centroids[:, 0], initial_centroids[:, 1], marker='x', s=200, c='red', label='Initial Centroids')
-plt.title("Initial Centroids")
-plt.legend()
-plt.show()
-```
-<br>
-
-2. 클러스터 할당 (Cluster Assignment)<br>
-각 데이터 포인트를 가장 가까운 중심에 할당합니다. 유클리드 거리를 사용하여 거리를 계산합니다.
-```python
-def assign_to_clusters(X, centroids):
-    """각 데이터 포인트를 가장 가까운 중심에 할당합니다."""
-    distances = np.sqrt(((X - centroids[:, np.newaxis])**2).sum(axis=2)) # 각 데이터 포인트와 중심 사이의 거리 계산 (브로드캐스팅 활용)
-    cluster_assignments = np.argmin(distances, axis=0) # 가장 가까운 중심의 인덱스 반환
-    return cluster_assignments
-
-cluster_assignments = assign_to_clusters(X, initial_centroids)
-
-print("클러스터 할당 결과:", cluster_assignments)
-
-# 클러스터 할당 결과 시각화
-plt.scatter(X[:, 0], X[:, 1], c=cluster_assignments)
-plt.scatter(initial_centroids[:, 0], initial_centroids[:, 1], marker='x', s=200, c='red', label='Initial Centroids')
-plt.title("Cluster Assignment")
-plt.legend()
-plt.show()
-```
-<br>
-
-3. 중심 재계산 (Centroid Recomputation)<br>
-각 클러스터의 중심을 해당 클러스터에 속한 데이터 포인트들의 평균값으로 갱신합니다.
-```python
-def recompute_centroids(X, cluster_assignments, k):
-    """각 클러스터의 중심을 재계산합니다."""
-    new_centroids = np.array([X[cluster_assignments == i].mean(axis=0) for i in range(k)]) # 각 클러스터의 평균 계산
-    return new_centroids
-
-new_centroids = recompute_centroids(X, cluster_assignments, k)
-
-print("새로운 중심:", new_centroids)
-
-# 새로운 중심 시각화
-plt.scatter(X[:, 0], X[:, 1], c=cluster_assignments)
-plt.scatter(new_centroids[:, 0], new_centroids[:, 1], marker='x', s=200, c='red', label='New Centroids')
-plt.title("Centroid Recomputation")
-plt.legend()
-plt.show()
-```
-<br>
-
-4. 상기 과정 반복<br>
-위의 클러스터 할당과 중심 재계산 단계를 중심이 더 이상 변하지 않거나, 미리 정해진 반복 횟수에 도달할 때까지 반복합니다. 이것이 K-평균 알고리즘의 핵심입니다.
-<br><br>
 
 ### K-평균 클러스터링(K-Means Clustering)의 활용 분야
 ---
@@ -184,55 +91,49 @@ plt.show()
 * 검색 엔진 (Search Engines)
   * 검색 결과를 클러스터링하여 사용자에게 더 관련성 높은 결과를 제공하는 데 사용될 수 있습니다.
 
-<br><br> 
+<br><br>
 
-## 예시
----
-Python의 scikit-learn 라이브러리를 사용하여 K-평균 클러스터링을 수행하는 예시 코드입니다.
-<br>
+![할당: 가장 가까운 중심 → 재계산: 평균 → J 감소 또는 동일 → K=2..5 검증](/assets/images/editorial/ai-k-means-clustering-deep-dive.svg)
+
+## 목적함수와 빈 클러스터의 처리
+
+목적함수 J=Σᵢ ||xᵢ−μ(cᵢ)||²입니다. 할당 단계는 μ를 고정해 c를 최소화하고, 중심 재계산은 c를 고정해 미분하면 평균이 최적임을 알 수 있습니다. 따라서 빈 그룹 처리에 문제가 없다면 반복마다 J는 증가하지 않지만 전역 최적해는 보장되지 않습니다. 기존 평균 코드에서 빈 클러스터가 발생하면 NaN이 됩니다. 빈 그룹을 가장 먼 점으로 재초기화하거나 검증된 구현을 쓰고, 초기화 seed와 n_init를 명시합니다.
+
+### 스케일과 K 선택 실험
+
+실루엣 계수는 (b−a)/max(a,b), a는 같은 그룹까지의 평균거리, b는 가장 가까운 다른 그룹 거리 평균입니다. K=1에는 정의되지 않고, 단일 샘플 그룹이나 불균형에서도 주의해야 합니다. 아래는 크기 단위가 다른 두 특성에 대해 표준화 후 평가합니다. 실제 데이터에서는 거리 척도의 업무 의미를 먼저 정하고, 군집의 해석 가능성과 안정성도 검토합니다.
+
 
 ```python
 import numpy as np
-import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 from sklearn.datasets import make_blobs
+from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import silhouette_score
+X,_=make_blobs(n_samples=240,centers=[(-5,-5),(0,5),(5,-5)],
+               cluster_std=.65,random_state=42)
+X[:,1]*=1000
+Z=StandardScaler().fit_transform(X)
+scores={}
+for k in range(2,6):
+    m=KMeans(n_clusters=k, random_state=42,n_init=10).fit(Z)
+    scores[k]=silhouette_score(Z,m.labels_)
+    print(k,round(m.inertia_,3),round(scores[k],3))
+assert max(scores,key=scores.get)==3
 
-# 가상 데이터 생성 (3개의 클러스터)
-X, y = make_blobs(n_samples=300, centers=3, random_state=42)
-
-# 엘보우 방법으로 최적의 K 값 찾기
-wcss = []
-for i in range(1, 11):
-    kmeans = KMeans(n_clusters=i, init='k-means++', max_iter=300, n_init=10, random_state=0)
-    kmeans.fit(X)
-    wcss.append(kmeans.inertia_)
-plt.plot(range(1, 11), wcss)
-plt.title('Elbow Method')
-plt.xlabel('Number of clusters')
-plt.ylabel('WCSS')
-plt.show()
-
-# K-평균 모델 생성 (클러스터 개수: 3)
-kmeans = KMeans(n_clusters=3, init='k-means++', max_iter=300, n_init=10, random_state=0)
-
-# 모델 학습
-kmeans.fit(X)
-
-# 클러스터 레이블 예측
-labels = kmeans.predict(X)
-
-# 결과 시각화
-plt.scatter(X[:, 0], X[:, 1], c=labels)
-plt.scatter(kmeans.cluster_centers_[:, 0], kmeans.cluster_centers_[:, 1], marker='x', s=200, c='red') # 중심점 표시
-plt.title("K-means Clustering")
-plt.show()
-
-# 실루엣 점수 계산
-silhouette_avg = silhouette_score(X, labels)
-print(f"실루엣 점수: {silhouette_avg}")
 ```
 
-<br> 
+생성된 데이터에 대해서는 3개 군집이 가장 높은 실루엣 값을 갖습니다. 비원형 또는 밀도 차가 큰 데이터라면 DBSCAN이나 다른 목적함수를 비교합니다. [공식 KMeans 문서](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html)
+
+### 실험 수치와 해석
+
+| K | WCSS | 실루엣 |
+|---:|---:|---:|
+| 2 | 242.493 | 0.597 |
+| 3 | 9.805 | 0.892 |
+| 4 | 8.409 | 0.706 |
+| 5 | 7.237 | 0.519 |
+
+같은 데이터에서는 K가 커질수록 WCSS 최적값이 감소 또는 유지되므로 WCSS만 최소화하면 K가 지나치게 커집니다. 이 합성 데이터는 진짜 3개의 명확한 그룹을 생성했기 때문에 K=3이 좋습니다. 실제 고객 세분화라면 각 그룹의 크기, 매출 특성, 그룹별 실행 가능한 마케팅 전략이 있는지 확인하고, 군집 번호가 다른 실행에서도 동일 의미인지 중심을 비교해야 합니다. 새로운 데이터는 저장된 scaler와 중심으로 할당합니다. 신규 데이터마다 scaler를 재학습하면 좌표계가 바뀝니다.
 
 [Top](#){: .btn .btn--primary }{: .align-right}

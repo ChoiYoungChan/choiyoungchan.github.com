@@ -11,14 +11,14 @@ toc: true
 toc_sticky: true
  
 date: 2024-11-12
-last_modified_at: 2024-11-12
+last_modified_at: 2027-01-02
 ---
 
 ## K-NN 알고리즘(K nearest Neighbors)의 개념
 ---
 K-NN 알고리즘은 가장 가까운 이웃 K개를 찾아, 이웃들의 정보를 이용하여 새로운 데이터의 종류를 예측하는 알고리즘입니다. 여기서 'K'는 사용자가 지정해야 하는 이웃의 개수를 의미합니다.
 
-K-NN은 직관적이고 이해하기 쉬운 알고리즘입니다. 예를 들어, 새로운 학생의 키와 몸무게를 알고 있을 때, 이 학생과 가장 비슷한 K명의 학생들을 찾아 그들의 성별을 확인하여 새로운 학생의 성별을 예측할 수 있습니다.
+K-NN은 직관적이고 이해하기 쉬운 알고리즘입니다. 예를 들어, 새로운 학생의 키와 몸무게를 알고 있을 때, 관측된 특성이 유사한 K개의 기존 제품을 찾아 그 품질 분류를 바탕으로 새 제품의 분류를 예측할 수 있습니다.
 <br><br>
 
 ![Image](https://github.com/user-attachments/assets/c42b0cbf-29be-4a31-89ff-11e27d11b7a1)
@@ -45,7 +45,7 @@ K-NN은 직관적이고 이해하기 쉬운 알고리즘입니다. 예를 들어
 적절한 K 값을 선택하는 것은 K-NN 알고리즘의 성능에 큰 영향을 미칩니다. 일반적으로 다음과 같은 방법을 사용하여 최적의 K 값을 찾습니다.
 
 * 교차 검증 (Cross-validation): 데이터를 여러 개의 부분 집합으로 나누어 각 부분 집합을 번갈아 가며 학습 및 검증에 사용하고, 평균 검증 성능이 가장 높은 K 값을 선택합니다.
-* 엘보우 방법 (Elbow Method): K 값을 변화시키면서 모델의 성능을 평가하고, 성능이 급격히 감소하는 지점을 최적의 K 값으로 선택합니다.
+* 검증 곡선: K를 바꿔 교차검증 점수를 비교합니다. 테스트 세트로 K를 선택하지 않습니다.
 
 <br><br>
 
@@ -54,24 +54,20 @@ K-NN은 직관적이고 이해하기 쉬운 알고리즘입니다. 예를 들어
 
 K-NN 알고리즘은 다음과 같은 단계를 거쳐 작동합니다. <br><br>
 
-1. 거리 계산: 새로운 데이터와 기존 데이터의 모든 점들 사이의 거리를 계산합니다. 거리는 유클리드 거리, 맨해튼 거리 등 다양한 방법을 사용할 수 있습니다.<br><br>
+1. 거리 계산: 전수 검색 방식은 새로운 데이터와 기존 모든 점 사이의 거리를 계산합니다. 거리는 유클리드 거리, 맨해튼 거리 등 다양한 방법을 사용할 수 있습니다.<br><br>
   
   * 유클리드 거리 (Euclidean Distance)<br>
   유클리드 거리는 2차원 또는 다차원 공간에서 두 점 사이의 직선 거리를 의미합니다. 가장 흔히 사용되는 거리 계산 방식으로, 우리에게 가장 익숙한 개념입니다.<br><br>
   
     계산 방법 <br>
     두 점 A(x1, y1)와 B(x2, y2) 사이의 유클리드 거리는 다음과 같이 계산합니다.<br><br>
-    ```
-    유클리드 거리 = √((x2 - x1)^2 + (y2 - y1)^2)
-    ```
+    
 
     다차원 공간에서는 각 차원의 좌표 차이를 제곱하여 더한 후 제곱근을 취합니다.<br><br>
-    ```
-    유클리드 거리 = √((x2 - x1)^2 + (y2 - y1)^2 + ... + (xn - x1)^2)
-    ```
+    
 
     특징
-    * 차원(Dimension)에 민감합니다: 데이터의 차원이 증가할수록 유클리드 거리는 기하급수적으로 커집니다. 이를 **차원의 저주(Curse of Dimensionality)**라고 합니다. 따라서 고차원 데이터의 경우 유클리드 거리를 사용하는 것에 신중해야 합니다.
+    * 차원(Dimension)에 민감합니다: 데이터의 차원이 증가할수록 거리의 상대적인 차이가 작아질 수 있습니다. 이를 **차원의 저주(Curse of Dimensionality)**라고 합니다. 따라서 고차원 데이터의 경우 유클리드 거리를 사용하는 것에 신중해야 합니다.
     * 스케일(Scale)에 민감합니다: 데이터의 각 특징(feature)의 스케일이 다를 경우 유클리드 거리가 큰 영향을 받습니다. 예를 들어, 키는 cm 단위로 측정하고 몸무게는 kg 단위로 측정하는 경우, 키의 변화는 유클리드 거리에 거의 영향을 미치지 못할 수 있습니다. 따라서 데이터를 표준화(Standardization)하거나 정규화(Normalization)하여 스케일을 맞춰주는 것이 중요합니다.
     * 이상치(Outlier)에 민감합니다: 이상치는 유클리드 거리를 크게 증가시킬 수 있습니다. 따라서 이상치를 제거하거나 처리하는 것이 필요할 수 있습니다.
     * 밀도(Density)에 무관합니다: 데이터의 밀도 분포에 상관없이 두 점 사이의 직선 거리만 계산합니다. 따라서 밀도가 낮은 지역에서도 정확한 거리를 측정할 수 있습니다.
@@ -81,14 +77,12 @@ K-NN 알고리즘은 다음과 같은 단계를 거쳐 작동합니다. <br><br>
   맨해튼 거리는 두 점 사이의 거리를 각 좌표축 방향으로의 거리 합으로 계산하는 방식입니다. 마치 도시의 블록처럼, 가로와 세로 방향으로만 이동할 수 있다고 가정하고 계산하는 거리입니다.<br><br>
   계산 방법<br>
     두 점 A(x1, y1)와 B(x2, y2) 사이의 맨해튼 거리는 다음과 같이 계산합니다.<br><br>
-    ```
-    맨해튼 거리 = |x1 - x2| + |y1 - y2|
-    ```
+    
 
     특징
     * 유클리드 거리에 비해 계산량이 적습니다.
     * 데이터의 특징이 각 축에 독립적인 경우에 유용합니다.
-    * 이상치에 덜 민감합니다.
+    * 제곱이 없으므로 유클리드 거리와 반응이 다르지만 여전히 이상치의 영향을 받습니다.
     <br><br>
 
   * 민코프스키 거리 (Minkowski Distance)<br>
@@ -96,9 +90,7 @@ K-NN 알고리즘은 다음과 같은 단계를 거쳐 작동합니다. <br><br>
       
     계산 방법<br>
       두 점 A(x1, y1)와 B(x2, y2) 사이의 민코프스키 거리는 다음과 같이 계산합니다.<br><br>
-      ```
-      민코프스키 거리 = (|x1 - x2|^p + |y1 - y2|^p)^(1/p)
-      ```
+      
       * p = 2: 유클리드 거리
       * p = 1: 맨해튼 거리
       <br><br>
@@ -109,68 +101,21 @@ K-NN 알고리즘은 다음과 같은 단계를 거쳐 작동합니다. <br><br>
   
   <br><br>
 
-아래 샘플코드에서는 유클리드 거리를 사용하겠습니다.
-```python
-def euclidean_distance(x1, x2):
-    """유클리드 거리 계산 함수"""
-    return np.sqrt(np.sum((x1 - x2)**2))
+아래 예제에서는 표준화한 유클리드 거리를 검증합니다.
 
-distances = []
-for i in range(len(X)):
-    distance = euclidean_distance(new_data, X[i])
-    distances.append((distance, i)) # (거리, 인덱스) 튜플 저장
-
-print("각 데이터와의 거리:", distances)
-```
 <br><br>
 
 2. K 이웃 선택: 계산된 거리를 기준으로 가장 가까운 K개의 이웃을 선택합니다.
-```python
-k = 3 # 이웃의 개수
-distances.sort() # 거리를 기준으로 정렬
-neighbors = distances[:k] # 가장 가까운 K개의 이웃 선택
 
-print("가장 가까운", k, "개의 이웃:", neighbors)
-```
 <br><br>
 
 3. 클래스 예측: 선택된 이웃들의 클래스 중 가장 많은 클래스를 새로운 데이터의 클래스로 예측합니다.
 
-```python
-neighbor_labels = [y[i] for distance, i in neighbors] # 이웃들의 클래스 레이블
-prediction = max(set(neighbor_labels), key=neighbor_labels.count) # 가장 많은 클래스 선택
 
-print("예측된 클래스:", prediction)
-```
 <br>
 
-전체 코드 및 시각화
-```python
-import numpy as np
-import matplotlib.pyplot as plt
-from sklearn.neighbors import KNeighborsClassifier
 
-# 가상 데이터 생성
-X = np.array([[1, 1], [1.5, 1.5], [2, 2], [8, 8], [9, 9], [8.5, 8.5]])
-y = np.array([0, 0, 0, 1, 1, 1])
 
-# 새로운 데이터 (분류할 데이터)
-new_data = np.array([[5, 5]])
-
-# K-NN 모델 생성 및 학습 (scikit-learn 사용)
-knn = KNeighborsClassifier(n_neighbors=3)
-knn.fit(X, y)
-
-# 예측
-prediction = knn.predict(new_data)
-
-# 시각화
-plt.scatter(X[:, 0], X[:, 1], c=y)
-plt.scatter(new_data[:, 0], new_data[:, 1], marker='x', s=200, c='red', label=f'New Data (Class {prediction[0]})')
-plt.title("K-NN Classification")
-plt.legend()
-plt.show()
-```
 
 <br><br>
 
@@ -205,47 +150,49 @@ plt.show()
   * 데이터 마이닝: 데이터 속에서 유용한 정보를 찾아내는 데 활용됩니다.
   * 패턴 인식: 데이터 속에서 특정한 패턴을 찾아내는 데 활용됩니다.
   * 이상 감지: 정상적인 데이터 패턴에서 벗어난 이상 데이터를 탐지하는 데 활용됩니다.
-<br><br> 
+<br><br>
 
-## 예시
----
-아래의 샘플 코드는 Python의 scikit-learn 라이브러리를 사용하여 K-NN 알고리즘을 구현하는 간단한 예시 입니다.
-<br>
+![학습/테스트 분리 → CV fold 내부 표준화 → K·weights 선택 → 독립 test 평가](/assets/images/editorial/ai-k-nearest-neighbors-deep-dive.svg)
+
+## 거리 척도, 표준화, K 검증
+
+고차원에서 거리가 무조건 기하급수적으로 증가하는 것은 아닙니다. 많은 독립 특성에서 거리의 상대적 차이가 줄어들어 최근접 이웃 구분이 어려워질 수 있다는 것이 핵심입니다. 맨해튼 거리도 이상치의 영향을 받을 수 있고, 특성의 단위와 가중치는 업무 요구를 반영해야 합니다.
+
+K가 작으면 국소 잡음에 민감하고 K가 크면 작은 클래스의 경계가 희석됩니다. 거리 기반 가중 투표는 가까운 이웃을 더 반영하지만 거리 0과 동점 규칙을 정의해야 합니다. 홀수 K도 다중 클래스 동점을 완전히 제거하지 못합니다. 쿼리당 전수 검색은 O(ND), 이웃 정렬 O(N log N) 또는 부분 선택을 사용할 수 있습니다. KD-tree 등은 저차원에서 유리하고 고차원에서는 전수 검색과 대조해야 합니다.
+
+### 테스트 데이터에 손대지 않고 K를 선택
+
+6개 점으로 정확도를 판단하는 대신 공개 내장 와인 데이터로 층화 분할합니다. 전처리와 K 선택은 학습 데이터 내부의 교차 검증으로 제한합니다. 테스트 결과는 최종 1회 보고합니다.
+
 
 ```python
-import numpy as np
-import matplotlib.pyplot as plt
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split, GridSearchCV, StratifiedKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 from sklearn.neighbors import KNeighborsClassifier
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import balanced_accuracy_score
+X,y=load_wine(return_X_y=True)
+Xtr,Xte,ytr,yte=train_test_split(X,y,test_size=.25,stratify=y,random_state=42)
+p=make_pipeline(StandardScaler(),KNeighborsClassifier())
+cv=StratifiedKFold(5,shuffle=True,random_state=42)
+s=GridSearchCV(p,{"kneighborsclassifier__n_neighbors":[1,3,5,7,11],
+                 "kneighborsclassifier__weights":["uniform","distance"]},
+               cv=cv,scoring="balanced_accuracy")
+s.fit(Xtr,ytr)
+print(s.best_params_,round(s.best_score_,3))
+score=balanced_accuracy_score(yte,s.predict(Xte))
+print("test",round(score,3))
+assert score>.8
 
-# 가상 데이터 생성
-X = np.array([[1, 1], [1.5, 1.5], [2, 2], [8, 8], [9, 9], [8.5, 8.5]])
-y = np.array([0, 0, 0, 1, 1, 1])
-
-# 데이터를 학습 데이터와 테스트 데이터로 분리
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
-
-# K-NN 모델 생성 (K=3)
-knn = KNeighborsClassifier(n_neighbors=3)
-
-# 모델 학습
-knn.fit(X_train, y_train)
-
-# 예측
-y_pred = knn.predict(X_test)
-
-# 정확도 측정
-accuracy = accuracy_score(y_test, y_pred)
-print(f"정확도: {accuracy}")
-
-# 결과 시각화
-plt.scatter(X[:, 0], X[:, 1], c=y)
-plt.scatter(X_test[:, 0], X_test[:, 1], marker='x', s=200, c='red')
-plt.title("K-NN Classification")
-plt.show()
 ```
 
-<br> 
+테스트 점수는 이 데이터와 분할에 한정됩니다. 실무에서는 데이터셋이 커질수록 latency와 메모리를 함께 측정하고, 클래스 불균형에서는 confusion matrix 및 balanced accuracy를 확인합니다. [KNeighborsClassifier 공식 문서](https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html)
+
+### 실행 결과와 거리 수치 사례
+
+교차검증 결과 이 분할에서는 K=1, 균등 가중치가 선택되었고 검증 balanced accuracy 0.982, 독립 테스트 0.963이었습니다. 이는 와인 데이터의 특성 및 고정 seed에 한정됩니다. K=1을 일반적인 기본값으로 선택하라는 뜻은 아닙니다.
+
+예를 들어 두 센서의 차이가 각각 1mm, 500mV라면 원 단위에서 유클리드 거리는 약 500으로 전압이 지배합니다. 학습 분포 표준편차가 각각 0.5mm, 1000mV라면 표준화 거리의 두 성분은 2와 0.5로 바뀌어 다른 이웃이 선택될 수 있습니다. 단위뿐 아니라 업무 비용을 고려해 가중치를 설정하는 이유입니다. 다만 표준화도 학습 분포를 기준으로 이루어져야 하며, 분포가 바뀌면 검증 데이터로 확인합니다.
 
 [Top](#){: .btn .btn--primary }{: .align-right}

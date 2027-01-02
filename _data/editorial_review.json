@@ -2887,6 +2887,66 @@
       "path": "_posts/Code/DataStructure/2023-09-23-graph.md",
       "reviewed": "2027-01-02",
       "validation": "C++17 BFS 거리 및 원본 두 표현 컴파일; 개별 원문 오류 수정·실무 예제 및 SVG, EN/JA 후속 동기화 대상"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2023-10-27-dijkstra.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 path and unreachable vertex; original article reviewed, corrected/restructured; new concept SVG XML valid; translation sync separate"
+    },
+    {
+      "path": "_posts/Code/DesignPattern/2022-01-27-singleton.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 threaded count; original article reviewed, corrected/restructured; new concept SVG XML valid; translation sync separate"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2025-02-12-aho-corasick.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 four overlapping matches; original article reviewed, corrected/restructured; new concept SVG XML valid; translation sync separate"
+    },
+    {
+      "path": "_posts/Code/AI/2024-10-25-naive-bayes-classifier.md",
+      "reviewed": "2027-01-02",
+      "validation": "scikit-learn two variants predict four fixed examples; GaussianNB Iris test balanced accuracy 0.911; original article reviewed, corrected/restructured; new concept SVG XML valid; translation sync separate"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-linked-list.md",
+      "reviewed": "2027-01-02",
+      "validation": "C# standard LinkedList and custom singly list static review; .NET runtime unavailable; original article reviewed, corrected/restructured; new concept SVG XML valid; translation sync separate"
+    },
+    {
+      "path": "_posts/Code/Algorithm/2023-11-05-a_star.md",
+      "reviewed": "2027-01-02",
+      "validation": "C++17 A* vs Dijkstra, unreachable; original article reviewed, corrected/restructured; new concept SVG XML valid; translation sync separate"
+    },
+    {
+      "path": "_posts/Code/AI/2024-11-05-k-means-clustering.md",
+      "reviewed": "2027-01-02",
+      "validation": "scikit-learn KMeans fixed seed silhouette; k=3 silhouette 0.892; original article reviewed, corrected/restructured; new concept SVG XML valid; translation sync separate"
+    },
+    {
+      "path": "_posts/Code/AI/2024-10-30-hidden-Markov-model.md",
+      "reviewed": "2027-01-02",
+      "validation": "NumPy exhaustive eight paths; one EM step log likelihood -21.5426 -> -21.2743; original article reviewed, corrected/restructured; new concept SVG XML valid; translation sync separate"
+    },
+    {
+      "path": "_posts/Code/AI/2024-11-18-k-nearest-neighbors.md",
+      "reviewed": "2027-01-02",
+      "validation": "scikit-learn wine stratified grid search; test balanced accuracy 0.963; original article reviewed, corrected/restructured; new concept SVG XML valid; translation sync separate"
+    },
+    {
+      "path": "_posts/Code/AI/2024-11-12-artificial-neural-network.md",
+      "reviewed": "2027-01-02",
+      "validation": "NumPy XOR 8000 steps; BCE 0.00217; original article reviewed, corrected/restructured; new concept SVG XML valid; translation sync separate"
+    },
+    {
+      "path": "_posts/Unity/Unity/2023-04-15-navmesh.md",
+      "reviewed": "2027-01-02",
+      "validation": "Unity official NavMeshAgent API static review; Unity runtime unavailable; original article reviewed, corrected/restructured; new concept SVG XML valid; translation sync separate"
+    },
+    {
+      "path": "_posts/Code/DataStructure/2023-09-23-tree.md",
+      "reviewed": "2027-01-02",
+      "validation": "Python B-tree 300 insertions invariant and membership; original article reviewed, corrected/restructured; new concept SVG XML valid; translation sync separate"
     }
   ]
 }

@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2025-02-12
-last_modified_at: 2025-02-12
+last_modified_at: 2027-01-02
 ---
 
 ## 아호 코라식 알고리즘(Aho Corasick Algorithm) 이란?
@@ -51,53 +51,12 @@ last_modified_at: 2025-02-12
 ```
 
 🔹 1. 트라이(Trie) 구성
-각 패턴을 트라이에 삽입하면 다음과 같은 구조가 됩니다.
-```
-          (root)
-         /   |   \
-        h    s    (fail)
-       / \    \
-      e   i    h
-     /    |     \
-    r     s      e
-    |            |
-    s            r
 
-```
-* "he" → "h" → "e" (패턴 끝)
-* "she" → "s" → "h" → "e" (패턴 끝)
-* "his" → "h" → "i" → "s" (패턴 끝)
-* "hers" → "h" → "e" → "r" → "s" (패턴 끝)
-<br><br>
+- root → h → e → r → s (he, hers)
+- root → h → i → s (his)
+- root → s → h → e (she)
 
-🔹 2. 실패 연결(Failure Link) 구성
-실패 연결을 설정하면 다음과 같은 트리가 됩니다.
-```
-          (root)
-         /   |   \
-        h    s    (fail)
-       / \    \
-      e → s    h
-     /    |     \
-    r →   i      e
-    |            |
-    s →   s →   r
-
-```
-* "h"의 실패 연결은 루트("")로 설정됩니다.
-* "s"의 실패 연결도 루트로 설정됩니다.
-* "e"의 실패 연결은 "s"로 설정됩니다.
-* "r"의 실패 연결은 "s"로 설정됩니다.
-* "s"의 실패 연결은 "e"로 설정됩니다.
-<br><br>
-
-🔹 3. 텍스트에서 패턴 검색
-텍스트 "ahishers"에서 검색을 수행하면 다음과 같습니다.
-```
-텍스트:   "ahishers"
-트라이 경로: (fail) → "h" → "i" → "s" (match: "his") → "h" → "e" → "r" → "s" (match: "hers")
-```
-<br>
+🔹 2. 실패 연결과 검색: she에서 실패 링크가 he로 이어지므로 두 패턴이 동시에 발견됩니다. 그의 상태에서 r, s가 이어지면 hers도 발견됩니다.
 
 ### 장단점
 ---
@@ -106,7 +65,7 @@ last_modified_at: 2025-02-12
   * 일반적인 문자열 검색 알고리즘(예: KMP, Boyer-Moore)은 하나의 패턴만 검색하지만, 아호-코라식 알고리즘은 여러 개의 패턴을 동시에 검색할 수 있습니다.
   * 따라서 스팸 필터링, 악성 코드 탐지, 네트워크 보안 등에서 효율적으로 사용됩니다.
 
-* 선형 시간 복잡도 (O(N + M))
+* 선형 시간 복잡도 (O(N + M + Z) (고정 알파벳과 효율적 출력 처리, Z는 매칭 수))
   * N: 텍스트 길이, M: 패턴 길이 총합
   * 검색 과정에서 한 번의 탐색으로 여러 패턴을 찾을 수 있어 매우 빠릅니다.
   * 일반적인 브루트포스(naive) 검색(O(N * M))보다 훨씬 효율적입니다.
@@ -152,7 +111,7 @@ last_modified_at: 2025-02-12
 ✅ 여러 개의 패턴을 한 번에 검색해야 할 때<br>
 ✅ 사전(dictionary) 검색, 스팸 필터링, 악성 코드 탐지 등에 활용할 때<br>
 ✅ 텍스트가 길고 검색을 반복해야 할 때<br>
-✅ KMP처럼 선형 시간(O(N + M)) 내 검색이 필요한 경우<br>
+✅ 고정 알파벳에서 전처리와 탐색이 선형이며 실제 출력 비용을 포함하는 내 검색이 필요한 경우<br>
 
 #### 아호-코라식보다 다른 알고리즘이 나은 경우
 ❌ 검색할 패턴이 1~2개뿐인 경우 → KMP, Boyer-Moore 사용 추천<br>
@@ -162,122 +121,95 @@ last_modified_at: 2025-02-12
 
 ### 시간 복잡도
 ---
-* 트라이 구축: O(M) (M: 패턴 문자열 길이 총합)
-* 실패 연결(Failure Link) 구축: O(M)
-* 문자열 검색: O(N) (N: 텍스트 길이)
+* 트라이 구축: O(MΣ) (완전 전이표, Σ 고정이면 O(M)) (M: 패턴 문자열 길이 총합)
+* 실패 연결(Failure Link) 구축: O(MΣ), 출력 복제 비용 별도
+* 문자열 검색: O(N+Z) (N: 텍스트 길이, Z: 매칭 수)
 
-➡ 최종 시간 복잡도: O(N + M)
+➡ 최종 시간 복잡도: O(N + M + Z) (고정 알파벳과 효율적 출력 처리, Z는 매칭 수)
 <br>
 
-## 예제
----
+![root → s → sh → she → she → he (fail) → 출력: she, he → his / hers도 검출](/assets/images/editorial/algorithm-aho-corasick-deep-dive.svg)
 
-[트라이(Trie) 구축, 실패 연결(Failure Link) 설정, 문자열 검색을 수행합니다.]
-```c++
+## 실패 링크와 출력 링크를 정확히 이해하기
+
+실패 링크는 현재까지 소비한 문자열의 가장 긴 진접미사 중 트라이에도 존재하는 접두사를 가리킵니다. 예를 들어 she의 실패 링크는 he이므로 she를 발견할 때 he도 출력해야 합니다. ahishers에서 his는 인덱스 1, she는 3, he와 hers는 4에서 시작합니다.
+
+패턴 길이 합 M, 텍스트 길이 N, 알파벳 크기 Σ, 실제 매칭 수 Z라고 하면 완전 전이표 방식은 O(MΣ) 구축·공간, 출력 링크를 사용한 탐색은 O(N+Z)입니다. 모든 출력 목록을 실패 링크에서 복제하면 패턴의 접미사가 많이 겹칠 때 메모리가 늘어납니다. 아래 구현은 출력 링크 대신 실패 출력 복제를 사용해 이해를 돕되, 복제된 출력 ID의 총량을 별도로 고려해야 합니다. UTF-8을 바이트 단위로 처리하면 결과 인덱스 또한 바이트 위치입니다. 정규화 및 문자 단위 위치가 필요하면 입력/패턴을 동일하게 정규화해야 합니다.
+
+### C++17: 인덱스 기반 노드 소유권, 겹치는 매치
+
+
+```cpp
+#include <array>
+#include <cassert>
 #include <iostream>
-#include <vector>
 #include <queue>
-#include <unordered_map>
+#include <stdexcept>
+#include <string>
+#include <vector>
 using namespace std;
-
-class AhoCorasick {
-private:
-    struct TrieNode {
-        unordered_map<char, TrieNode*> children;
-        TrieNode* fail; // 실패 연결(Failure Link)
-        vector<string> output; // 매칭된 패턴 저장
-
-        TrieNode() : fail(nullptr) {}
-    };
-
-    TrieNode* root;
-
-public:
-    AhoCorasick() {
-        root = new TrieNode();
-    }
-
-    // 트라이(Trie)에 패턴 삽입
-    void insertPattern(const string& pattern) {
-        TrieNode* node = root;
-        for (char c : pattern) {
-            if (!node->children.count(c)) {
-                node->children[c] = new TrieNode();
-            }
-            node = node->children[c];
-        }
-        node->output.push_back(pattern); // 패턴 끝에 output 추가
-    }
-
-    // 실패 연결(Failure Link) 설정
-    void buildFailureLinks() {
-        queue<TrieNode*> q;
-        root->fail = root;
-        
-        for (auto& [key, child] : root->children) {
-            child->fail = root;
-            q.push(child);
-        }
-
-        while (!q.empty()) {
-            TrieNode* node = q.front();
-            q.pop();
-
-            for (auto& [key, child] : node->children) {
-                TrieNode* failNode = node->fail;
-
-                while (failNode != root && !failNode->children.count(key)) {
-                    failNode = failNode->fail;
-                }
-
-                if (failNode->children.count(key)) {
-                    child->fail = failNode->children[key];
-                } else {
-                    child->fail = root;
-                }
-
-                child->output.insert(child->output.end(), child->fail->output.begin(), child->fail->output.end());
-                q.push(child);
-            }
-        }
-    }
-
-    // 텍스트에서 패턴 검색
-    void search(const string& text) {
-        TrieNode* node = root;
-
-        for (int i = 0; i < text.size(); i++) {
-            while (node != root && !node->children.count(text[i])) {
-                node = node->fail;
-            }
-
-            if (node->children.count(text[i])) {
-                node = node->children[text[i]];
-            }
-
-            for (const string& pattern : node->output) {
-                cout << "패턴 '" << pattern << "'이(가) 인덱스 " << (i - pattern.size() + 1) << "에서 발견됨.\n";
-            }
-        }
-    }
+struct Node{
+    array<int,26> next;
+    vector<int> out;
+    int fail=0;
+    Node(){next.fill(-1);}
 };
-
-int main() {
-    AhoCorasick ac;
-    vector<string> patterns = {"he", "she", "his", "hers"};
-    string text = "ahishers";
-
-    for (const string& pattern : patterns) {
-        ac.insertPattern(pattern);
-    }
-
-    ac.buildFailureLinks();
-    ac.search(text);
-
-    return 0;
+int index(char c){
+    if(c<'a'||c>'z') throw invalid_argument("lowercase ASCII only");
+    return c-'a';
 }
-
+int main(){
+    vector<string> patterns={"he","she","his","hers"};
+    vector<Node> trie(1);
+    for(int id=0;id<int(patterns.size());++id){
+        int u=0;
+        for(char c:patterns[id]){
+            int k=index(c);
+            if(trie[u].next[k]<0){
+                trie[u].next[k]=int(trie.size());
+                trie.emplace_back();
+            }
+            u=trie[u].next[k];
+        }
+        trie[u].out.push_back(id);
+    }
+    queue<int> q;
+    for(int k=0;k<26;++k){
+        int v=trie[0].next[k];
+        if(v<0) trie[0].next[k]=0;
+        else q.push(v);
+    }
+    while(!q.empty()){
+        int u=q.front();q.pop();
+        for(int k=0;k<26;++k){
+            int v=trie[u].next[k], f=trie[trie[u].fail].next[k];
+            if(v<0) trie[u].next[k]=f;
+            else{
+                trie[v].fail=f;
+                trie[v].out.insert(trie[v].out.end(),trie[f].out.begin(),trie[f].out.end());
+                q.push(v);
+            }
+        }
+    }
+    string s="ahishers";
+    int u=0, count=0;
+    for(size_t i=0;i<s.size();++i){
+        u=trie[u].next[index(s[i])];
+        for(int id:trie[u].out){
+            size_t start=i+1-patterns[id].size();
+            assert(s.substr(start,patterns[id].size())==patterns[id]);
+            cout<<patterns[id]<<":"<<start<<"\n";
+            ++count;
+        }
+    }
+    assert(count==4);
+}
 ```
-<br>
+
+예상 출력은 his:1, she:3, he:4, hers:4입니다. 비어 있는 패턴의 의미는 별도로 정해야 하며 위 입력 계약은 소문자 ASCII의 비어 있지 않은 패턴입니다. 텍스트 청크가 나뉘면 상태 u를 다음 청크로 이어 줍니다.
+
+### 로그 검색에서 패턴 수가 증가하는 경우
+
+한 번 만든 전이 테이블을 반복적으로 사용할 수 있는 오류 코드 검색은 적절한 사용 사례입니다. 예를 들어 ERROR, ERR, TIMEOUT을 독립 패턴으로 정의하면 ERROR 문자열에서 ERR와 ERROR가 동시에 매칭됩니다. 실제 매칭 결과가 n개라면 결과 기록 자체에 O(n)이 필요합니다. 패턴이 수만 개라면 각 노드에 고정 알파벳 길이 배열을 둘 때 메모리를 예상해 보고, 희소 map과 출력 링크 구현의 구축 및 검색 비용을 비교합니다. 테이블을 완성한 뒤 패턴 삽입을 다시 수행하면 전이표와 원본 트라이가 섞이므로 재구축해야 합니다. 비어 있는 패턴을 허용하지 않는 입력 계약도 명시합니다.
 
 [Top](#){: .btn .btn--primary }{: .align-right}

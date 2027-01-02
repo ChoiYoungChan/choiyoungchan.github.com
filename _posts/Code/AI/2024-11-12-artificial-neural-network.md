@@ -11,7 +11,7 @@ toc: true
 toc_sticky: true
  
 date: 2024-11-12
-last_modified_at: 2024-11-12
+last_modified_at: 2027-01-02
 ---
 
 ## 인공신경망(Artificial Neural Network)의 개념
@@ -63,7 +63,7 @@ last_modified_at: 2024-11-12
 
 ### 인공신경망(Artificial Neural Network)의 종류
 ---
-* 다층 퍼셉트론 (Multilayer Perceptron, MLP): 여러 개의 은닉층을 가진 기본적인 형태의 신경망입니다.
+* 다층 퍼셉트론 (Multilayer Perceptron, MLP): 하나 이상의 은닉층을 가진 기본적인 형태의 신경망입니다.
 * 합성곱 신경망 (Convolutional Neural Network, CNN): 이미지 처리에 특화된 신경망으로, 합성곱 연산을 사용하여 이미지의 특징을 추출합니다.
 * 순환 신경망 (Recurrent Neural Network, RNN): 시퀀스 데이터 처리에 특화된 신경망으로, 이전 시점의 정보를 기억하는 메커니즘을 가지고 있습니다.
 * 심층 신경망 (Deep Neural Network, DNN): 여러 개의 은닉층을 가진 신경망을 통칭하는 용어입니다.
@@ -79,209 +79,52 @@ last_modified_at: 2024-11-12
 * 금융: 주가 예측, 신용 평가, 사기 탐지
 <br><br>
 
-### 인공신경망(Artificial Neural Network)의 과정
----
+![X (4×2) → tanh hidden (4×8) → logits (4×1) → BCE → 역전파](/assets/images/editorial/ai-artificial-neural-network-deep-dive.svg)
 
-1. 데이터 준비 : 인공신경망 학습에 사용할 데이터를 준비합니다. 입력 데이터와 정답(label) 데이터로 구성됩니다.
+## 역전파: 배열 차원과 손실 함수의 연결
+
+배치 크기 N, 입력 2, 은닉 H, 출력 1이라면 X는 (N,2), W₁은 (2,H), b₁은 (1,H), y는 (N,1)입니다. y를 (N,)로 두면 (N,1) 출력과 브로드캐스팅되어 (N,N) 오차가 생길 수 있습니다. 이진 cross-entropy와 sigmoid 조합에서 출력 로짓에 대한 미분은 (p−y)/N입니다. 은닉층에 전달할 gradient는 가중치를 갱신하기 전에 계산해야 합니다. ReLU는 0 이하에서 gradient가 0이고, sigmoid는 극단 로짓에서 포화될 수 있습니다. 아래는 XOR을 학습하는 NumPy 구현으로 이전의 정의되지 않은 calculate_loss와 gradient shape 문제를 수정한 것입니다.
+
+### XOR: 비선형 은닉층과 수치적으로 안정된 BCE
+
+XOR은 단일 선형 경계로 완벽히 나눌 수 없습니다. 아래는 작은 교육 실험이며, 네 점에 모두 맞았다고 해서 새로운 데이터에 대한 일반화 성능을 입증하는 것은 아닙니다.
+
+
 ```python
 import numpy as np
+rng=np.random.default_rng(42)
+X=np.array([[0.,0.],[0.,1.],[1.,0.],[1.,1.]])
+y=np.array([[0.],[1.],[1.],[0.]])
+W1=rng.normal(size=(2,8)); b1=np.zeros((1,8))
+W2=rng.normal(size=(8,1)); b2=np.zeros((1,1))
+for step in range(8000):
+    h=np.tanh(X@W1+b1)
+    z=h@W2+b2
+    p=1/(1+np.exp(-np.clip(z,-500,500)))
+    loss=np.mean(np.logaddexp(0,z)-y*z)
+    dz=(p-y)/len(X)
+    dh=(dz@W2.T)*(1-h*h)
+    g2=h.T@dz; g1=X.T@dh
+    W2-=.1*g2; b2-=.1*dz.sum(axis=0,keepdims=True)
+    W1-=.1*g1; b1-=.1*dh.sum(axis=0,keepdims=True)
+pred=(p>=.5).astype(int)
+print("loss",round(float(loss),5),"prediction",pred.ravel())
+assert np.array_equal(pred,y)
 
-# 입력 데이터 (2개의 특징을 가진 4개의 데이터 샘플)
-X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
-
-# 정답 데이터 (각 입력 데이터에 대한 정답)
-y = np.array([0, 1, 1, 0])
-```
-<br>
-
-2. 모델 정의 (Model Definition) : 인공신경망의 구조를 정의합니다. 여기서는 2개의 입력 뉴런, 2개의 은닉층 뉴런, 1개의 출력 뉴런을 가진 간단한 신경망을 사용하겠습니다.
-```python
-def sigmoid(x):
-    """시그모이드 활성화 함수"""
-    return 1 / (1 + np.exp(-x))
-
-def sigmoid_derivative(x):
-    """시그모이드 함수의 도함수"""
-    return x * (1 - x)
-
-# 가중치와 편향 초기화 (랜덤 값으로 초기화)
-input_neurons = 2
-hidden_neurons = 2
-output_neurons = 1
-
-weights_input_hidden = np.random.uniform(size=(input_neurons, hidden_neurons))
-bias_hidden = np.random.uniform(size=(hidden_neurons,))
-weights_hidden_output = np.random.uniform(size=(hidden_neurons, output_neurons))
-bias_output = np.random.uniform(size=(output_neurons,))
-```
-<br>
-
-3. 순전파 (Forward Propagation): 입력층에서 시작하여 은닉층, 출력층 순으로 신호를 전달합니다. 각 뉴런에서 입력 신호와 가중치를 곱하고 편향을 더한 후 활성화 함수를 적용하여 출력 신호를 생성합니다.
-```python
-def forward_propagation(X):
-    """순전파 함수"""
-    hidden_input = np.dot(X, weights_input_hidden) + bias_hidden
-    hidden_output = sigmoid(hidden_input)
-
-    output_input = np.dot(hidden_output, weights_hidden_output) + bias_output
-    output = sigmoid(output_input)
-
-    return hidden_output, output
-
-hidden_output, output = forward_propagation(X)
-
-print("순전파 결과:")
-print("은닉층 출력:\n", hidden_output)
-print("출력층 출력:\n", output)
-```
-<br>
-
-4. 역전파 (Backpropagation): 출력층에서 계산된 오차를 바탕으로 가중치와 편향을 업데이트합니다. 경사 하강법(Gradient Descent) 알고리즘을 사용하여 오차를 최소화하는 방향으로 가중치를 조절합니다.<br>
-
-```python
-def backpropagation(X, hidden_output, output, y):
-    """역전파 함수"""
-    output_delta = (y - output) * sigmoid_derivative(output)
-    d_weights_hidden_output = np.dot(hidden_output.T, output_delta)
-    d_bias_output = np.sum(output_delta, axis=0, keepdims=True)
-
-    hidden_delta = output_delta.dot(weights_hidden_output.T) * sigmoid_derivative(hidden_output)
-    d_weights_input_hidden = np.dot(X.T, hidden_delta)
-    d_bias_hidden = np.sum(hidden_delta, axis=0, keepdims=True)
-
-    return d_weights_input_hidden, d_bias_hidden, d_weights_hidden_output, d_bias_output
-
-d_weights_input_hidden, d_bias_hidden, d_weights_hidden_output, d_bias_output = backpropagation(X, hidden_output, output, y)
-
-print("역전파 결과:")
-print("입력층-은닉층 가중치 변화량:\n", d_weights_input_hidden)
-print("은닉층 편향 변화량:\n", d_bias_hidden)
-print("은닉층-출력층 가중치 변화량:\n", d_weights_hidden_output)
-print("출력층 편향 변화량:\n", d_bias_output)
-```
-<br>
-
-5. 학습 (Training): 순전파와 역전파 과정을 반복하면서 가중치와 편향을 최적화합니다. 학습 데이터를 이용하여 신경망의 성능을 향상시키는 과정입니다.
-
-```python
-epochs = 10000
-learning_rate = 0.1
-
-for epoch in range(epochs):
-    hidden_output, output = forward_propagation(X)
-    loss = calculate_loss(y, output)
-
-    d_weights_input_hidden, d_bias_hidden, d_weights_hidden_output, d_bias_output = backpropagation(X, hidden_output, output, y)
-
-    weights_input_hidden += learning_rate * d_weights_input_hidden
-    bias_hidden += learning_rate * d_bias_hidden
-    weights_hidden_output += learning_rate * d_weights_hidden_output
-    bias_output += learning_rate * d_bias_output
-
-    if epoch % 1000 == 0:
-        print(f"Epoch: {epoch}, Loss: {loss}")
-
-print("학습 후 가중치 및 편향:")
-print("입력층-은닉층 가중치:\n", weights_input_hidden)
-print("은닉층 편향:\n", bias_hidden)
-print("은닉층-출력층 가중치:\n", weights_hidden_output)
-print("출력층 편향:\n", bias_output)
 ```
 
-<br><br>
+출력 예측은 `[0 1 1 0]`입니다. 실제 프로젝트에서는 학습과 검증 loss를 분리해 과적합을 확인하고, 분류 threshold와 class imbalance를 별도로 조정합니다. 은닉층의 순전파와 gradient가 같은 시점의 가중치를 사용해야 합니다.
 
-[간략화된 역전파 포함 전체 코드]
-```c#
-import numpy as np
-import matplotlib.pyplot as plt
+### 순전파에서 역전파까지 차원 확인
 
-# 입력 데이터
-X = np.array([[0.5, 0.8], [0.2, 0.9], [0.7, 0.1], [0.1, 0.3]])
-y = np.array([[1], [0], [1], [0]])
-input_dim = X.shape[1]
-output_dim = y.shape[1]
+| 배열 | 차원 | 의미 |
+|---|---|---|
+| X | 4×2 | 두 특성의 4개 샘플 |
+| W1 | 2×8 | 은닉층 가중치 |
+| h | 4×8 | tanh 은닉 활성 |
+| W2 | 8×1 | 출력 가중치 |
+| z, p, y | 4×1 | 로짓, 확률, 정답 |
 
-# 초기 가중치 및 편향
-hidden_dim = 3
-weights_input_hidden = np.random.randn(input_dim, hidden_dim)
-bias_hidden = np.zeros((1, hidden_dim))
-weights_hidden_output = np.random.randn(hidden_dim, output_dim)
-bias_output = np.zeros((1, output_dim))
-
-# 활성화 함수
-def sigmoid(x):
-    return 1 / (1 + np.exp(-x))
-
-# 학습 파라미터
-learning_rate = 0.1
-epochs = 1000
-
-# 학습 루프
-for epoch in range(epochs):
-    for i in range(len(X)):
-        xi = X[i].reshape(1, -1)
-        yi = y[i].reshape(1, -1)
-
-        # 순전파
-        hidden_input = np.dot(xi, weights_input_hidden) + bias_hidden
-        hidden_output = sigmoid(hidden_input)
-        output_input = np.dot(hidden_output, weights_hidden_output) + bias_output
-        output = sigmoid(output_input)
-
-        # 역전파 (간략화)
-        output_error = output - yi
-        weights_hidden_output -= learning_rate * np.dot(hidden_output.T, output_error)
-        bias_output -= learning_rate * output_error
-
-        hidden_error = np.dot(output_error, weights_hidden_output.T) * hidden_output * (1- hidden_output)
-        weights_input_hidden -= learning_rate * np.dot(xi.T, hidden_error)
-        bias_hidden -= learning_rate * hidden_error
-        
-print("학습 후 가중치 (입력->은닉):\n", weights_input_hidden)
-print("학습 후 편향 (은닉):\n", bias_hidden)
-print("학습 후 가중치 (은닉->출력):\n", weights_hidden_output)
-print("학습 후 편향 (출력):\n", bias_output)
-```
-
-<br>
-
-
-## 코드
----
-Keras를 사용하여 간단한 분류 문제를 해결하는 인공신경망 예시 코드입니다.
-<br>
-
-```c#
-import numpy as np
-from tensorflow import keras
-from tensorflow.keras import layers
-
-# 가상 데이터 생성
-num_samples = 1000
-X = np.random.rand(num_samples, 2) # 2개의 특징
-y = (X[:, 0] + X[:, 1] > 1).astype(int) # 간단한 분류 규칙
-
-# 모델 정의
-model = keras.Sequential(
-    [
-        keras.Input(shape=(2,)), # 입력층
-        layers.Dense(4, activation="relu"), # 은닉층 (4개의 뉴런)
-        layers.Dense(1, activation="sigmoid"), # 출력층 (이진 분류이므로 시그모이드 활성화 함수 사용)
-    ]
-)
-
-# 모델 컴파일
-model.compile(loss="binary_crossentropy", optimizer="adam", metrics=["accuracy"])
-
-# 모델 학습
-model.fit(X, y, epochs=10, batch_size=32)
-
-loss, accuracy = model.evaluate(X, y, verbose=0)
-print(f"Loss: {loss:.4f}")
-print(f"Accuracy: {accuracy:.4f}")
-```
-
-
-<br> 
+은닉층의 파라미터 수는 2×8+8=24, 출력층은 8×1+1=9로 총 33개입니다. 실행에서 BCE는 약 0.00217까지 감소했습니다. 작은 XOR 데이터에 대한 결과이지 성능 보장은 아닙니다. 학습률이 너무 크면 손실이 발산하거나 진동할 수 있고, 너무 작으면 학습이 지연됩니다. 데이터가 커지면 미니배치, 초기화, 정규화, validation 기반 early stopping 등을 비교합니다. 수치 gradient를 구할 수 있는 작은 네트워크에서 중앙차분으로 역전파 구현을 점검하면 shape 오류와 기울기 부호 오류를 찾는 데 도움이 됩니다.
 
 [Top](#){: .btn .btn--primary }{: .align-right}
