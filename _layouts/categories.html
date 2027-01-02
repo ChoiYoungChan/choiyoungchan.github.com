@@ -35,8 +35,8 @@ layout: archive
       <section id="{{ category[0] | slugify | downcase }}" class="taxonomy__section">
         <h2 class="archive__subtitle">{% assign archive_category_name = category[0] %}{% include localized-category-label.html name=archive_category_name %}</h2>
         <div class="entries-{{ entries_layout }}">
-          {% for post in category.last %}
-            {% if is_localized %}{% include localized-post-card.html source=post type=entries_layout %}{% else %}{% include archive-single.html type=entries_layout %}{% endif %}
+          {% for original in category.last %}
+            {% if is_localized %}{% include localized-post-card.html source=original type=entries_layout %}{% else %}{% assign post = original %}{% include archive-single.html type=entries_layout %}{% endif %}
           {% endfor %}
         </div>
         <a href="#page-title" class="back-to-top">{{ site.data.ui-text[categories_locale].back_to_top | default: 'Back to Top' }} &uarr;</a>
