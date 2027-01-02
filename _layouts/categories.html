@@ -20,7 +20,7 @@ layout: archive
       {% if category[1].size == i %}
         <li>
           <a href="#{{ category[0] | slugify }}">
-            <strong>{% include localized-category-label.html name=category[0] %}</strong> <span class="taxonomy__count">{{ i }}</span>
+            <strong>{% assign archive_category_name = category[0] %}{% include localized-category-label.html name=archive_category_name %}</strong> <span class="taxonomy__count">{{ i }}</span>
           </a>
         </li>
       {% endif %}
@@ -33,7 +33,7 @@ layout: archive
   {% for category in site.categories %}
     {% if category[1].size == i %}
       <section id="{{ category[0] | slugify | downcase }}" class="taxonomy__section">
-        <h2 class="archive__subtitle">{% include localized-category-label.html name=category[0] %}</h2>
+        <h2 class="archive__subtitle">{% assign archive_category_name = category[0] %}{% include localized-category-label.html name=archive_category_name %}</h2>
         <div class="entries-{{ entries_layout }}">
           {% for post in category.last %}
             {% if is_localized %}{% include localized-post-card.html source=post type=entries_layout %}{% else %}{% include archive-single.html type=entries_layout %}{% endif %}
