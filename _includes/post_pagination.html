@@ -1,3 +1,42 @@
+{% if page.lang == 'en' or page.lang == 'ja' %}
+{% assign nav_locale = page.locale | default: site.locale %}
+{% assign source_path = page.url | replace: ' ', '%20' %}
+{% assign source_group = site.data.localization | where: page.lang, source_path | first %}
+{% assign original_post = site.posts | where: 'url', source_group.ko | first %}
+{% unless original_post %}
+  {% assign source_unencoded = source_group.ko | replace: '%20', ' ' %}
+  {% assign original_post = site.posts | where: 'url', source_unencoded | first %}
+{% endunless %}
+{% assign localized_previous = nil %}
+{% assign localized_next = nil %}
+{% assign original_previous = original_post.previous %}
+{% assign original_next = original_post.next %}
+{% if original_post and original_previous == nil and original_next == nil %}
+  {% for sorted_post in site.posts %}
+    {% if sorted_post.url == original_post.url %}
+      {% unless forloop.last %}{% assign sorted_older = forloop.index %}{% assign original_previous = site.posts[sorted_older] %}{% endunless %}
+      {% unless forloop.first %}{% assign sorted_newer = forloop.index0 | minus: 1 %}{% assign original_next = site.posts[sorted_newer] %}{% endunless %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% if original_previous %}
+  {% assign older_path = original_previous.url | replace: ' ', '%20' %}
+  {% assign older_group = site.data.localization | where: 'ko', older_path | first %}
+  {% assign localized_previous = older_group[page.lang] %}
+{% endif %}
+{% if original_next %}
+  {% assign newer_path = original_next.url | replace: ' ', '%20' %}
+  {% assign newer_group = site.data.localization | where: 'ko', newer_path | first %}
+  {% assign localized_next = newer_group[page.lang] %}
+{% endif %}
+{% if localized_previous or localized_next %}
+<nav class="pagination">
+  {% if localized_previous %}<a href="{{ localized_previous | relative_url }}" class="pagination--pager">{{ site.data.ui-text[nav_locale].pagination_previous | default: "Previous" }}</a>{% else %}<a href="#" class="pagination--pager disabled">{{ site.data.ui-text[nav_locale].pagination_previous | default: "Previous" }}</a>{% endif %}
+  {% if localized_next %}<a href="{{ localized_next | relative_url }}" class="pagination--pager">{{ site.data.ui-text[nav_locale].pagination_next | default: "Next" }}</a>{% else %}<a href="#" class="pagination--pager disabled">{{ site.data.ui-text[nav_locale].pagination_next | default: "Next" }}</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
 {% if page.previous or page.next %}
   <nav class="pagination">
     {% if page.previous %}
@@ -11,4 +50,5 @@
       <a href="#" class="pagination--pager disabled">{{ site.data.ui-text[site.locale].pagination_next | default: "Next" }}</a>
     {% endif %}
   </nav>
+{% endif %}
 {% endif %}

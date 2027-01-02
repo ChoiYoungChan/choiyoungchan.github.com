@@ -2934,5 +2934,469 @@
     "ja": "/ja/micro-saas/tarkenil-asset-disposal-lifecycle-documentation/",
     "title_en": "Preserve asset history when replacing or retiring equipment: Tarkenil Asset",
     "title_ja": "設備の更新・廃棄時に資産履歴を残す管理方法: Tarkenil Asset"
+  },
+  {
+    "section": "technical",
+    "ko": "/cpp/cpp20-ranges-projection-stable-order/",
+    "en": "/en/cpp/cpp20-ranges-projection-stable-order/",
+    "ja": "/ja/cpp/cpp20-ranges-projection-stable-order/",
+    "title_en": "C++20 ranges projections: sort records and search with consistent keys",
+    "title_ja": "C++20 RangesのProjection：構造体の安定ソートと二分探索"
+  },
+  {
+    "section": "technical",
+    "ko": "/c-sharp/csharp-arraypool-buffer-ownership/",
+    "en": "/en/c-sharp/csharp-arraypool-buffer-ownership/",
+    "ja": "/ja/c-sharp/csharp-arraypool-buffer-ownership/",
+    "title_en": "C# ArrayPool: buffer ownership to reduce repeated allocations",
+    "title_ja": "C# ArrayPool：繰り返し割り当てを減らすバッファ所有権"
+  },
+  {
+    "section": "technical",
+    "ko": "/python/python-contextvars-async-request-context/",
+    "en": "/en/python/python-contextvars-async-request-context/",
+    "ja": "/ja/python/python-contextvars-async-request-context/",
+    "title_en": "Python contextvars: isolate request IDs in asyncio",
+    "title_ja": "Python contextvars：asyncioのリクエストIDを分離する"
+  },
+  {
+    "section": "technical",
+    "ko": "/algorithm/kosaraju-scc-condensation-dag/",
+    "en": "/en/algorithm/kosaraju-scc-condensation-dag/",
+    "ja": "/ja/algorithm/kosaraju-scc-condensation-dag/",
+    "title_en": "Kosaraju SCC: find cyclic dependency groups and build a condensation DAG",
+    "title_ja": "Kosaraju法：強連結成分と縮約DAGを求める"
+  },
+  {
+    "section": "technical",
+    "ko": "/data-structure/sparse-table-idempotent-range-query/",
+    "en": "/en/data-structure/sparse-table-idempotent-range-query/",
+    "ja": "/ja/data-structure/sparse-table-idempotent-range-query/",
+    "title_en": "Sparse table: O(1) static range minima with idempotent operations",
+    "title_ja": "Sparse Table：冪等演算による静的区間最小値のO(1)クエリ"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/ml-split-conformal-prediction-finite-sample-coverage/",
+    "en": "/en/ai/ml-split-conformal-prediction-finite-sample-coverage/",
+    "ja": "/ja/ai/ml-split-conformal-prediction-finite-sample-coverage/",
+    "title_en": "Split conformal prediction: finite-sample coverage for regression intervals",
+    "title_ja": "Split Conformal Prediction：有限標本で回帰の予測区間を保証する仕組み"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/dl-ddpm-forward-noise-posterior/",
+    "en": "/en/ai/dl-ddpm-forward-noise-posterior/",
+    "ja": "/ja/ai/dl-ddpm-forward-noise-posterior/",
+    "title_en": "DDPM diffusion models: derive forward noising, the posterior, and epsilon prediction",
+    "title_ja": "DDPM拡散モデル：順方向ノイズ、事後分布、ε予測損失の導出"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/llm-rope-relative-position-rotation/",
+    "en": "/en/ai/llm-rope-relative-position-rotation/",
+    "ja": "/ja/ai/llm-rope-relative-position-rotation/",
+    "title_en": "Rotary position embeddings (RoPE): relative attention and context extrapolation",
+    "title_ja": "RoPE回転位置埋め込み：相対位置Attentionとコンテキスト外挿の数学"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/llm-moe-router-capacity-load-balancing/",
+    "en": "/en/ai/llm-moe-router-capacity-load-balancing/",
+    "ja": "/ja/ai/llm-moe-router-capacity-load-balancing/",
+    "title_en": "Mixture of Experts: top-1 routing, expert capacity and the load-balancing loss",
+    "title_ja": "Mixture of Experts：Top-1ルーティング、Expert容量、負荷分散損失"
+  },
+  {
+    "section": "technical",
+    "ko": "/ai/rl-policy-gradient-reinforce-baseline-variance/",
+    "en": "/en/ai/rl-policy-gradient-reinforce-baseline-variance/",
+    "ja": "/ja/ai/rl-policy-gradient-reinforce-baseline-variance/",
+    "title_en": "Policy gradients and REINFORCE: score functions, baselines and variance reduction",
+    "title_ja": "Policy GradientとREINFORCE：Score Function、Baseline、分散削減"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-tools-pdf-extract-confidential-appendix/",
+    "en": "/en/micro-saas/tarkenil-tools-pdf-extract-confidential-appendix/",
+    "ja": "/ja/micro-saas/tarkenil-tools-pdf-extract-confidential-appendix/",
+    "title_en": "Extract only approved PDF pages for external sharing: Tarkenil Tools",
+    "title_ja": "社外共有用PDFから必要なページだけを抽出する：Tarkenil Tools"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-tools-csv-json-identifier-migration/",
+    "en": "/en/micro-saas/tarkenil-tools-csv-json-identifier-migration/",
+    "ja": "/ja/micro-saas/tarkenil-tools-csv-json-identifier-migration/",
+    "title_en": "Preserve identifiers and column meaning during CSV–JSON conversion: Tarkenil Tools",
+    "title_ja": "CSV・JSON変換で商品識別子と列の意味を保つ：Tarkenil Tools"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-tools-audio-trim-training-clips/",
+    "en": "/en/micro-saas/tarkenil-tools-audio-trim-training-clips/",
+    "ja": "/ja/micro-saas/tarkenil-tools-audio-trim-training-clips/",
+    "title_en": "Trim internal training recordings into focused audio clips: Tarkenil Tools",
+    "title_ja": "社内研修録音から必要な音声区間を編集する：Tarkenil Tools"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-tools-pdf-nup-handout-print/",
+    "en": "/en/micro-saas/tarkenil-tools-pdf-nup-handout-print/",
+    "ja": "/ja/micro-saas/tarkenil-tools-pdf-nup-handout-print/",
+    "title_en": "Build efficient meeting handouts with PDF N-up: Tarkenil Tools",
+    "title_ja": "PDF N-upで読みやすい会議用配布資料を作る：Tarkenil Tools"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-widgets-before-after-project-photos/",
+    "en": "/en/micro-saas/tarkenil-widgets-before-after-project-photos/",
+    "ja": "/ja/micro-saas/tarkenil-widgets-before-after-project-photos/",
+    "title_en": "Show real project results using a website before-and-after slider: Tarkenil Widgets",
+    "title_ja": "施工前後の写真を比較できるWebサイト用ウィジェット：Tarkenil Widgets"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-widgets-testimonial-evidence-curation/",
+    "en": "/en/micro-saas/tarkenil-widgets-testimonial-evidence-curation/",
+    "ja": "/ja/micro-saas/tarkenil-widgets-testimonial-evidence-curation/",
+    "title_en": "Curate genuine website testimonials without undermining trust: Tarkenil Widgets",
+    "title_ja": "信頼を損なわない顧客の声ウィジェットの運用方法：Tarkenil Widgets"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-widgets-shipping-zone-estimate-rates/",
+    "en": "/en/micro-saas/tarkenil-widgets-shipping-zone-estimate-rates/",
+    "ja": "/ja/micro-saas/tarkenil-widgets-shipping-zone-estimate-rates/",
+    "title_en": "Design a shipping-zone estimate widget for your storefront: Tarkenil Widgets",
+    "title_ja": "配送エリア別の概算料金ウィジェットを設計する：Tarkenil Widgets"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-widgets-crew-hours-cleaning-quote/",
+    "en": "/en/micro-saas/tarkenil-widgets-crew-hours-cleaning-quote/",
+    "ja": "/ja/micro-saas/tarkenil-widgets-crew-hours-cleaning-quote/",
+    "title_en": "Create a crew-and-hours cleaning quote estimator: Tarkenil Widgets",
+    "title_ja": "人数と作業時間から清掃サービスの概算見積もりを作る：Tarkenil Widgets"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-proof-event-poster-facts-review/",
+    "en": "/en/micro-saas/tarkenil-proof-event-poster-facts-review/",
+    "ja": "/ja/micro-saas/tarkenil-proof-event-poster-facts-review/",
+    "title_en": "Review dates and venues before publishing an event poster: Tarkenil Proof",
+    "title_ja": "イベントポスター公開前に日時と会場を確認する：Tarkenil Proof"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-proof-assembly-guide-diagram-review/",
+    "en": "/en/micro-saas/tarkenil-proof-assembly-guide-diagram-review/",
+    "ja": "/ja/micro-saas/tarkenil-proof-assembly-guide-diagram-review/",
+    "title_en": "Review assembly guide diagrams, part numbers and step order: Tarkenil Proof",
+    "title_ja": "組立説明書の図、部品番号、手順の誤りを確認する：Tarkenil Proof"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-proof-menu-price-update-release/",
+    "en": "/en/micro-saas/tarkenil-proof-menu-price-update-release/",
+    "ja": "/ja/micro-saas/tarkenil-proof-menu-price-update-release/",
+    "title_en": "Keep restaurant menus consistent after a price update: Tarkenil Proof",
+    "title_ja": "飲食店のメニュー価格変更後に印刷物とWeb掲載版を揃える：Tarkenil Proof"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-proof-campaign-creative-variants/",
+    "en": "/en/micro-saas/tarkenil-proof-campaign-creative-variants/",
+    "ja": "/ja/micro-saas/tarkenil-proof-campaign-creative-variants/",
+    "title_en": "Keep campaign creative A and B reviews separate: Tarkenil Proof",
+    "title_ja": "広告クリエイティブA案とB案のレビューを混同しない：Tarkenil Proof"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qc-pre-shipment-acceptance-rule-input/",
+    "en": "/en/micro-saas/tarkenil-qc-pre-shipment-acceptance-rule-input/",
+    "ja": "/ja/micro-saas/tarkenil-qc-pre-shipment-acceptance-rule-input/",
+    "title_en": "Record customer-defined acceptance criteria in pre-shipment inspections: Tarkenil QC",
+    "title_ja": "出荷前の抜取検査で合意済みの合否基準を明確にする：Tarkenil QC"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qc-defect-events-vs-defective-units/",
+    "en": "/en/micro-saas/tarkenil-qc-defect-events-vs-defective-units/",
+    "ja": "/ja/micro-saas/tarkenil-qc-defect-events-vs-defective-units/",
+    "title_en": "Distinguish defect events from defective units in manufacturing records: Tarkenil QC",
+    "title_ja": "製造検査で欠点件数と不良品個数を区別する：Tarkenil QC"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qc-hold-missing-inspection-criteria/",
+    "en": "/en/micro-saas/tarkenil-qc-hold-missing-inspection-criteria/",
+    "ja": "/ja/micro-saas/tarkenil-qc-hold-missing-inspection-criteria/",
+    "title_en": "Handle missing inspection criteria with an explicit HOLD: Tarkenil QC",
+    "title_ja": "検査基準が欠けた製品を明示的にHOLDとする方法：Tarkenil QC"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qc-finalized-report-revision-traceability/",
+    "en": "/en/micro-saas/tarkenil-qc-finalized-report-revision-traceability/",
+    "ja": "/ja/micro-saas/tarkenil-qc-finalized-report-revision-traceability/",
+    "title_en": "Track corrections as revisions after finalizing an inspection report: Tarkenil QC",
+    "title_ja": "確定済み検査報告書の訂正をリビジョンで追跡する：Tarkenil QC"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-expiry-employee-training-certificate-renewals/",
+    "en": "/en/micro-saas/tarkenil-expiry-employee-training-certificate-renewals/",
+    "ja": "/ja/micro-saas/tarkenil-expiry-employee-training-certificate-renewals/",
+    "title_en": "Track employee training certificate renewals with Tarkenil Expiry",
+    "title_ja": "社員研修の修了証更新を管理する：Tarkenil Expiry"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-expiry-equipment-calibration-due-date-control/",
+    "en": "/en/micro-saas/tarkenil-expiry-equipment-calibration-due-date-control/",
+    "ja": "/ja/micro-saas/tarkenil-expiry-equipment-calibration-due-date-control/",
+    "title_en": "Control equipment calibration due dates with Tarkenil Expiry",
+    "title_ja": "測定機器の校正期限を管理する：Tarkenil Expiry"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-expiry-fleet-inspection-renewal-handoff/",
+    "en": "/en/micro-saas/tarkenil-expiry-fleet-inspection-renewal-handoff/",
+    "ja": "/ja/micro-saas/tarkenil-expiry-fleet-inspection-renewal-handoff/",
+    "title_en": "Manage inspection expiry dates for a small vehicle fleet with Tarkenil Expiry",
+    "title_ja": "小規模な業務車両の検査期限を管理する：Tarkenil Expiry"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-expiry-renewal-reminder-bounce-recovery/",
+    "en": "/en/micro-saas/tarkenil-expiry-renewal-reminder-bounce-recovery/",
+    "ja": "/ja/micro-saas/tarkenil-expiry-renewal-reminder-bounce-recovery/",
+    "title_en": "Recover bounced renewal reminders with Tarkenil Expiry",
+    "title_ja": "更新通知の不達を見つけて対応する：Tarkenil Expiry"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-ip-monitor-us-trademark-serial-registration-number/",
+    "en": "/en/micro-saas/tarkenil-ip-monitor-us-trademark-serial-registration-number/",
+    "ja": "/ja/micro-saas/tarkenil-ip-monitor-us-trademark-serial-registration-number/",
+    "title_en": "Distinguish US trademark serial and registration numbers with Tarkenil IP Monitor",
+    "title_ja": "米国商標の出願番号と登録番号を区別する：Tarkenil IP Monitor"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-ip-monitor-trademark-document-change-triage/",
+    "en": "/en/micro-saas/tarkenil-ip-monitor-trademark-document-change-triage/",
+    "ja": "/ja/micro-saas/tarkenil-ip-monitor-trademark-document-change-triage/",
+    "title_en": "Turn US trademark document change alerts into a review workflow with Tarkenil IP Monitor",
+    "title_ja": "米国商標の文書変更通知を確認業務につなげる：Tarkenil IP Monitor"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-ip-monitor-brand-acquisition-trademark-due-diligence/",
+    "en": "/en/micro-saas/tarkenil-ip-monitor-brand-acquisition-trademark-due-diligence/",
+    "ja": "/ja/micro-saas/tarkenil-ip-monitor-brand-acquisition-trademark-due-diligence/",
+    "title_en": "Compare US trademark records before and after a brand acquisition with Tarkenil IP Monitor",
+    "title_ja": "ブランド買収前後の米国商標記録を比較する：Tarkenil IP Monitor"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-ip-monitor-trademark-alert-escalation-team-calendar/",
+    "en": "/en/micro-saas/tarkenil-ip-monitor-trademark-alert-escalation-team-calendar/",
+    "ja": "/ja/micro-saas/tarkenil-ip-monitor-trademark-alert-escalation-team-calendar/",
+    "title_en": "Build a team review calendar for US trademark alerts with Tarkenil IP Monitor",
+    "title_ja": "米国商標の変更通知をチームの確認予定表で管理する：Tarkenil IP Monitor"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-site-audit-redirect-chain-migration-checks/",
+    "en": "/en/micro-saas/tarkenil-site-audit-redirect-chain-migration-checks/",
+    "ja": "/ja/micro-saas/tarkenil-site-audit-redirect-chain-migration-checks/",
+    "title_en": "Check redirects before and after a website migration with Tarkenil Site Audit",
+    "title_ja": "サイト移転前後のリダイレクトを点検する：Tarkenil Site Audit"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-site-audit-html-browser-audit-differences/",
+    "en": "/en/micro-saas/tarkenil-site-audit-html-browser-audit-differences/",
+    "ja": "/ja/micro-saas/tarkenil-site-audit-html-browser-audit-differences/",
+    "title_en": "Understand HTML audits versus browser audits with Tarkenil Site Audit",
+    "title_ja": "HTML監査とブラウザ監査の違いを理解する：Tarkenil Site Audit"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-site-audit-structured-data-product-page-evidence/",
+    "en": "/en/micro-saas/tarkenil-site-audit-structured-data-product-page-evidence/",
+    "ja": "/ja/micro-saas/tarkenil-site-audit-structured-data-product-page-evidence/",
+    "title_en": "Inspect product-page structured data and metadata with Tarkenil Site Audit",
+    "title_ja": "商品ページの構造化データとメタ情報を点検する：Tarkenil Site Audit"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-site-audit-agency-website-release-evidence-report/",
+    "en": "/en/micro-saas/tarkenil-site-audit-agency-website-release-evidence-report/",
+    "ja": "/ja/micro-saas/tarkenil-site-audit-agency-website-release-evidence-report/",
+    "title_en": "Leave website release evidence before client handover with Tarkenil Site Audit",
+    "title_ja": "顧客サイトの納品前に監査証拠を記録する：Tarkenil Site Audit"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-invoice-invoice-pdf-multilingual-cross-border-clients/",
+    "en": "/en/micro-saas/tarkenil-invoice-invoice-pdf-multilingual-cross-border-clients/",
+    "ja": "/ja/micro-saas/tarkenil-invoice-invoice-pdf-multilingual-cross-border-clients/",
+    "title_en": "Send multilingual invoice PDFs to overseas clients with Tarkenil Invoice",
+    "title_ja": "海外顧客向けに多言語の請求書PDFを作る：Tarkenil Invoice"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-invoice-item-level-invoice-tax-arithmetic/",
+    "en": "/en/micro-saas/tarkenil-invoice-item-level-invoice-tax-arithmetic/",
+    "ja": "/ja/micro-saas/tarkenil-invoice-item-level-invoice-tax-arithmetic/",
+    "title_en": "Check quantities, unit prices and per-item invoice tax with Tarkenil Invoice",
+    "title_ja": "数量・単価・品目別税率から請求額を検算する：Tarkenil Invoice"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-invoice-duplicate-recurring-invoice-without-auto-payment/",
+    "en": "/en/micro-saas/tarkenil-invoice-duplicate-recurring-invoice-without-auto-payment/",
+    "ja": "/ja/micro-saas/tarkenil-invoice-duplicate-recurring-invoice-without-auto-payment/",
+    "title_en": "Spend less time producing repeated maintenance-service invoices with Tarkenil Invoice",
+    "title_ja": "毎月の保守サービス請求書を効率よく作る：Tarkenil Invoice"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-invoice-small-team-invoice-handoff-roles/",
+    "en": "/en/micro-saas/tarkenil-invoice-small-team-invoice-handoff-roles/",
+    "ja": "/ja/micro-saas/tarkenil-invoice-small-team-invoice-handoff-roles/",
+    "title_en": "Divide invoice creation, issuing and payment review in a small team with Tarkenil Invoice",
+    "title_ja": "少人数チームで請求書作成・発行・入金確認を分担する：Tarkenil Invoice"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-career-career-transition-skills-audit/",
+    "en": "/en/micro-saas/tarkenil-career-career-transition-skills-audit/",
+    "ja": "/ja/micro-saas/tarkenil-career-career-transition-skills-audit/",
+    "title_en": "Career-change resumes: Turn operations experience into credible QA and IT evidence",
+    "title_ja": "異職種への転職：現場経験をQA・ITスキルの根拠にする履歴書"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-career-graduate-project-portfolio-resume/",
+    "en": "/en/micro-saas/tarkenil-career-graduate-project-portfolio-resume/",
+    "ja": "/ja/micro-saas/tarkenil-career-graduate-project-portfolio-resume/",
+    "title_en": "Graduate and entry-level resumes: Explain your actual contribution to research and code",
+    "title_ja": "新卒・大学院生の履歴書：研究・コードへの自分の貢献を具体化する"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-career-resume-pdf-reading-order-check/",
+    "en": "/en/micro-saas/tarkenil-career-resume-pdf-reading-order-check/",
+    "ja": "/ja/micro-saas/tarkenil-career-resume-pdf-reading-order-check/",
+    "title_en": "Before uploading a resume PDF: Check text extraction, reading order, and dates",
+    "title_ja": "履歴書PDFの提出前に確認：読み取り順序・テキスト抽出・日付の不一致"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-career-interview-retrospective-application-improvement/",
+    "en": "/en/micro-saas/tarkenil-career-interview-retrospective-application-improvement/",
+    "ja": "/ja/micro-saas/tarkenil-career-interview-retrospective-application-improvement/",
+    "title_en": "Improve your next application with a structured interview retrospective",
+    "title_ja": "面接後の振り返りで次の応募を改善：質問・回答・補強点を記録する"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-catalog-trade-show-session-catalog/",
+    "en": "/en/micro-saas/tarkenil-catalog-trade-show-session-catalog/",
+    "ja": "/ja/micro-saas/tarkenil-catalog-trade-show-session-catalog/",
+    "title_en": "Trade-show buyer meetings: Prepare focused catalogs and useful follow-up links",
+    "title_ja": "展示会の商談資料：関心商品を絞ったカタログとフォロー用リンク"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-catalog-catalog-packaging-dimension-units/",
+    "en": "/en/micro-saas/tarkenil-catalog-catalog-packaging-dimension-units/",
+    "ja": "/ja/micro-saas/tarkenil-catalog-catalog-packaging-dimension-units/",
+    "title_en": "Avoid dimension mistakes in product catalogs: Normalize millimeters, inches, and package units",
+    "title_ja": "商品カタログの寸法ミスを防ぐ：mm・inch・梱包単位の正規化"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-catalog-product-photo-file-mapping-audit/",
+    "en": "/en/micro-saas/tarkenil-catalog-product-photo-file-mapping-audit/",
+    "ja": "/ja/micro-saas/tarkenil-catalog-product-photo-file-mapping-audit/",
+    "title_en": "Prevent product photo mismatches: Audit SKU-based image mapping in catalogs",
+    "title_ja": "商品写真の紐付けミス防止：SKUベースの画像名とカタログ検品"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-catalog-discontinued-sku-replacement-catalog/",
+    "en": "/en/micro-saas/tarkenil-catalog-discontinued-sku-replacement-catalog/",
+    "ja": "/ja/micro-saas/tarkenil-catalog-discontinued-sku-replacement-catalog/",
+    "title_en": "Discontinued products and replacement SKUs: Keep buyer catalogs useful and accurate",
+    "title_ja": "廃番商品と代替SKUの案内：誤発注を減らすカタログの更新手順"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-watch-conference-registration-window-alerts/",
+    "en": "/en/micro-saas/tarkenil-watch-conference-registration-window-alerts/",
+    "ja": "/ja/micro-saas/tarkenil-watch-conference-registration-window-alerts/",
+    "title_en": "Conference registration alerts: Track early-bird and application windows",
+    "title_ja": "学会・カンファレンスの登録開始通知：早期登録と応募期間を管理する"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-watch-api-changelog-compatibility-alerts/",
+    "en": "/en/micro-saas/tarkenil-watch-api-changelog-compatibility-alerts/",
+    "ja": "/ja/micro-saas/tarkenil-watch-api-changelog-compatibility-alerts/",
+    "title_en": "Monitor API changelogs: Prepare for integration updates and deprecation notices",
+    "title_ja": "API変更ログを監視：連携サービスの更新とサポート終了に備える"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-watch-competitor-public-feature-pricing-review/",
+    "en": "/en/micro-saas/tarkenil-watch-competitor-public-feature-pricing-review/",
+    "ja": "/ja/micro-saas/tarkenil-watch-competitor-public-feature-pricing-review/",
+    "title_en": "Track public competitor features and pricing: A practical SaaS research routine",
+    "title_ja": "競合の公開機能・価格変更を把握する：小規模SaaSの市場調査ルーチン"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-watch-public-service-status-release-monitoring/",
+    "en": "/en/micro-saas/tarkenil-watch-public-service-status-release-monitoring/",
+    "ja": "/ja/micro-saas/tarkenil-watch-public-service-status-release-monitoring/",
+    "title_en": "Monitor public service status pages: Connect incident updates to an operations checklist",
+    "title_ja": "外部サービスの公開ステータスページを監視：障害・復旧案内を運用チェックへ"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qr-guest-wifi-network-signage/",
+    "en": "/en/micro-saas/tarkenil-qr-guest-wifi-network-signage/",
+    "ja": "/ja/micro-saas/tarkenil-qr-guest-wifi-network-signage/",
+    "title_en": "Simplify guest Wi-Fi connections with Tarkenil QR network signage",
+    "title_ja": "Tarkenil QRでゲストWi-Fi接続を簡単にする案内カード"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qr-packaging-after-sales-help-center/",
+    "en": "/en/micro-saas/tarkenil-qr-packaging-after-sales-help-center/",
+    "ja": "/ja/micro-saas/tarkenil-qr-packaging-after-sales-help-center/",
+    "title_en": "Add a support QR to product packaging for post-purchase help and returns",
+    "title_ja": "商品パッケージのQRから購入後サポートと返品案内へ"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qr-print-placement-scan-metrics/",
+    "en": "/en/micro-saas/tarkenil-qr-print-placement-scan-metrics/",
+    "ja": "/ja/micro-saas/tarkenil-qr-print-placement-scan-metrics/",
+    "title_en": "Measure offline QR campaigns: compare placements using scan rates",
+    "title_ja": "オフライン広告QRの効果測定：表示機会に対するスキャン率で配置を改善"
+  },
+  {
+    "section": "micro-saas",
+    "ko": "/micro-saas/tarkenil-qr-gallery-multilingual-accessible-labels/",
+    "en": "/en/micro-saas/tarkenil-qr-gallery-multilingual-accessible-labels/",
+    "ja": "/ja/micro-saas/tarkenil-qr-gallery-multilingual-accessible-labels/",
+    "title_en": "Connect gallery labels to multilingual accessible exhibition content with QR codes",
+    "title_ja": "展示・ギャラリーの作品ラベルから多言語デジタルコンテンツへQRでつなぐ"
   }
 ]

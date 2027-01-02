@@ -1,0 +1,9 @@
+{% assign source_path = include.source.url | replace: ' ', '%20' %}
+{% assign source_group = site.data.localization | where: 'ko', source_path | first %}
+{% if source_group[page.lang] %}
+  {% assign localized_url = source_group[page.lang] %}
+  {% assign post = site.pages | where: 'url', localized_url | first %}
+  {% if post %}
+    {% include archive-single.html type=include.type %}
+  {% endif %}
+{% endif %}

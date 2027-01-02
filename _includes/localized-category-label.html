@@ -1,0 +1,12 @@
+{% if page.lang == 'ja' %}
+  {% assign label_found = false %}
+  {% for labels_group in site.data.blog_categories %}
+    {% for labels_item in labels_group.items %}
+      {% if labels_item.name == include.name %}
+        {{ labels_item.ja }}{% assign label_found = true %}{% break %}
+      {% endif %}
+    {% endfor %}
+    {% if label_found %}{% break %}{% endif %}
+  {% endfor %}
+  {% unless label_found %}{{ include.name }}{% endunless %}
+{% else %}{{ include.name }}{% endif %}

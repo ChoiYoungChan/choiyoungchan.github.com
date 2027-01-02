@@ -1,8 +1,14 @@
 {% if page.lang == 'en' or page.lang == 'ja' %}
   {% assign local_type = page.url | remove_first: '/' | split: '/' %}
   {% assign local_category = local_type[1] %}
-  {% assign localized_home = '/' | append: page.lang | append: '/' %}
-  {% if local_category %}<p class="page__taxonomy"><strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> {% if page.lang == 'ja' %}カテゴリ:{% else %}Categories:{% endif %} </strong><span itemprop="keywords"><a href="{{ localized_home | relative_url }}#{{ local_category }}" class="page__taxonomy-item p-category" rel="tag">{% case local_category %}{% when 'cpp' %}C++{% when 'c-sharp' %}C#{% when 'python' %}Python{% when 'ai' %}AI{% when 'algorithm' %}Algorithm{% when 'data-structure' %}Data Structure{% when 'design-pattern' %}Design Pattern{% when 'micro-saas' %}Micro SaaS{% when 'tarkenil-office' %}Tarkenil Office{% else %}{{ local_category | replace: '-', ' ' | capitalize }}{% endcase %}</a></span></p>{% endif %}
+  {% assign taxonomy_locale = page.locale | default: site.locale %}
+  {% for taxonomy_group in site.data.blog_categories %}
+    {% for taxonomy_item in taxonomy_group.items %}
+      {% if taxonomy_item.slug == local_category %}
+        <p class="page__taxonomy"><strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> {{ site.data.ui-text[taxonomy_locale].categories_label | default: "Categories:" }} </strong><span itemprop="keywords"><a href="{{ '/' | append: page.lang | append: '/categories/#' | append: local_category | relative_url }}" class="page__taxonomy-item p-category" rel="tag">{% if page.lang == 'ja' %}{{ taxonomy_item.ja }}{% else %}{{ taxonomy_item.name }}{% endif %}</a></span></p>
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
 {% else %}
 {% if site.tag_archive.type and page.tags[0] %}
   {% include tag-list.html %}

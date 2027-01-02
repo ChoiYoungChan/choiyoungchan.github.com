@@ -1,0 +1,168 @@
+[
+  {
+    "title": "Unity",
+    "ja": "Unity",
+    "items": [
+      {
+        "name": "Unity",
+        "slug": "unity",
+        "label": "Unity",
+        "ja": "Unity",
+        "ko": "/categories/unity",
+        "always": false
+      },
+      {
+        "name": "Unity Code",
+        "slug": "unity-code",
+        "label": "Code",
+        "ja": "コード",
+        "ko": "/categories/unity-code",
+        "always": false
+      },
+      {
+        "name": "Unity Error Respond",
+        "slug": "unity-error-respond",
+        "label": "Error Respond",
+        "ja": "エラー対応",
+        "ko": "/categories/unity-error-respond",
+        "always": false
+      }
+    ]
+  },
+  {
+    "title": "UE4",
+    "ja": "UE4",
+    "items": [
+      {
+        "name": "UE4",
+        "slug": "ue4",
+        "label": "UE4",
+        "ja": "UE4",
+        "ko": "/categories/ue4",
+        "always": false
+      },
+      {
+        "name": "UE4 Code",
+        "slug": "ue4-code",
+        "label": "Code",
+        "ja": "コード",
+        "ko": "/categories/ue4-code",
+        "always": false
+      },
+      {
+        "name": "UE4 Error Respond",
+        "slug": "ue4-error-respond",
+        "label": "UE4 Error Respond",
+        "ja": "UE4エラー対応",
+        "ko": "/categories/ue4-error-respond",
+        "always": false
+      }
+    ]
+  },
+  {
+    "title": "Code",
+    "ja": "コード",
+    "items": [
+      {
+        "name": "AI",
+        "slug": "ai",
+        "label": "AI",
+        "ja": "AI",
+        "ko": "/categories/ai",
+        "always": false
+      },
+      {
+        "name": "Cpp",
+        "slug": "cpp",
+        "label": "C ++",
+        "ja": "C++",
+        "ko": "/categories/cpp",
+        "always": false
+      },
+      {
+        "name": "C Sharp",
+        "slug": "c-sharp",
+        "label": "C #",
+        "ja": "C#",
+        "ko": "/categories/csharp",
+        "always": false
+      },
+      {
+        "name": "Python",
+        "slug": "python",
+        "label": "Python",
+        "ja": "Python",
+        "ko": "/categories/python",
+        "always": false
+      },
+      {
+        "name": "Algorithm",
+        "slug": "algorithm",
+        "label": "Algorithm",
+        "ja": "アルゴリズム",
+        "ko": "/categories/Algorithm",
+        "always": false
+      },
+      {
+        "name": "Data Structure",
+        "slug": "data-structure",
+        "label": "Data Structure",
+        "ja": "データ構造",
+        "ko": "/categories/data-structure",
+        "always": false
+      },
+      {
+        "name": "Design Pattern",
+        "slug": "design-pattern",
+        "label": "Design Pattern",
+        "ja": "デザインパターン",
+        "ko": "/categories/design-pattern",
+        "always": false
+      }
+    ]
+  },
+  {
+    "title": "Tarkenil",
+    "ja": "Tarkenil",
+    "items": [
+      {
+        "name": "Micro SaaS",
+        "slug": "micro-saas",
+        "label": "Micro SaaS",
+        "ja": "Micro SaaS",
+        "ko": "/categories/micro-saas/",
+        "always": true
+      },
+      {
+        "name": "Tarkenil Office",
+        "slug": "tarkenil-office",
+        "label": "Tarkenil Office",
+        "ja": "Tarkenil Office",
+        "ko": "/categories/tarkenil-office/",
+        "always": true
+      }
+    ]
+  },
+  {
+    "title": "ETC",
+    "ja": "その他",
+    "items": [
+      {
+        "name": "Blog",
+        "slug": "blog",
+        "label": "Git Blog",
+        "ja": "Git Blog",
+        "ko": "/categories/blog",
+        "always": false
+      },
+      {
+        "name": "Git",
+        "slug": "git",
+        "label": "Git",
+        "ja": "Git",
+        "ko": "/categories/git",
+        "always": false
+      }
+    ]
+  }
+]

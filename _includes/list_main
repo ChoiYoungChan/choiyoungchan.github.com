@@ -1,128 +1,34 @@
+{% assign sidebar_lang = page.lang | default: 'ko' %}
+{% assign sidebar_locale = page.locale | default: site.locale %}
+{% assign sidebar_prefix = '' %}
+{% if sidebar_lang == 'en' or sidebar_lang == 'ja' %}{% assign sidebar_prefix = '/' | append: sidebar_lang %}{% endif %}
 {% assign sum = site.posts | size %}
-
-<nav class="list_main">
-  <label for="ac-toc">{{ site.data.ui-text[site.locale].menu_label }}</label>
+<nav class="list_main" aria-label="{{ site.data.ui-text[sidebar_locale].menu_label | default: 'Menu' }}">
+  <label for="ac-toc">{{ site.data.ui-text[sidebar_locale].menu_label }}</label>
   <ul class="list_main" id="category_tag_menu">
-      
-      <li>
-            <span style="font-family:'Cafe24Oneprettynight';">Total Posts</span> <span style="font-family:'Coming Soon';">{{sum}}</span> <span style="font-family:'Cafe24Oneprettynight';">개</span>
-      </li>
-      <li>
-        <span class="nav__sub-title">Unity</span>
-            <ul>
-                {% for category in site.categories %}
-                    {% if category[0] == "Unity" %}
-                        <li><a href="/categories/unity" class="">Unity ({{category[1].size}})</a></li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-            <ul>
-                {% for category in site.categories %}
-                    {% if category[0] == "Unity Code" %}
-                        <li><a href="/categories/unity-code" class="">Code ({{category[1].size}})</a></li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-            <ul>
-                {% for category in site.categories %}
-                    {% if category[0] == "Unity Error Respond" %}
-                        <li><a href="/categories/unity-error-respond" class="">Error Respond ({{category[1].size}})</a></li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-        <span class="nav__sub-title">UE4</span>
-            <ul>
-                {% for category in site.categories %}
-                    {% if category[0] == "UE4" %}
-                        <li><a href="/categories/ue4" class="">UE4 ({{category[1].size}})</a></li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-            <ul>
-                {% for category in site.categories %}
-                    {% if category[0] == "UE4 Code" %}
-                        <li><a href="/categories/ue4-code" class="">Code ({{category[1].size}})</a></li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-            <ul>
-                {% for category in site.categories %}
-                    {% if category[0] == "UE4 Error Respond" %}
-                        <li><a href="/categories/ue4-error-respond" class="">UE4 Error Respond ({{category[1].size}})</a></li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-
-        <span class="nav__sub-title">Code</span>
-            <ul>
-                {% for category in site.categories %}
-                    {% if category[0] == "AI" %}
-                        <li><a href="/categories/ai" class="">AI ({{category[1].size}})</a></li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-            <ul>
-                {% for category in site.categories %}
-                    {% if category[0] == "Cpp" %}
-                        <li><a href="/categories/cpp" class="">C ++ ({{category[1].size}})</a></li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-            <ul>
-                {% for category in site.categories %}
-                    {% if category[0] == "C Sharp" %}
-                        <li><a href="/categories/csharp" class="">C # ({{category[1].size}})</a></li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-            <ul>{% assign python_posts = site.categories['Python'] | concat: site.categories['python'] | uniq %}<li><a href="/categories/python">Python ({{ python_posts | size }})</a></li></ul>
-            <ul>
-                {% for category in site.categories %}
-                    {% if category[0] == "Algorithm" %}
-                        <li><a href="/categories/Algorithm" class="">Algorithm ({{category[1].size}})</a></li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-            <ul>
-                {% for category in site.categories %}
-                    {% if category[0] == "Data Structure" %}
-                        <li><a href="/categories/data-structure" class="">Data Structure ({{category[1].size}})</a></li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-            <ul>
-                {% for category in site.categories %}
-                    {% if category[0] == "Design Pattern" %}
-                        <li><a href="/categories/design-pattern" class="">Design Pattern ({{category[1].size}})</a></li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-
-        <span class="nav__sub-title">Tarkenil</span>
-            <ul>
-                <li><a href="{{ '/categories/micro-saas/' | relative_url }}">Micro SaaS ({{ site.categories["Micro SaaS"] | size }})</a></li>
-                <li><a href="{{ '/categories/tarkenil-office/' | relative_url }}">Tarkenil Office ({{ site.categories["Tarkenil Office"] | size }})</a></li>
-            </ul>
-
-        <span class="nav__sub-title">ETC</span>
-                <ul>
-                    {% for category in site.categories %}
-                        {% if category[0] == "Blog" %}
-                            <li><a href="/categories/blog" class="">Git Blog ({{category[1].size}})</a></li>
-                        {% endif %}
-                    {% endfor %}
-                </ul>
-                <ul>
-                    {% for category in site.categories %}
-                        {% if category[0] == "Git" %}
-                            <li><a href="/categories/git" class="">Git({{category[1].size}})</a></li>
-                        {% endif %}
-                    {% endfor %}
-                </ul>
-      </li>
-      <li>
-            <br>
-            <a href="https://hits.sh/choiyoungchan.github.io/" rel="noopener noreferrer"><img src="https://hits.sh/choiyoungchan.github.io.svg?view=today-total&amp;label=Page%20views&amp;color=79c83d&amp;labelColor=555555" alt="Page views today and total (since counter reset)" width="180" height="20" style="max-width:100%;height:auto" referrerpolicy="no-referrer"></a><br><small>Today / Total · since 2026-12-31</small>
-      </li>
+    <li>
+      <span style="font-family:'Cafe24Oneprettynight';">{% if sidebar_lang == 'ja' %}総記事数{% else %}Total Posts{% endif %}</span>
+      <span style="font-family:'Coming Soon';">{{ sum }}</span>
+      {% if sidebar_lang == 'ko' %}<span style="font-family:'Cafe24Oneprettynight';">개</span>{% elsif sidebar_lang == 'ja' %}<span>件</span>{% endif %}
+    </li>
+    <li>
+    {% for category_group in site.data.blog_categories %}
+      <span class="nav__sub-title">{% if sidebar_lang == 'ja' %}{{ category_group.ja }}{% else %}{{ category_group.title }}{% endif %}</span>
+      {% for item in category_group.items %}
+        {% assign category_posts = site.categories[item.name] %}
+        {% if item.slug == 'python' %}{% assign category_posts = site.categories['Python'] | concat: site.categories['python'] | uniq %}{% endif %}
+        {% assign category_count = category_posts | size %}
+        <ul>
+          {% if category_count > 0 or item.always %}
+            <li><a href="{{ item.ko | prepend: sidebar_prefix | relative_url }}" class="">{% if sidebar_lang == 'ja' %}{{ item.ja }}{% else %}{{ item.label }}{% endif %}{% unless item.slug == 'git' and sidebar_lang == 'ko' %} {% endunless %}({{ category_count }})</a></li>
+          {% endif %}
+        </ul>
+      {% endfor %}
+    {% endfor %}
+    </li>
+    <li>
+      <br>
+      <a href="https://hits.sh/choiyoungchan.github.io/" rel="noopener noreferrer"><img src="https://hits.sh/choiyoungchan.github.io.svg?view=today-total&amp;label=Page%20views&amp;color=79c83d&amp;labelColor=555555" alt="{% if sidebar_lang == 'ja' %}本日・累計ページビュー{% else %}Page views today and total (since counter reset){% endif %}" width="180" height="20" style="max-width:100%;height:auto" referrerpolicy="no-referrer"></a><br><small>{% if sidebar_lang == 'ja' %}本日 / 累計 · 2026-12-31以降{% else %}Today / Total · since 2026-12-31{% endif %}</small>
+    </li>
   </ul>
 </nav>

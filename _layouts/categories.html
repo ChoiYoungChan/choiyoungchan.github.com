@@ -3,6 +3,9 @@ layout: archive
 ---
 
 {{ content }}
+{% assign categories_locale = page.locale | default: site.locale %}
+{% assign is_localized = false %}
+{% if page.lang == 'en' or page.lang == 'ja' %}{% assign is_localized = true %}{% endif %}
 
 {% assign categories_max = 0 %}
 {% for category in site.categories %}
@@ -17,7 +20,7 @@ layout: archive
       {% if category[1].size == i %}
         <li>
           <a href="#{{ category[0] | slugify }}">
-            <strong>{{ category[0] }}</strong> <span class="taxonomy__count">{{ i }}</span>
+            <strong>{% include localized-category-label.html name=category[0] %}</strong> <span class="taxonomy__count">{{ i }}</span>
           </a>
         </li>
       {% endif %}
@@ -30,13 +33,13 @@ layout: archive
   {% for category in site.categories %}
     {% if category[1].size == i %}
       <section id="{{ category[0] | slugify | downcase }}" class="taxonomy__section">
-        <h2 class="archive__subtitle">{{ category[0] }}</h2>
+        <h2 class="archive__subtitle">{% include localized-category-label.html name=category[0] %}</h2>
         <div class="entries-{{ entries_layout }}">
           {% for post in category.last %}
-            {% include archive-single.html type=entries_layout %}
+            {% if is_localized %}{% include localized-post-card.html source=post type=entries_layout %}{% else %}{% include archive-single.html type=entries_layout %}{% endif %}
           {% endfor %}
         </div>
-        <a href="#page-title" class="back-to-top">{{ site.data.ui-text[site.locale].back_to_top | default: 'Back to Top' }} &uarr;</a>
+        <a href="#page-title" class="back-to-top">{{ site.data.ui-text[categories_locale].back_to_top | default: 'Back to Top' }} &uarr;</a>
       </section>
     {% endif %}
   {% endfor %}

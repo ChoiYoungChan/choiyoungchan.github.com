@@ -1,0 +1,5 @@
+{% assign category_posts = site.categories[page.category_name] %}
+{% if page.category_slug == 'python' %}{% assign category_posts = site.categories['Python'] | concat: site.categories['python'] | uniq | sort: 'date' | reverse %}{% endif %}
+{% for original in category_posts %}
+  {% include localized-post-card.html source=original type=page.entries_layout %}
+{% endfor %}

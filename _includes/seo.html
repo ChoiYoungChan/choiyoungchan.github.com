@@ -10,6 +10,10 @@
   {%- assign seo_title = page.title | append: " " | append: title_separator | append: " " | append: site.title -%}
 {%- endif -%}
 
+{%- if page.localized_page -%}
+  {%- if page.lang == 'ja' -%}{%- assign seo_title = '技術ブログ・日本語版' | append: ' ' | append: title_separator | append: ' ' | append: site.title -%}{%- else -%}{%- assign seo_title = 'Engineering, AI & Tarkenil | English edition' | append: ' ' | append: title_separator | append: ' ' | append: site.title -%}{%- endif -%}
+{%- endif -%}
+
 {%- if seo_title -%}
   {%- assign seo_title = seo_title | markdownify | strip_html | strip_newlines | escape_once -%}
 {%- endif -%}
@@ -47,7 +51,7 @@
   {%- assign og_type = "website" -%}
 {%- endif -%}
 
-<title>{{ seo_title | default: site.title }}{% if paginator %}{% unless paginator.page == 1 %} {{ title_separator }} {{ site.data.ui-text[site.locale].page | default: "Page" }} {{ paginator.page }}{% endunless %}{% endif %}</title>
+<title>{{ seo_title | default: site.title }}{% if paginator %}{% unless paginator.page == 1 %} {{ title_separator }} {{ site.data.ui-text[site.locale].page | default: "Page" }} {{ paginator.page }}{% endunless %}{% elsif page.localized_page %}{% if page.localized_page > 1 %} {{ title_separator }} {{ site.data.ui-text[page.locale].page | default: "Page" }} {{ page.localized_page }}{% endif %}{% endif %}</title>
 <meta name="description" content="{{ seo_description }}">
 
 {% if author.name %}
@@ -120,6 +124,16 @@
 {% endif %}
 {% if paginator.next_page %}
   <link rel="next" href="{{ paginator.next_page_path | absolute_url }}">
+{% endif %}
+{% if page.localized_page %}
+  {% assign seo_home = '/' | append: page.lang | append: '/' %}
+  {% assign seo_per_page = site.paginate | default: 5 %}
+  {% assign seo_total = site.posts | size | plus: seo_per_page | minus: 1 | divided_by: seo_per_page %}
+  {% assign seo_previous_page = page.localized_page | minus: 1 %}
+  {% assign seo_next_page = page.localized_page | plus: 1 %}
+  {% if seo_previous_page == 1 %}<link rel="prev" href="{{ seo_home | absolute_url }}">
+  {% elsif seo_previous_page > 1 %}<link rel="prev" href="{{ seo_home | append: 'page' | append: seo_previous_page | append: '/' | absolute_url }}">{% endif %}
+  {% if seo_next_page <= seo_total %}<link rel="next" href="{{ seo_home | append: 'page' | append: seo_next_page | append: '/' | absolute_url }}">{% endif %}
 {% endif %}
 
 <script type="application/ld+json">

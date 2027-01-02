@@ -1,0 +1,47 @@
+{%- assign route_lang = page.lang | default: 'ko' -%}
+{%- assign route_path = page.url | replace: 'index.html', '' | replace: ' ', '%20' -%}
+{%- assign route_group = nil -%}
+{%- assign alternate_ko = nil -%}
+{%- assign alternate_en = nil -%}
+{%- assign alternate_ja = nil -%}
+{%- for route_entry in site.data.localization -%}
+  {%- assign route_ko_path = route_entry.ko | replace: ' ', '%20' -%}
+  {%- if route_path == route_ko_path or route_path == route_entry.en or route_path == route_entry.ja -%}
+    {%- assign route_group = route_entry -%}
+    {%- assign alternate_ko = route_entry.ko -%}
+    {%- assign alternate_en = route_entry.en -%}
+    {%- assign alternate_ja = route_entry.ja -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- unless alternate_ko -%}
+  {%- if page.layout == 'home' -%}
+    {%- assign route_number = page.localized_page | default: paginator.page | default: 1 -%}
+    {%- if route_number > 1 -%}
+      {%- assign alternate_ko = '/page' | append: route_number | append: '/' -%}
+    {%- else -%}
+      {%- assign alternate_ko = '/' -%}
+    {%- endif -%}
+    {%- assign alternate_en = alternate_ko | prepend: '/en' -%}
+    {%- assign alternate_ja = alternate_ko | prepend: '/ja' -%}
+  {%- elsif route_path == '/categories/' or route_path == '/en/categories/' or route_path == '/ja/categories/' -%}
+    {%- assign alternate_ko = '/categories/' -%}
+    {%- assign alternate_en = '/en/categories/' -%}
+    {%- assign alternate_ja = '/ja/categories/' -%}
+  {%- else -%}
+    {%- for route_category_group in site.data.blog_categories -%}
+      {%- for route_category in route_category_group.items -%}
+        {%- assign route_category_en = route_category.ko | prepend: '/en' -%}
+        {%- assign route_category_ja = route_category.ko | prepend: '/ja' -%}
+        {%- if route_path == route_category.ko or route_path == route_category_en or route_path == route_category_ja -%}
+          {%- assign alternate_ko = route_category.ko -%}
+          {%- assign alternate_en = route_category_en -%}
+          {%- assign alternate_ja = route_category_ja -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if alternate_ko -%}{%- break -%}{%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endunless -%}
+{{- alternate_ko | default: '-' -}}|{{- alternate_en | default: '-' -}}|{{- alternate_ja | default: '-' -}}|{{- route_group.section | default: '-' -}}

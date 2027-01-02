@@ -1,0 +1,9 @@
+---
+layout: home
+lang: en
+locale: en-US
+localized_page: 80
+permalink: /en/page80/
+author_profile: true
+sidebar_main: true
+---
